@@ -1,0 +1,186 @@
+/* ==========================================================================
+   ERP design system
+
+   The idea: multi-part paper forms. Each kind of work has its own paper colour,
+   and that colour is used only to say which kind you are looking at:
+
+     ticket  = canary     task = rose     project = mint
+
+   Everything else is ink on white, so the colour always means something.
+   ========================================================================== */
+
+/* ---------- fonts (served from public/fonts, so they also work offline) ---------- */
+@font-face { font-family: Alexandria; font-weight: 100 900; font-display: swap; src: url('/fonts/alexandria-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: Alexandria; font-weight: 100 900; font-display: swap; src: url('/fonts/alexandria-arabic-wght-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Plex; font-weight: 500; font-display: swap; src: url('/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url('/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: Plex; font-weight: 400 500; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+
+/* ---------- tokens ---------- */
+:root {
+  --ink: #23264f;          /* carbon-paper ink: top bar, main buttons, links */
+  --ink-hover: #363a73;
+  --text: #1c1e33;
+  --text-2: #565a75;
+  --line: #d5d7e2;
+  --desk: #eceef4;         /* the page behind the paper */
+  --sheet: #ffffff;
+
+  --canary: #ffe27a;       /* ticket  */
+  --rose: #f9c3cc;         /* task    */
+  --mint: #bfe3cf;         /* project */
+
+  --late: #b3261e;         /* overdue and errors only */
+  --late-soft: #fce9e7;
+
+  --paper: var(--sheet);   /* set by .kind-* below */
+
+  --font-title: Alexandria, 'Segoe UI', sans-serif;
+  --font-body: Plex, 'Segoe UI', sans-serif;
+
+  --page-width: 1240px;
+  --page-side: 28px;
+}
+
+/* Put one of these on a container and everything inside can use var(--paper). */
+.kind-ticket  { --paper: var(--canary); }
+.kind-task    { --paper: var(--rose); }
+.kind-project { --paper: var(--mint); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font-body);
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-title); font-weight: 600; line-height: 1.25; }
+h1 { font-size: 26px; letter-spacing: -.01em; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
+a { color: var(--ink); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- page: a coloured band on top, content below ---------- */
+.band { background: var(--paper); }
+.band-inner {
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px;
+  padding-top: 28px; padding-bottom: 22px;
+}
+.band-inner p { margin-top: 4px; }
+
+.wrap {
+  width: 100%; max-width: var(--page-width); margin-inline: auto;
+  padding-inline: var(--page-side);
+}
+.content { padding-top: 24px; padding-bottom: 56px; }
+
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.spacer { flex: 1; }
+.muted { color: var(--text-2); }
+.small { font-size: 13px; }
+.late { color: var(--late); font-weight: 600; }
+.nowrap { white-space: nowrap; }
+
+.sheet { background: var(--sheet); border: 1px solid var(--line); }
+.sheet-pad { padding: 20px 22px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px; padding: 0 16px; border-radius: 4px;
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  font: 600 14px/1 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: rgb(35 38 79 / .09); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-main { background: var(--ink); color: #fff; }
+.btn-main:hover:not(:disabled) { background: var(--ink-hover); }
+.btn-danger { background: var(--late); border-color: var(--late); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #8f1c16; }
+.btn-quiet { border-color: transparent; }
+.btn-small { min-height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* ---------- forms ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label, .field-label { font-weight: 600; font-size: 14px; }
+.input {
+  width: 100%; min-height: 40px; padding: 8px 11px;
+  border: 1px solid #9ea2ba; border-radius: 4px; background: var(--sheet);
+  color: var(--text); font: inherit;
+}
+textarea.input { min-height: 110px; resize: vertical; }
+.input:focus { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
+.input.invalid { border-color: var(--late); }
+.input:disabled { background: var(--desk); color: var(--text-2); }
+.field-error { color: var(--late); font-size: 13px; font-weight: 500; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th {
+  padding: 10px 14px; text-align: start; white-space: nowrap;
+  font-weight: 600; font-size: 13px; color: var(--text-2); border-bottom: 2px solid var(--ink);
+}
+.table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: #f7f8fb; }
+
+/* Reference number, like IT-T-2026-000123. Digits have equal width, so columns line up. */
+.ref { font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- status and priority ---------- */
+/* The square shows the fixed category, the text is the department's own name for it. */
+.status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.status::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--ink); flex: none; }
+.status-3::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); } /* in progress: half */
+.status-4::before { border-style: dashed; }                                               /* on hold */
+.status-5::before, .status-6::before { background: var(--ink); }                           /* resolved, closed: full */
+.status-7::before { border-color: var(--text-2); background: linear-gradient(135deg, transparent 43%, var(--text-2) 43% 57%, transparent 57%); }
+.status-7 { color: var(--text-2); }
+
+.priority-1 { color: var(--late); font-weight: 600; }
+.priority-2 { font-weight: 600; }
+.priority-4 { color: var(--text-2); }
+
+/* ---------- messages and states ---------- */
+.notice { padding: 12px 16px; border-inline-start: 4px solid var(--ink); background: var(--sheet); }
+.notice-error { border-color: var(--late); background: var(--late-soft); }
+
+.state { padding: 52px 24px; text-align: center; }
+.state p { max-width: 52ch; margin: 6px auto 0; color: var(--text-2); }
+.state .btn { margin-top: 18px; }
+
+.spinner {
+  display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid currentColor; border-top-color: transparent; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  :root { --page-side: 16px; }
+  h1 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- progress of a project ---------- */
+progress {
+  display: block; width: 100%; height: 12px; margin-top: 6px;
+  appearance: none; border: 1px solid var(--ink); background: var(--sheet);
+}
+progress::-webkit-progress-bar { background: var(--sheet); }
+progress::-webkit-progress-value { background: var(--mint); border-inline-end: 1px solid var(--ink); }
+progress::-moz-progress-bar { background: var(--mint); }

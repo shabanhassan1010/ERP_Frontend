@@ -1,0 +1,117 @@
+.top {
+  background: var(--ink);
+  color: #fff;
+}
+
+.top a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.top :focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- first row: modules ---------- */
+.modules {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+}
+
+.brand {
+  font: 700 20px/1 var(--font-title);
+}
+
+.module-links {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: 14px;
+}
+
+.module-links a {
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.module-links a:hover {
+  background: rgb(255 255 255 / .12);
+}
+
+.module-links a.active {
+  background: rgb(255 255 255 / .18);
+}
+
+.demo {
+  padding: 3px 9px;
+  border: 1px dashed #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.person {
+  font-weight: 500;
+}
+
+.person:hover,
+.sign-out:hover {
+  text-decoration: underline;
+}
+
+.sign-out {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---------- second row: folder tabs ----------
+   The open tab has the paper colour of the page band right under it,
+   so the tab and the page look like one sheet. */
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.tabs a {
+  padding: 9px 20px 10px;
+  border-radius: 7px 7px 0 0;
+  background: rgb(255 255 255 / .12);
+  font: 600 14px/1.3 var(--font-title);
+}
+
+.tabs a:hover {
+  background: rgb(255 255 255 / .24);
+}
+
+.tabs a.active {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .modules {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-block: 10px;
+  }
+
+  /* Links move to their own line under the name and sign-out. */
+  .module-links {
+    order: 1;
+    flex-basis: 100%;
+    margin-inline-start: -12px;
+  }
+
+  .tabs a {
+    flex: 1;
+    padding-inline: 8px;
+    text-align: center;
+  }
+}

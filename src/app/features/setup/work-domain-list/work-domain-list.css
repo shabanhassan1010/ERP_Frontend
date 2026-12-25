@@ -1,0 +1,23 @@
+section {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+}
+
+section + section {
+  margin-top: 14px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+dt { color: var(--text-2); }
+dd { margin: 0; }
+
+@media (max-width: 700px) {
+  section { grid-template-columns: 1fr; }
+}

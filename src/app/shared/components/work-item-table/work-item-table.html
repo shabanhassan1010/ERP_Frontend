@@ -1,0 +1,37 @@
+<div class="table-wrap">
+  <table class="table">
+    <caption class="visually-hidden">{{ label() }}</caption>
+    <thead>
+      <tr>
+        <th>Reference</th>
+        <th class="title-column">Title</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th class="person-column">Handled by</th>
+        <th>Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr>
+          <td>
+            <span class="ref paper-mark" [class]="kinds[item.kind].cssClass">{{ item.referenceNo }}</span>
+          </td>
+          <td>
+            <!-- dir="auto": a title written in Arabic is shown from right to left -->
+            <a class="title" dir="auto" [routerLink]="[kinds[item.kind].path, item.id]">{{ item.title }}</a>
+            @if (item.isConfidential) {
+              <span class="small muted">Confidential</span>
+            }
+          </td>
+          <td><span class="status status-{{ item.statusCategory }}">{{ item.statusName }}</span></td>
+          <td><span class="nowrap priority-{{ item.priorityLevel }}">{{ item.priorityName }}</span></td>
+          <td>{{ handledBy(item) }}</td>
+          <td class="nowrap" [class.late]="isLate(item)">
+            {{ isFinished(item.statusCategory) ? 'Finished' : (item.dueAt | due) }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

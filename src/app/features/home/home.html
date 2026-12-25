@@ -1,0 +1,36 @@
+<div class="band">
+  <div class="wrap band-inner">
+    <div>
+      <h1>Your work, {{ displayName() }}</h1>
+      <p class="muted">Open items only, the most urgent first.</p>
+    </div>
+    <span class="spacer"></span>
+    <a class="btn btn-main" routerLink="/work/tickets/new">New ticket</a>
+  </div>
+</div>
+
+<div class="wrap content">
+  @if (loading()) {
+    <div class="state"><span class="spinner"></span><p>Loading your work…</p></div>
+  } @else if (errorMessage()) {
+    <div class="state">
+      <h2>{{ errorMessage() }}</h2>
+      <button type="button" class="btn" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    @for (section of sections(); track section.title) {
+      <section>
+        <h2>{{ section.title }}</h2>
+        <div class="sheet">
+          <app-work-item-table [items]="section.items" [label]="section.title" />
+        </div>
+      </section>
+    } @empty {
+      <div class="state">
+        <h2>Nothing is waiting for you</h2>
+        <p>Items assigned to you and tickets you open appear here.</p>
+        <a class="btn" routerLink="/work/tickets">See all tickets</a>
+      </div>
+    }
+  }
+</div>

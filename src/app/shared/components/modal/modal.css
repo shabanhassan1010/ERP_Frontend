@@ -1,0 +1,18 @@
+dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-top: 6px solid var(--ink);
+  background: var(--sheet);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(35 38 79 / .55);
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}

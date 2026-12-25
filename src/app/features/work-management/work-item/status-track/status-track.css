@@ -1,0 +1,53 @@
+ol {
+  display: flex;
+  overflow-x: auto;
+  padding-top: 2px;
+}
+
+li {
+  position: relative;
+  flex: 1;
+  min-width: 104px;
+  padding: 24px 12px 0 0;
+  font-size: 13.5px;
+}
+
+/* The dot */
+li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+/* The line to the next dot */
+li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  inset-inline: 16px 0;
+  border-top: 2px dotted var(--ink);
+}
+
+li.done::before {
+  background: var(--ink);
+}
+
+li.done::after {
+  border-top-style: solid;
+}
+
+li.current {
+  font-weight: 600;
+}
+
+li.current::before {
+  box-shadow: inset 0 0 0 3px var(--paper);
+  background: var(--ink);
+}

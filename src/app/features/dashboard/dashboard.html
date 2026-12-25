@@ -1,0 +1,19 @@
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Welcome back, {{ displayName() }}. Choose a module to start.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-3">
+    @for (module of modules; track module.path) {
+      <a class="card card-body module-card" [routerLink]="module.path">
+        <h2>{{ module.title }}</h2>
+        <p>{{ module.text }}</p>
+      </a>
+    }
+  </div>
+
+</div>

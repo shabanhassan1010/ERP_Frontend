@@ -1,0 +1,31 @@
+<header class="top">
+  <div class="wrap modules">
+    <a class="brand" routerLink="/home">ERP</a>
+
+    <nav class="module-links" aria-label="Modules">
+      @for (module of modules(); track module.path) {
+        <a [routerLink]="module.path" routerLinkActive="active">{{ module.label }}</a>
+      }
+    </nav>
+
+    <span class="spacer"></span>
+
+    @if (isDemo) {
+      <span class="demo" title="The backend is not connected. Changes stay in this browser tab.">Demo data</span>
+    }
+    <a class="person" routerLink="/profile">{{ displayName() }}</a>
+    <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+  </div>
+
+  @if (pages().length) {
+    <nav class="wrap tabs" aria-label="Pages">
+      @for (page of pages(); track page.path) {
+        <a [class]="page.cssClass" [routerLink]="page.path" routerLinkActive="active">{{ page.label }}</a>
+      }
+    </nav>
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>

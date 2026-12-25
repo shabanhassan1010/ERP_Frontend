@@ -1,0 +1,119 @@
+<div class="kind-ticket">
+  <div class="band">
+    <div class="wrap band-inner">
+      <div>
+        <a routerLink="/work/tickets">Back to tickets</a>
+        <h1>New ticket</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap content">
+    @if (loading()) {
+      <div class="state"><span class="spinner"></span><p>Loading departments…</p></div>
+    } @else if (errorMessage()) {
+      <div class="state">
+        <h2>{{ errorMessage() }}</h2>
+        <button type="button" class="btn" (click)="load()">Try again</button>
+      </div>
+    } @else {
+      <form class="sheet sheet-pad" [formGroup]="form" (ngSubmit)="submit()">
+
+        <fieldset>
+          <legend class="field-label">Which department can help?</legend>
+          <div class="departments">
+            @for (domain of workDomains(); track domain.id) {
+              <label class="department">
+                <input type="radio" formControlName="workDomainId" [value]="domain.id.toString()">
+                <span>
+                  <strong>{{ domain.name }}</strong>
+                  <span class="small muted">{{ domain.companyName }}</span>
+                </span>
+              </label>
+            }
+          </div>
+          @if (form.controls.workDomainId.touched && form.controls.workDomainId.invalid) {
+            <span class="field-error">Choose a department.</span>
+          }
+        </fieldset>
+
+        <!-- The rest depends on the department, so it appears after the choice. -->
+        @if (domain(); as d) {
+          <div class="columns">
+            <div class="field">
+              <label for="ticketTypeId">Type</label>
+              <select id="ticketTypeId" class="input" formControlName="ticketTypeId"
+                      [class.invalid]="form.controls.ticketTypeId.touched && form.controls.ticketTypeId.invalid">
+                <option value="">Choose a type</option>
+                @for (type of d.ticketTypes; track type.id) {
+                  <option [value]="type.id">{{ type.name }}</option>
+                }
+              </select>
+              @if (form.controls.ticketTypeId.touched && form.controls.ticketTypeId.invalid) {
+                <span class="field-error">Choose a type.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="categoryId">Category</label>
+              <select id="categoryId" class="input" formControlName="categoryId"
+                      [class.invalid]="form.controls.categoryId.touched && form.controls.categoryId.invalid">
+                <option value="">Choose a category</option>
+                @for (item of d.categories; track item.id) {
+                  <option [value]="item.id">{{ item.name }}</option>
+                }
+              </select>
+              @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+                <span class="field-error">Choose a category.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="priorityId">Priority</label>
+              <select id="priorityId" class="input" formControlName="priorityId"
+                      [class.invalid]="form.controls.priorityId.touched && form.controls.priorityId.invalid">
+                <option value="">Choose a priority</option>
+                @for (priority of d.priorities; track priority.id) {
+                  <option [value]="priority.id">{{ priority.name }}</option>
+                }
+              </select>
+              @if (form.controls.priorityId.touched && form.controls.priorityId.invalid) {
+                <span class="field-error">Choose a priority.</span>
+              }
+            </div>
+          </div>
+
+          @if (category()?.isConfidential) {
+            <p class="notice">This category is confidential. Only you and the people handling it can see the ticket.</p>
+          }
+
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" class="input" dir="auto" formControlName="title"
+                   placeholder="Example: The printer on floor 2 prints blank pages"
+                   [class.invalid]="form.controls.title.touched && form.controls.title.invalid">
+            @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+              <span class="field-error">Enter a title.</span>
+            }
+            @if (form.controls.title.hasError('maxlength')) {
+              <span class="field-error">Shorten the title to 250 characters or fewer.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="description">Details (optional)</label>
+            <textarea id="description" class="input" dir="auto" formControlName="description"></textarea>
+            <span class="small muted">When did it start, and what have you tried already?</span>
+          </div>
+        }
+
+        <div class="row">
+          <button type="submit" class="btn btn-main" [disabled]="submitting()">
+            @if (submitting()) { <span class="spinner"></span> Opening ticket… } @else { Open ticket }
+          </button>
+          <a class="btn btn-quiet" routerLink="/work/tickets">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

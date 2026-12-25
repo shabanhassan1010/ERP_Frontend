@@ -1,0 +1,13 @@
+.module-card {
+  color: inherit;
+  transition: border-color .15s;
+}
+
+.module-card:hover {
+  border-color: var(--accent);
+}
+
+.module-card p {
+  margin: 6px 0 0;
+  color: var(--text-2);
+}

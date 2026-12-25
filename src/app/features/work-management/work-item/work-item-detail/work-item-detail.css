@@ -1,0 +1,153 @@
+/* ---------- the slip ---------- */
+.slip {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+
+.stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px 24px 24px 0;
+  border-inline-end: 2px dashed var(--ink); /* the perforation */
+}
+
+/* The two half-circle notches where a real stub would tear off. */
+.stub::before,
+.stub::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -13px;
+  width: 24px;
+  height: 12px;
+}
+
+.stub::before {
+  top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--ink);
+}
+
+.stub::after {
+  bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--desk);
+}
+
+.stub-ref {
+  font: 500 14px/1.3 var(--font-title);
+}
+
+.stub-ref strong {
+  display: block;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.slip-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding: 26px 0 24px 36px;
+}
+
+.slip-main h1 {
+  overflow-wrap: anywhere;
+}
+
+app-status-track {
+  margin-top: 16px;
+}
+
+/* ---------- below the slip ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide table scrolls inside its sheet, not the whole page */
+  gap: 20px;
+  min-width: 0;
+}
+
+.sheet h2 {
+  margin-bottom: 10px;
+}
+
+.sheet .sheet-title {
+  margin: 0;
+  padding: 18px 14px 8px;
+}
+
+/* Text typed by people: keep their line breaks and break very long words. */
+.written {
+  max-width: 75ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.comments {
+  margin-bottom: 22px;
+}
+
+.comments li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comments .internal {
+  padding-inline-start: 14px;
+  border-inline-start: 4px dashed var(--text-2);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px 14px;
+  margin: 0 0 32px;
+}
+
+dt { color: var(--text-2); }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+.history {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.history span {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .slip { grid-template-columns: minmax(0, 1fr); }
+
+  /* On a phone the stub sits on top, so the perforation runs across. */
+  .stub {
+    flex-direction: row;
+    align-items: flex-end;
+    padding: 16px 0 14px;
+    border-inline-end: 0;
+    border-bottom: 2px dashed var(--ink);
+  }
+
+  .stub::before,
+  .stub::after { content: none; }
+
+  .stub-ref { text-align: end; }
+  .stub-ref strong { font-size: 26px; }
+  .slip-main { padding: 16px 0 20px; }
+}

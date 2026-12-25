@@ -1,0 +1,60 @@
+<div class="kind-task">
+  <div class="band">
+    <div class="wrap band-inner">
+      <div>
+        <h1>Tasks</h1>
+        <p>One piece of work for one person. Open a task to move it forward.</p>
+      </div>
+      <span class="spacer"></span>
+      <select class="input department" aria-label="Department" [value]="workDomainId()"
+              (change)="workDomainId.set($any($event.target).value)">
+        <option value="">All departments</option>
+        @for (department of departments(); track department.id) {
+          <option [value]="department.id">{{ department.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap content">
+    @if (loading()) {
+      <div class="state"><span class="spinner"></span><p>Loading tasks…</p></div>
+    } @else if (errorMessage()) {
+      <div class="state">
+        <h2>{{ errorMessage() }}</h2>
+        <button type="button" class="btn" (click)="load()">Try again</button>
+      </div>
+    } @else if (tasks().length === 0) {
+      <div class="state">
+        <h2>No tasks to show</h2>
+        <p>Tasks from tickets and projects appear here when you can see them.</p>
+      </div>
+    } @else {
+      <div class="board">
+        @for (column of columns(); track column.title) {
+          <section>
+            <h2>{{ column.title }} <span class="muted">{{ column.tasks.length }}</span></h2>
+            <ul>
+              @for (task of column.tasks; track task.id) {
+                <li>
+                  <a class="card" [routerLink]="['/work/tasks', task.id]">
+                    <span class="ref">{{ task.referenceNo }}</span>
+                    <strong dir="auto">{{ task.title }}</strong>
+                    <span class="small">{{ task.assigneeName ?? (task.teamName ? task.teamName + ' queue' : 'Not assigned') }}</span>
+                    <span class="row small">
+                      <span class="status status-{{ task.statusCategory }}">{{ task.statusName }}</span>
+                      <span class="spacer"></span>
+                      @if (!isFinished(task)) {
+                        <span [class.late]="isLate(task)">{{ task.dueAt | due }}</span>
+                      }
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</div>

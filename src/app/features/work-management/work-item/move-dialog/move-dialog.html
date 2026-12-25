@@ -1,0 +1,39 @@
+<app-modal [heading]="move().name" (dismissed)="cancelled.emit()">
+  <form [formGroup]="form" (ngSubmit)="save()" style="display:grid;gap:16px">
+
+    @if (move().reasons.length) {
+      <div class="field">
+        <label for="reasonItemId">Reason</label>
+        <select id="reasonItemId" class="input" formControlName="reasonItemId"
+                (change)="onReasonChange($any($event.target).value)">
+          <option value="">Choose a reason</option>
+          @for (reason of move().reasons; track reason.id) {
+            <option [value]="reason.id">{{ reason.name }}</option>
+          }
+        </select>
+        @if (tried() && !form.controls.reasonItemId.value) {
+          <span class="field-error">Choose a reason.</span>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="reason">{{ needsText() ? 'Explain why' : 'Add a note (optional)' }}</label>
+      <textarea id="reason" class="input" dir="auto" formControlName="reason"></textarea>
+      @if (tried() && needsText() && !form.controls.reason.value.trim()) {
+        <span class="field-error">Write a short explanation.</span>
+      }
+      @if (form.controls.reason.hasError('maxlength')) {
+        <span class="field-error">Shorten this to 500 characters or fewer.</span>
+      }
+    </div>
+
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" class="btn btn-quiet" (click)="cancelled.emit()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> }
+        {{ move().name }}
+      </button>
+    </div>
+  </form>
+</app-modal>

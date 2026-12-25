@@ -1,0 +1,25 @@
+<div class="band">
+  <div class="wrap band-inner"><h1>Your profile</h1></div>
+</div>
+
+<div class="wrap content">
+  @if (loading()) {
+    <div class="state"><span class="spinner"></span><p>Loading your profile…</p></div>
+  } @else if (errorMessage()) {
+    <div class="state">
+      <h2>{{ errorMessage() }}</h2>
+      <button type="button" class="btn" (click)="load()">Try again</button>
+    </div>
+  } @else if (profile(); as user) {
+    <dl class="sheet sheet-pad">
+      <dt>Name</dt>       <dd>{{ user.name }}</dd>
+      <dt>Username</dt>   <dd>{{ user.userName }}</dd>
+      <dt>Email</dt>      <dd>{{ user.email || 'Not set' }}</dd>
+      <dt>Job title</dt>  <dd>{{ user.jobTitle || 'Not set' }}</dd>
+      <dt>Department</dt> <dd>{{ user.departmentName || 'Not set' }}</dd>
+      <dt>Company</dt>    <dd>{{ user.companyName || 'Not set' }}</dd>
+      <dt>Access</dt>     <dd>{{ roleNames(user) }}</dd>
+    </dl>
+    <p class="muted small" style="margin-top:12px">To correct something here, contact HR.</p>
+  }
+</div>

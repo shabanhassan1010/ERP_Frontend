@@ -1,0 +1,38 @@
+import { afterNextRender, Component, ElementRef, input, output, viewChild } from '@angular/core';
+
+// The frame of every dialog. It uses the browser's own <dialog>, which keeps the keyboard
+// focus inside, blocks the page behind it and gives focus back when it closes.
+// The parent shows it with @if and removes it when (dismissed) fires.
+@Component({
+  selector: 'app-modal',
+  template: `
+    <dialog #dialog aria-labelledby="modal-title" (cancel)="onEscape($event)" (click)="onClick($event)">
+      <div class="body">
+        <h2 id="modal-title">{{ heading() }}</h2>
+        <ng-content />
+      </div>
+    </dialog>
+  `,
+  styleUrl: './modal.css',
+})
+export class Modal {
+  heading = input.required<string>();
+  dismissed = output<void>(); // Escape, or a click outside the box
+
+  private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  constructor() {
+    afterNextRender(() => this.dialog().nativeElement.showModal());
+  }
+
+  // Stop the browser from closing it by itself: the parent owns the state.
+  onEscape(event: Event): void {
+    event.preventDefault();
+    this.dismissed.emit();
+  }
+
+  // The content fills the box, so a click on <dialog> itself is a click on the backdrop.
+  onClick(event: MouseEvent): void {
+    if (event.target === this.dialog().nativeElement) this.dismissed.emit();
+  }
+}
