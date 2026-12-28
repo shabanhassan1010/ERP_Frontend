@@ -53,10 +53,6 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
-                },
-                {
-                  "replace": "src/app/demo/demo.ts",
-                  "with": "src/app/demo/demo.development.ts"
                 }
               ]
             }
@@ -72,6 +68,9 @@
             "development": {
               "buildTarget": "erp-frontend:build:development"
             }
+          },
+          "options": {
+            "proxyConfig": "proxy.conf.json"
           },
           "defaultConfiguration": "development"
         },

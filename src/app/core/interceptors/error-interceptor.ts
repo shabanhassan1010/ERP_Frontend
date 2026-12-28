@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../services/toast.service';
+import { BACKGROUND } from './background';
 import { extractErrorMessage } from '../http-error';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -9,7 +10,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (shouldNotify(error, req.url)) {
+      if (!req.context.get(BACKGROUND) && shouldNotify(error, req.url)) {
         toast.error(extractErrorMessage(error, fallbackMessage(error)));
       }
 
@@ -22,7 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 function shouldNotify(error: HttpErrorResponse, url: string): boolean {
   // Login / refresh: the login screen already shows its own message, and a
   // failed refresh just signs the user out. A toast would only add noise.
-  if (url.includes('/auth/login') || url.includes('/auth/refresh'))
+  if (['/auth/login', '/auth/refresh', '/auth/change-password'].some((path) => url.endsWith(path)))
     return false;
 
   // 401 is already handled by authInterceptor (refresh, then sign out).

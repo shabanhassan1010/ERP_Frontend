@@ -1,6 +1,6 @@
-// Production build (npm run build). Change apiUrl to the real server before deploying.
+// Production build (npm run build). The page and the API must have one address,
+// because the refresh cookie is SameSite=Strict.
 export const environment = {
   production: true,
-  apiUrl: 'https://localhost:7204/api',
-  useDemoApi: false,
+  apiUrl: '/api',
 };

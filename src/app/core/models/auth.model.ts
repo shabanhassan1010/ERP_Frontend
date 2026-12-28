@@ -1,29 +1,22 @@
 // The three sign-in roles that ErpSystem seeds in AspNetRoles.
-// Roles inside a department (agent, triage, key person...) are not here: the API uses them
-// to decide which items and which moves it sends.
+// Manager, supervisor and Key Person are not here: they come from HR and the teams, not from the login.
 export type UserRole = 'SystemAdmin' | 'HrAdmin' | 'Employee';
 
-export interface CurrentUser {
-  userId: string;            // AspNetUsers id (Guid)
-  userName: string;
-  roles: UserRole[];
-  employeeId: number | null; // null = a login without an employee, e.g. a technical admin
-  name: string;
-  email: string | null;
-  jobTitle: string | null;
-  departmentName: string | null;
-  companyName: string | null;
-}
-
 export interface LoginRequest {
-  userName: string;
+  userNameOrEmail: string;
   password: string;
 }
 
-export interface AuthResponse {
+// The answer of login, refresh and change-password. The refresh token is not here:
+// it is in an HttpOnly cookie, and only the browser touches it.
+export interface LoginResponse {
   accessToken: string;
-  accessTokenExpiresAtUtc: string;
-  refreshToken: string;
-  refreshTokenExpiresAtUtc: string;
-  user: CurrentUser;
+  accessTokenExpiresAt: string;
+  mustChangePassword: boolean;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }

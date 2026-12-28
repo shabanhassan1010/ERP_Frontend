@@ -1,11 +1,10 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './core/guards/admin-guard';
-import { authGuard } from './core/guards/auth-guard';
+import { authGuard, signedInGuard } from './core/guards/auth-guard';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { MainLayout } from './layouts/main-layout/main-layout';
 
-// This file only knows the MODULES. The pages of a module live in its own
-// routes file (features/<module>/<module>.routes.ts), so this list stays short.
+// Only pages whose endpoints are finished in the backend are here.
+// A module gets one entry, and its pages live in features/<module>/<module>.routes.ts.
 export const routes: Routes = [
   {
     path: 'auth',
@@ -14,6 +13,12 @@ export const routes: Routes = [
       {
         path: 'login',
         loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'change-password',
+        canActivate: [signedInGuard],
+        loadComponent: () =>
+          import('./features/auth/change-password/change-password').then((m) => m.ChangePassword),
       },
       { path: '', redirectTo: 'login', pathMatch: 'full' },
     ],
@@ -24,22 +29,7 @@ export const routes: Routes = [
     component: MainLayout,
     canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
-      {
-        path: 'home',
-        loadComponent: () => import('./features/home/home').then((m) => m.Home),
-      },
-      {
-        path: 'work',
-        loadChildren: () =>
-          import('./features/work-management/work-management.routes').then((m) => m.workManagementRoutes),
-      },
-      {
-        path: 'setup',
-        canMatch: [adminGuard],
-        loadComponent: () =>
-          import('./features/setup/work-domain-list/work-domain-list').then((m) => m.WorkDomainList),
-      },
+      { path: '', redirectTo: 'profile', pathMatch: 'full' },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),

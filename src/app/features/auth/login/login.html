@@ -6,7 +6,7 @@
 
   <div class="top-sheet">
     <h1>Sign in to ERP</h1>
-    <p class="muted">Tickets, tasks and projects for every department.</p>
+    <p class="muted">Use your company user name or email.</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       @if (errorMessage()) {
@@ -14,11 +14,11 @@
       }
 
       <div class="field">
-        <label for="userName">Username</label>
-        <input id="userName" class="input" formControlName="userName" autocomplete="username"
-               [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid">
-        @if (form.controls.userName.touched && form.controls.userName.invalid) {
-          <span class="field-error">Enter your username.</span>
+        <label for="userNameOrEmail">User name or email</label>
+        <input id="userNameOrEmail" class="input" formControlName="userNameOrEmail" autocomplete="username"
+               [class.invalid]="form.controls.userNameOrEmail.touched && form.controls.userNameOrEmail.invalid">
+        @if (form.controls.userNameOrEmail.touched && form.controls.userNameOrEmail.invalid) {
+          <span class="field-error">Enter your user name or email.</span>
         }
       </div>
 
@@ -43,18 +43,5 @@
         @if (submitting()) { <span class="spinner"></span> Signing in… } @else { Sign in }
       </button>
     </form>
-
-    @if (accounts.length) {
-      <section class="demo">
-        <h2>Try it with demo data</h2>
-        <p class="muted small">The backend is not connected yet. Choose who to sign in as.</p>
-        @for (account of accounts; track account.userName) {
-          <button type="button" class="account" [disabled]="submitting()" (click)="signInAs(account)">
-            <strong>{{ account.name }}</strong>
-            <span class="small">{{ account.description }}</span>
-          </button>
-        }
-      </section>
-    }
   </div>
 </div>

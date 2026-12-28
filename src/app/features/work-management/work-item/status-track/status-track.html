@@ -1,8 +1,0 @@
-<ol aria-label="Progress">
-  @for (step of steps(); track step.name) {
-    <li [class]="step.state" [attr.aria-current]="step.state === 'current' ? 'step' : null">
-      {{ step.name }}
-      @if (step.state === 'done') { <span class="visually-hidden">(done)</span> }
-    </li>
-  }
-</ol>
