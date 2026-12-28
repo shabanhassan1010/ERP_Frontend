@@ -8,23 +8,6 @@ export const API = {
     login:   `${base}/auth/login`,
     refresh: `${base}/auth/refresh`,
     logout:  `${base}/auth/logout`,
-    me:      `${base}/auth/me`,
+    changePassword: `${base}/auth/change-password`,
   },
-
-  // ---------- Work management ----------
-
-  // Things that tickets, tasks and projects share (table WORK_ITEM).
-  workItems: {
-    mine:                     `${base}/work-items/mine`,
-    byId:     (id: number) => `${base}/work-items/${id}`,
-    moves:    (id: number) => `${base}/work-items/${id}/moves`,
-    claim:    (id: number) => `${base}/work-items/${id}/claim`,
-    comments: (id: number) => `${base}/work-items/${id}/comments`,
-  },
-  tickets:  `${base}/tickets`,
-  tasks:    `${base}/tasks`,
-  projects: `${base}/projects`,
-
-  // The departments that offer services, with their own statuses, categories and priorities.
-  workDomains: `${base}/work-domains`,
 };

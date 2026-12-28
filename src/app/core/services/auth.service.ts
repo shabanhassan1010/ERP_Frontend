@@ -1,136 +1,99 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { finalize, Observable, shareReplay, tap } from 'rxjs';
+import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError, timer } from 'rxjs';
 import { API } from '../api/api-endpoints';
-import { AuthResponse, CurrentUser, LoginRequest } from '../models/auth.model';
-import { WorkDomainService } from './work-domain.service';
-
-// 'erp.' prefix: the asset frontend uses 'ams.'. Both run on localhost:4200 during
-// development, so sharing the same keys would mix the two sessions.
-const ACCESS_TOKEN_KEY = 'erp.accessToken';
-const REFRESH_TOKEN_KEY = 'erp.refreshToken';
-const ACCESS_EXPIRES_KEY = 'erp.accessTokenExpiresAt';
-const USER_KEY = 'erp.user';
+import { ApiResponse } from '../models/api-response.model';
+import { ChangePasswordRequest, LoginRequest, LoginResponse } from '../models/auth.model';
+import { readToken } from '../token';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private workDomains = inject(WorkDomainService);
 
-  // Private writable signal + read-only view: only this service can change the user.
-  private user = signal<CurrentUser | null>(this.readStoredUser());
-  readonly currentUser = this.user.asReadonly();
+  // In memory only, never in localStorage: a script on the page could read it there.
+  // After a page reload it is empty, and restore() gets a new one with the cookie.
+  private session = signal<LoginResponse | null>(null);
 
-  isLoggedIn = computed(() => this.user() !== null);
-  isAdmin = computed(() => this.user()?.roles?.includes('SystemAdmin') ?? false);
-  displayName = computed(() => this.user()?.name ?? '');
+  isLoggedIn = computed(() => this.session() !== null);
+  mustChangePassword = computed(() => this.session()?.mustChangePassword ?? false);
+  roles = computed(() => {
+    const session = this.session();
+    return session ? readToken(session.accessToken).role : [];
+  });
 
-  private refreshInFlight: Observable<AuthResponse> | null = null;
+  private refreshInFlight: Observable<LoginResponse> | null = null;
 
   get accessToken(): string | null {
-    return localStorage.getItem(ACCESS_TOKEN_KEY);
+    return this.session()?.accessToken ?? null;
   }
 
   // True when less than one minute is left, so we refresh before the API rejects us.
   isAccessTokenExpiring(): boolean {
-    const expiresAt = localStorage.getItem(ACCESS_EXPIRES_KEY);
-    if (!expiresAt) return false;
-
-    return new Date(expiresAt).getTime() - Date.now() < 60_000;
+    const session = this.session();
+    return !!session && new Date(session.accessTokenExpiresAt).getTime() - Date.now() < 60_000;
   }
 
-  login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>(API.auth.login, credentials)
-      .pipe(tap((response) => this.storeSession(response)));
+  login(request: LoginRequest): Observable<LoginResponse> {
+    return this.start(API.auth.login, request);
   }
 
-  // The server's current view of the user (role or status may have changed since login).
-  me(): Observable<CurrentUser> {
-    return this.http.get<CurrentUser>(API.auth.me).pipe(tap((user) => this.user.set(user)));
+  // The old tokens stop with the old password. The answer has new ones, so this device continues.
+  changePassword(request: ChangePasswordRequest): Observable<LoginResponse> {
+    return this.start(API.auth.changePassword, request);
   }
 
-  // If five requests need a refresh at the same time, they all share ONE refresh call.
-  // shareReplay(1) gives the same response to every subscriber.
-  refresh(): Observable<AuthResponse> {
-    if (this.refreshInFlight) {
-      return this.refreshInFlight;
-    }
-
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-
-    this.refreshInFlight = this.http.post<AuthResponse>(API.auth.refresh, { refreshToken }).pipe(
-      tap((response) => this.storeSession(response)),
+  // The browser adds the cookie by itself, so there is no body.
+  // If five requests need a refresh at the same time, they all share ONE call.
+  refresh(): Observable<LoginResponse> {
+    this.refreshInFlight ??= this.start(API.auth.refresh, null).pipe(
+      // Two tabs can send the same cookie together, and the second one gets 401.
+      // By now the first tab has put a new cookie in the browser, so try once more.
+      catchError((error: HttpErrorResponse) =>
+        error.status === 401
+          ? timer(300).pipe(switchMap(() => this.start(API.auth.refresh, null)))
+          : throwError(() => error),
+      ),
       finalize(() => (this.refreshInFlight = null)),
       shareReplay(1),
     );
-
     return this.refreshInFlight;
   }
 
-  logout(): void {
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-
-    if (refreshToken) {
-      // An HTTP observable does nothing until someone subscribes.
-      // The user is signed out here even if the server call fails, so the error is ignored.
-      this.http.post(API.auth.logout, { refreshToken }).subscribe({ error: () => {} });
-    }
-
-    this.forceSignOut();
+  // Runs once, before the first page opens (app.config.ts). No session is not an error here.
+  restore(): Observable<unknown> {
+    return this.refresh().pipe(catchError(() => of(null)));
   }
 
-  forceSignOut(returnUrl?: string): void {
-    this.clearSession();
-    this.router.navigate(['/auth/login'], {
-      queryParams: returnUrl ? { returnUrl } : undefined,
+  // Leaves only when the server has ended the session. If it can't be reached, the cookie
+  // still works, so saying "signed out" would be wrong. errorInterceptor shows the reason.
+  logout(): void {
+    this.http.post(API.auth.logout, null).subscribe({
+      next: () => this.forceSignOut(),
+      error: () => {},
     });
   }
 
-  private storeSession(response: AuthResponse): void {
-    localStorage.setItem(ACCESS_TOKEN_KEY, response.accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-    localStorage.setItem(ACCESS_EXPIRES_KEY, response.accessTokenExpiresAtUtc);
-    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
-    this.user.set(response.user);
+  forceSignOut(returnUrl?: string): void {
+    this.session.set(null);
+    this.router.navigate(['/auth/login'], { queryParams: returnUrl ? { returnUrl } : undefined });
   }
 
-  private clearSession(): void {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(ACCESS_EXPIRES_KEY);
-    localStorage.removeItem(USER_KEY);
-    this.user.set(null);
-    this.workDomains.clearCache();
-  }
-
-  private readStoredUser(): CurrentUser | null {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) return null;
-
-    try {
-      return JSON.parse(raw) as CurrentUser;
-    } catch {
-      return null;
-    }
+  private start(url: string, body: unknown): Observable<LoginResponse> {
+    return this.http.post<ApiResponse<LoginResponse>>(url, body).pipe(
+      map((response) => response.data),
+      tap((session) => this.session.set(session)),
+    );
   }
 }
 
 /*
-                        AuthService
-                             |
-           ┌─────────────────┼─────────────────┐
-           ↓                 ↓                 ↓
-         login()          logout()         refresh()
-           ↓                 ↓                 ↓
-     storeSession()    clearSession()    storeSession()
-           └─────────────────┼─────────────────┘
-                             ↓
-                 localStorage + user signal
-                             ↓
-              isLoggedIn / isAdmin / displayName
-                   ↓            ↓
-               authGuard    adminGuard
+     login()   changePassword()   refresh()  ◀── restore() when the page opens
+        └───────────────┼───────────────┘
+                        ↓
+          access token → session signal (memory)
+          refresh token → cookie erp_refresh (the browser only)
+                        ↓
+   isLoggedIn / mustChangePassword / roles → guards and pages
 */

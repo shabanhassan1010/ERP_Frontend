@@ -1,11 +1,11 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { errorInterceptor } from './core/interceptors/error-interceptor';
-import { demoInterceptors } from './demo/demo';
+import { AuthService } from './core/services/auth.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,8 +13,10 @@ export const appConfig: ApplicationConfig = {
 
     // Order matters: errorInterceptor is outside, so it sees an error only AFTER
     // authInterceptor has tried to refresh the token and resend the request.
-    // demoInterceptors is empty in production. In development it can answer instead of the backend.
-    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, ...demoInterceptors])),
+    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor])),
+
+    // Before the first page: continue the session with the cookie, or the guards would see nobody signed in.
+    provideAppInitializer(() => inject(AuthService).restore()),
 
     // withComponentInputBinding: the :id in a route arrives as the component's id input.
     provideRouter(routes, withComponentInputBinding()),

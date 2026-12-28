@@ -2,10 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { extractErrorMessage } from '../../../core/http-error';
 import { AuthService } from '../../../core/services/auth.service';
-import { demoAccounts } from '../../../demo/demo';
 
 @Component({
   selector: 'app-login',
@@ -20,21 +18,13 @@ export class Login {
   private route = inject(ActivatedRoute);
 
   form = this.fb.nonNullable.group({
-    userName: ['', Validators.required],
+    userNameOrEmail: ['', Validators.required],
     password: ['', Validators.required],
   });
 
   submitting = signal(false);
   errorMessage = signal('');
   showPassword = signal(false);
-
-  // Empty when the real backend is used.
-  accounts = environment.useDemoApi ? demoAccounts : [];
-
-  signInAs(account: { userName: string; password: string }): void {
-    this.form.setValue({ userName: account.userName, password: account.password });
-    this.submit();
-  }
 
   submit(): void {
     if (this.form.invalid) {
@@ -46,9 +36,13 @@ export class Login {
     this.errorMessage.set('');
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => {
+      next: (session) => {
+        if (session.mustChangePassword) {
+          this.router.navigateByUrl('/auth/change-password');
+          return;
+        }
         // authGuard put the page the user asked for in returnUrl.
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/home';
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
         this.router.navigateByUrl(returnUrl);
       },
       error: (error: HttpErrorResponse) => {

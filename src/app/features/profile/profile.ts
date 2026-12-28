@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CurrentUser, UserRole } from '../../core/models/auth.model';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { UserRole } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 
 const ROLE_NAMES: Record<UserRole, string> = {
@@ -8,40 +9,16 @@ const ROLE_NAMES: Record<UserRole, string> = {
   Employee: 'Employee',
 };
 
+// Shows only what the server really sends today: the roles inside the access token.
+// The name, email, job title and department come when the backend has GET /me/profile.
 @Component({
   selector: 'app-profile',
+  imports: [RouterLink],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
-export class Profile implements OnInit {
+export class Profile {
   private auth = inject(AuthService);
 
-  profile = signal<CurrentUser | null>(null);
-  loading = signal(true);
-  errorMessage = signal('');
-
-  ngOnInit(): void {
-    this.load();
-  }
-
-  load(): void {
-    this.loading.set(true);
-    this.errorMessage.set('');
-
-    this.auth.me().subscribe({
-      next: (user) => {
-        this.profile.set(user);
-        this.loading.set(false);
-      },
-      error: () => {
-        // Without this the page would be blank after the toast disappears.
-        this.errorMessage.set('Your profile could not be loaded.');
-        this.loading.set(false);
-      },
-    });
-  }
-
-  roleNames(user: CurrentUser): string {
-    return user.roles.map((role) => ROLE_NAMES[role]).join(', ');
-  }
+  roleNames = computed(() => this.auth.roles().map((role) => ROLE_NAMES[role] ?? role).join(', '));
 }

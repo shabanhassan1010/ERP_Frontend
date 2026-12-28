@@ -1,12 +1,7 @@
 /* ==========================================================================
    ERP design system
 
-   The idea: multi-part paper forms. Each kind of work has its own paper colour,
-   and that colour is used only to say which kind you are looking at:
-
-     ticket  = canary     task = rose     project = mint
-
-   Everything else is ink on white, so the colour always means something.
+   Ink on white paper. The three paper colours are the copies behind the sign-in form.
    ========================================================================== */
 
 /* ---------- fonts (served from public/fonts, so they also work offline) ---------- */
@@ -28,14 +23,12 @@
   --desk: #eceef4;         /* the page behind the paper */
   --sheet: #ffffff;
 
-  --canary: #ffe27a;       /* ticket  */
-  --rose: #f9c3cc;         /* task    */
-  --mint: #bfe3cf;         /* project */
+  --canary: #ffe27a;
+  --rose: #f9c3cc;
+  --mint: #bfe3cf;
 
-  --late: #b3261e;         /* overdue and errors only */
+  --late: #b3261e;         /* errors and destructive buttons only */
   --late-soft: #fce9e7;
-
-  --paper: var(--sheet);   /* set by .kind-* below */
 
   --font-title: Alexandria, 'Segoe UI', sans-serif;
   --font-body: Plex, 'Segoe UI', sans-serif;
@@ -43,11 +36,6 @@
   --page-width: 1240px;
   --page-side: 28px;
 }
-
-/* Put one of these on a container and everything inside can use var(--paper). */
-.kind-ticket  { --paper: var(--canary); }
-.kind-task    { --paper: var(--rose); }
-.kind-project { --paper: var(--mint); }
 
 /* ---------- base ---------- */
 * { box-sizing: border-box; }
@@ -70,8 +58,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* ---------- page: a coloured band on top, content below ---------- */
-.band { background: var(--paper); }
+/* ---------- page: a white band on top, content below ---------- */
+.band { background: var(--sheet); }
 .band-inner {
   display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px;
   padding-top: 28px; padding-bottom: 22px;
@@ -88,7 +76,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .spacer { flex: 1; }
 .muted { color: var(--text-2); }
 .small { font-size: 13px; }
-.late { color: var(--late); font-weight: 600; }
 .nowrap { white-space: nowrap; }
 
 .sheet { background: var(--sheet); border: 1px solid var(--line); }
@@ -124,34 +111,6 @@ textarea.input { min-height: 110px; resize: vertical; }
 .input:disabled { background: var(--desk); color: var(--text-2); }
 .field-error { color: var(--late); font-size: 13px; font-weight: 500; }
 
-/* ---------- tables ---------- */
-.table-wrap { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; }
-.table th {
-  padding: 10px 14px; text-align: start; white-space: nowrap;
-  font-weight: 600; font-size: 13px; color: var(--text-2); border-bottom: 2px solid var(--ink);
-}
-.table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.table tr:last-child td { border-bottom: 0; }
-.table tbody tr:hover { background: #f7f8fb; }
-
-/* Reference number, like IT-T-2026-000123. Digits have equal width, so columns line up. */
-.ref { font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-/* ---------- status and priority ---------- */
-/* The square shows the fixed category, the text is the department's own name for it. */
-.status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.status::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--ink); flex: none; }
-.status-3::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); } /* in progress: half */
-.status-4::before { border-style: dashed; }                                               /* on hold */
-.status-5::before, .status-6::before { background: var(--ink); }                           /* resolved, closed: full */
-.status-7::before { border-color: var(--text-2); background: linear-gradient(135deg, transparent 43%, var(--text-2) 43% 57%, transparent 57%); }
-.status-7 { color: var(--text-2); }
-
-.priority-1 { color: var(--late); font-weight: 600; }
-.priority-2 { font-weight: 600; }
-.priority-4 { color: var(--text-2); }
-
 /* ---------- messages and states ---------- */
 .notice { padding: 12px 16px; border-inline-start: 4px solid var(--ink); background: var(--sheet); }
 .notice-error { border-color: var(--late); background: var(--late-soft); }
@@ -175,12 +134,3 @@ textarea.input { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-
-/* ---------- progress of a project ---------- */
-progress {
-  display: block; width: 100%; height: 12px; margin-top: 6px;
-  appearance: none; border: 1px solid var(--ink); background: var(--sheet);
-}
-progress::-webkit-progress-bar { background: var(--sheet); }
-progress::-webkit-progress-value { background: var(--mint); border-inline-end: 1px solid var(--ink); }
-progress::-moz-progress-bar { background: var(--mint); }

@@ -8,3 +8,5 @@ dl {
 
 dt { color: var(--text-2); }
 dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+.change { margin-top: 16px; }
