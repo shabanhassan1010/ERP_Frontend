@@ -1,13 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UserRole } from '../../core/models/auth.model';
+import { roleNames } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
-
-const ROLE_NAMES: Record<UserRole, string> = {
-  SystemAdmin: 'System administrator',
-  HrAdmin: 'HR administrator',
-  Employee: 'Employee',
-};
 
 // Shows only what the server really sends today: the roles inside the access token.
 // The email, job title and department come when the backend has GET /me/profile.
@@ -20,5 +14,5 @@ const ROLE_NAMES: Record<UserRole, string> = {
 export class Profile {
   private auth = inject(AuthService);
 
-  roleNames = computed(() => this.auth.roles().map((role) => ROLE_NAMES[role] ?? role).join(', '));
+  roleNames = computed(() => roleNames(this.auth.roles()));
 }

@@ -2,6 +2,14 @@
 // Manager, supervisor and Key Person are not here: they come from HR and the teams, not from the login.
 export type UserRole = 'SystemAdmin' | 'HrAdmin' | 'Employee';
 
+const ROLE_NAMES: Record<UserRole, string> = {
+  SystemAdmin: 'System administrator',
+  HrAdmin: 'HR administrator',
+  Employee: 'Employee',
+};
+
+export const roleNames = (roles: UserRole[]): string => roles.map((role) => ROLE_NAMES[role] ?? role).join(', ');
+
 // The fixed page names of the backend (PageKeys.cs). Copy a new one from there, never invent one.
 export type PageKey = 'profile' | 'tickets' | 'people' | 'users' | 'work-domains';
 

@@ -1,0 +1,51 @@
+<fieldset class="field" [attr.aria-describedby]="missing() && !chosen() ? 'picker-error' : null">
+  <legend class="field-label">Employee</legend>
+
+  <!-- Enter searches nothing new here, and must not send the form around it. -->
+  <input class="input" type="search" maxlength="150" dir="auto" autocomplete="off"
+         placeholder="Search by code or name" aria-label="Search for an employee by code or name"
+         [class.invalid]="missing() && !chosen()"
+         (input)="onSearch($any($event.target).value)" (keydown.enter)="$event.preventDefault()">
+
+  <div class="people" [attr.aria-busy]="loading()">
+    @if (errorMessage()) {
+      <p class="field-error" role="alert">The employees could not be loaded. {{ errorMessage() }}</p>
+      <button type="button" class="btn btn-small" (click)="load()">Try again</button>
+    } @else if (loading() && employees().length === 0) {
+      <p class="muted">Loading employees…</p>
+    } @else if (employees().length === 0) {
+      <p class="muted" role="status">
+        @if (search().trim()) {
+          No employee without a login matches this search.
+        } @else {
+          Every active employee has a login. HR adds a new employee first, then you create the login.
+        }
+      </p>
+    } @else {
+      @for (employee of employees(); track employee.employeeId) {
+        <label class="person">
+          <input type="radio" name="employee" [value]="employee.employeeId"
+                 [checked]="chosen()?.employeeId === employee.employeeId" (change)="chosen.set(employee)">
+          <span>
+            <bdi>{{ employee.nameEn }}</bdi>
+            <span class="second">
+              {{ employee.employeeCode }}, <bdi>{{ employee.departmentName }}</bdi>, <bdi>{{ employee.companyName }}</bdi>
+            </span>
+          </span>
+        </label>
+      }
+    }
+  </div>
+
+  <!-- The choice stays after another search, so it is always written here. -->
+  @if (chosen(); as employee) {
+    <span class="field-hint">Chosen: <strong><bdi>{{ employee.nameEn }}</bdi></strong>, {{ employee.employeeCode }}</span>
+  } @else if (missing()) {
+    <span id="picker-error" class="field-error">Choose the employee.</span>
+  }
+  @if (totalCount() > employees().length && employees().length > 0) {
+    <span class="field-hint">
+      These are the first {{ employees().length }} of {{ totalCount() }} people without a login. Search to find the others.
+    </span>
+  }
+</fieldset>

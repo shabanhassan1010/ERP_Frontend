@@ -4,7 +4,7 @@ Angular 21, standalone components, signals and reactive forms, for the backend `
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
 added before its endpoint exists. Today that is sign-in, the pages of each person,
-companies, branches, departments, job titles, employees, and the login for HR.
+companies, branches, departments, job titles, employees, and the logins of employees and HR.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -51,10 +51,10 @@ the same thing, move it to `core` or `shared`.
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
 | People and departments (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
-| Users and logins (`users`): create an HR login | `features/users` | `POST /users/hr-admin` |
+| Users and logins (`users`): the list, a new login for an employee or for HR, and the link of a login to an employee | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
-transferring an employee, promotions, the manager of a department, and the rest of the logins (LG-07 to LG-10).
+transferring an employee, promotions, the manager of a department, and changing the roles of a login, giving a new password and disabling a login (LG-08 to LG-10).
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`.
 
@@ -180,6 +180,11 @@ when that one is inactive. More than 100 active rows needs a search box in place
 owner has no field. The rule itself is only in the backend. After adding, the list shows the new code and who moved to the
 new person, in a message that stays until HR closes it.
 
+**A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
+search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
+because the server does not, and never replaces one that the admin typed. After a 409 or 422 the picker loads again:
+another admin may have been faster. When admins link their own login, the page asks for `GET /me/access` again.
+
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
 form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
 
@@ -222,7 +227,7 @@ Only after its endpoints are finished in the backend. Read the real controller f
 ## 10. The backend today
 
 Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
-controllers and `EmployeesController.cs` (branch `feature/0010-hr-employees`) on 2026-12-29. All paths start with `/api/v1`.
+controllers and `EmployeesController.cs` on 2026-12-29 (the last time on branch `feature/0011-login-employees`). All paths start with `/api/v1`.
 
 | Request | Body | Success |
 |---|---|---|
@@ -231,10 +236,13 @@ controllers and `EmployeesController.cs` (branch `feature/0010-hr-employees`) on
 | `POST /auth/logout` | none | 204, and the cookie is deleted |
 | `POST /auth/change-password` | `{ currentPassword, newPassword, confirmPassword }` | `LoginResponse`, and a new cookie |
 | `GET /me/access` | none | `MyAccess`: `userName`, `displayName`, `roles`, `pages` |
-| `POST /users/hr-admin` | `{ userName, email, password }` | `User` |
+| `GET /users` | in the address: `search`, `isActive`, `page`, `pageSize`. `isActive=false` gives the disabled ones, and a locked login is still active | `PagedResult<User>` |
+| `POST /users` | `{ employeeId, userName, email, password }` | `User`, with the role Employee. 422: the employee has a login or is not active |
+| `PUT /users/{id}/employee` | `{ employeeId }` | `User`, with the role Employee added |
+| `POST /users/hr-admin` | `{ userName, email, password }` | `User`, with the role HrAdmin |
 | `GET /companies`, `/branches`, `/departments`, `/job-titles` | in the address: `search`, `isActive`, `page`, `pageSize` (at most 100). Branches and departments: also `companyId`. Departments: also `branchId` | `PagedResult<T>` |
 | `POST` the same address, `PUT .../{id}` | the fields of the form. A PUT saves a missing field as empty | the row |
-| `GET /employees` | in the address: as above, with `companyId` and `departmentId` | `PagedResult<Employee>` |
+| `GET /employees` | in the address: as above, with `companyId`, `departmentId` and `hasLogin` | `PagedResult<Employee>` |
 | `GET /employees/possible-managers` | in the address: `departmentId`, `jobTitleId` | `PossibleManager[]`. 422: the company has no owner yet |
 | `POST /employees` | `{ departmentId, jobTitleId, nameEn, nameAr, email, hireDate, managerEmployeeId }` | `{ employee, movedEmployees }`. 409: a second owner |
 | `PUT /employees/{id}` | the same without `departmentId`. Only a job title of the same position | `Employee` |

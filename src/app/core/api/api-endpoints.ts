@@ -14,7 +14,9 @@ export const API = {
     access: `${base}/me/access`,
   },
   users: {
-    hrAdmin: `${base}/users/hr-admin`,
+    all:      `${base}/users`,
+    hrAdmin:  `${base}/users/hr-admin`,
+    employee: (id: string) => `${base}/users/${id}/employee`,
   },
   companies: {
     all:        `${base}/companies`,
