@@ -13,6 +13,7 @@
 }
 
 .bar {
+  position: relative; /* the list of the bell opens under it */
   display: flex;
   align-items: center;
   gap: 18px;

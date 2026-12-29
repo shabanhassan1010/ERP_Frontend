@@ -6,6 +6,7 @@
         <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
       }
     </nav>
+    <app-notification-bell />
     <span class="person" dir="auto">{{ displayName() }}</span>
     <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
   </div>

@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { API } from '../../core/api/api-endpoints';
 import { errorInterceptor } from '../../core/interceptors/error-interceptor';
@@ -41,7 +41,7 @@ describe('users and logins', () => {
     Element.prototype.scrollIntoView = () => {}; // jsdom has none
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'users', component: Users }]),
+        provideRouter([{ path: 'users', component: Users }], withComponentInputBinding()),
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -218,5 +218,33 @@ describe('users and logins', () => {
     answer(request, { success: true, message: '', data: { ...admin, id: '1', userName: 'heba', roles: ['HrAdmin'] } }, 201);
     answer(next('GET', API.users.all), page([admin]));
     expect(text('[role=status]')).toContain('The login heba');
+  });
+
+  // What the bell opens for "New employee needs a login", while this page is open.
+  const openFromBell = async (employee: object) => {
+    answer(next('GET', API.users.all), page([admin]));
+    await harness.navigateByUrl('/users?newLoginFor=20');
+    harness.detectChanges();
+    answer(next('GET', API.employees.one(20)), { data: employee });
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/users')); // a reload does not open it again
+    harness.detectChanges();
+  };
+
+  it('opens the form for the employee of a notification', async () => {
+    await openFromBell({ ...nada, hasLogin: false });
+    answer(next('GET', API.employees.all), page([omar])); // Nada is not among the first ones, and stays chosen
+    expect(text('fieldset')).toContain('Chosen: Nada');
+    expect(field('email').value).toBe('nada@company.com');
+    press('Cancel'); // nothing was typed, so no question
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(root().querySelector('dialog')).toBeNull();
+    });
+  });
+
+  it('says it when another admin has made the login already', async () => {
+    await openFromBell({ ...nada, hasLogin: true });
+    expect(root().querySelector('dialog')).toBeNull();
+    expect(TestBed.inject(ToastService).toasts()[0].text).toBe('Nada already has a login.');
   });
 });

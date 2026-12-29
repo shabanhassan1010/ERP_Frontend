@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { errorText } from '../../../core/http-error';
 import { Employee } from '../../../core/models/employee.model';
@@ -17,8 +17,9 @@ import { EmployeePicker } from '../employee-picker/employee-picker';
   templateUrl: './login-form.html',
   styleUrl: './login-form.css',
 })
-export class LoginForm {
+export class LoginForm implements OnInit {
   kind = input.required<'employee' | 'hr'>();
+  forEmployee = input<Employee | null>(null); // already chosen, by a click on "needs a login" in the bell
   created = output<User>();
   closed = output<void>();
 
@@ -45,6 +46,10 @@ export class LoginForm {
       [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9])/)],
     ],
   });
+
+  ngOnInit(): void {
+    this.chooseEmployee(this.forEmployee());
+  }
 
   // The server does not take the email from the employee record, so the form fills it.
   // What the admin typed stays. Only an email that we filled in goes with another employee.
@@ -89,7 +94,7 @@ export class LoginForm {
 
   async close(): Promise<void> {
     if (this.submitting()) return; // the answer of the server closes it
-    if ((this.form.dirty || this.employee()) && !(await this.confirm.askToDiscard())) return;
+    if ((this.form.dirty || this.employee() !== this.forEmployee()) && !(await this.confirm.askToDiscard())) return;
     this.closed.emit();
   }
 }

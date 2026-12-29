@@ -57,7 +57,10 @@ describe('pages of each person', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => server.verify());
+  afterEach(() => {
+    server.match(API.me.unreadNotifications); // the bell in the header asks by itself
+    server.verify();
+  });
 
   const signIn = (userId = '1', mustChangePassword = false) => {
     auth.login({ userNameOrEmail: 'user', password: 'x' }).subscribe();

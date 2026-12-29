@@ -12,6 +12,10 @@ export const API = {
   },
   me: {
     access: `${base}/me/access`,
+    notifications:         `${base}/me/notifications`,
+    unreadNotifications:   `${base}/me/notifications/unread-count`,
+    readNotification:      (id: number) => `${base}/me/notifications/${id}/read`,
+    readAllNotifications:  `${base}/me/notifications/read-all`,
   },
   users: {
     all:      `${base}/users`,

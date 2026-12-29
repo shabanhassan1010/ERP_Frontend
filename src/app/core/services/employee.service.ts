@@ -25,6 +25,11 @@ export class EmployeeService {
       .pipe(map((response) => response.data));
   }
 
+  // No shownOnPage(): a link asks for it, and there is no form or list yet to show the error in.
+  getOne(id: number): Observable<Employee> {
+    return this.http.get<ApiResponse<Employee>>(API.employees.one(id)).pipe(map((response) => response.data));
+  }
+
   // Empty for an owner. 422 when the company has no owner yet.
   getPossibleManagers(departmentId: number, jobTitleId: number): Observable<PossibleManager[]> {
     return this.http
