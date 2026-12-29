@@ -1,0 +1,15 @@
+<div class="filters">
+  <!-- 150 is the longest search that the server accepts. -->
+  <input class="input search" type="search" maxlength="150" dir="auto"
+         [placeholder]="searchLabel()" [attr.aria-label]="searchLabel()"
+         [value]="filters().search" (input)="onSearch($any($event.target).value)">
+
+  <select class="input" aria-label="Status" [value]="filters().isActive"
+          (change)="filtersChange.emit({ isActive: $any($event.target).value })">
+    <option value="">Active and inactive</option>
+    <option value="true">Active</option>
+    <option value="false">Inactive</option>
+  </select>
+
+  <ng-content />
+</div>

@@ -1,14 +1,16 @@
 import { afterNextRender, Component, ElementRef, input, output, viewChild } from '@angular/core';
 
+let nextId = 1;
+
 // The frame of every dialog. It uses the browser's own <dialog>, which keeps the keyboard
 // focus inside, blocks the page behind it and gives focus back when it closes.
 // The parent shows it with @if and removes it when (dismissed) fires.
 @Component({
   selector: 'app-modal',
   template: `
-    <dialog #dialog aria-labelledby="modal-title" (cancel)="onEscape($event)" (click)="onClick($event)">
+    <dialog #dialog [attr.aria-labelledby]="headingId" (cancel)="onEscape($event)" (click)="onClick($event)">
       <div class="body">
-        <h2 id="modal-title">{{ heading() }}</h2>
+        <h2 [id]="headingId">{{ heading() }}</h2>
         <ng-content />
       </div>
     </dialog>
@@ -18,6 +20,9 @@ import { afterNextRender, Component, ElementRef, input, output, viewChild } from
 export class Modal {
   heading = input.required<string>();
   dismissed = output<void>(); // Escape, or a click outside the box
+
+  // Its own id: the "Discard your changes?" question opens above a form that is also a dialog.
+  readonly headingId = `modal-title-${nextId++}`;
 
   private dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 

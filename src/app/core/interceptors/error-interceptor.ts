@@ -3,15 +3,17 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { ToastService } from '../services/toast.service';
 import { BACKGROUND } from './background';
-import { extractErrorMessage } from '../http-error';
+import { SHOWN_ON_PAGE } from './shown-on-page';
+import { errorText } from '../http-error';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (!req.context.get(BACKGROUND) && shouldNotify(error, req.url)) {
-        toast.error(extractErrorMessage(error, fallbackMessage(error)));
+      const quiet = req.context.get(BACKGROUND) || req.context.get(SHOWN_ON_PAGE);
+      if (!quiet && shouldNotify(error, req.url)) {
+        toast.error(errorText(error));
       }
 
       // Re-throw so the calling component still gets the error.
@@ -35,14 +37,4 @@ function shouldNotify(error: HttpErrorResponse, url: string): boolean {
   // 409 concurrency conflict, 500 server error, and status 0
   // (the API could not be reached at all — server down, CORS, no network).
   return true;
-}
-
-// Used only when the server sent no message of its own. Says what happened and what to do.
-function fallbackMessage(error: HttpErrorResponse): string {
-  if (error.status === 0)
-    return 'The ERP server is not answering. Check that it is running, then try again.';
-  if (error.status === 404)
-    return 'This record was not found. It may have been removed.';
-
-  return 'The server could not finish this request. Try again in a moment.';
 }

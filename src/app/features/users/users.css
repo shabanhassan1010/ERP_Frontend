@@ -1,0 +1,25 @@
+section {
+  max-width: 520px;
+}
+
+.form {
+  margin-top: 20px;
+}
+
+.done {
+  background: var(--mint);
+}
+
+.form > .btn {
+  justify-self: start;
+}
+
+.show {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 13px/1.5 var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}

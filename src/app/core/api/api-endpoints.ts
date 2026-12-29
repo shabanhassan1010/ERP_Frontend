@@ -13,4 +13,31 @@ export const API = {
   me: {
     access: `${base}/me/access`,
   },
+  users: {
+    hrAdmin: `${base}/users/hr-admin`,
+  },
+  companies: {
+    all:        `${base}/companies`,
+    one:        (id: number) => `${base}/companies/${id}`,
+    activate:   (id: number) => `${base}/companies/${id}/activate`,
+    deactivate: (id: number) => `${base}/companies/${id}/deactivate`,
+  },
+  branches: {
+    all:        `${base}/branches`,
+    one:        (id: number) => `${base}/branches/${id}`,
+    activate:   (id: number) => `${base}/branches/${id}/activate`,
+    deactivate: (id: number) => `${base}/branches/${id}/deactivate`,
+  },
+  departments: {
+    all:        `${base}/departments`,
+    one:        (id: number) => `${base}/departments/${id}`,
+    activate:   (id: number) => `${base}/departments/${id}/activate`,
+    deactivate: (id: number) => `${base}/departments/${id}/deactivate`,
+  },
+  jobTitles: {
+    all:        `${base}/job-titles`,
+    one:        (id: number) => `${base}/job-titles/${id}`,
+    activate:   (id: number) => `${base}/job-titles/${id}/activate`,
+    deactivate: (id: number) => `${base}/job-titles/${id}/deactivate`,
+  },
 };

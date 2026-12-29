@@ -1,0 +1,17 @@
+<div class="band">
+  <div class="wrap">
+    <h1>People and departments</h1>
+    @if (!canEdit()) {
+      <p class="muted">You can read these lists. HR changes them.</p>
+    }
+    <nav class="tabs" aria-label="Lists">
+      @for (tab of tabs; track tab.path) {
+        <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ tab.label }}</a>
+      }
+    </nav>
+  </div>
+</div>
+
+<div class="wrap content">
+  <router-outlet />
+</div>
