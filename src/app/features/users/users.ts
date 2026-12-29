@@ -1,10 +1,15 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../core/http-error';
 import { roleNames } from '../../core/models/auth.model';
+import { Employee } from '../../core/models/employee.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../core/models/paged-result.model';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
+import { EmployeeService } from '../../core/services/employee.service';
+import { ToastService } from '../../core/services/toast.service';
 import { UserService } from '../../core/services/user.service';
 import { ListFiltersBar } from '../../shared/components/list-filters/list-filters';
 import { Pager } from '../../shared/components/pager/pager';
@@ -22,6 +27,14 @@ import { LoginForm } from './login-form/login-form';
 export class Users implements OnInit {
   private userService = inject(UserService);
   private auth = inject(AuthService);
+  private employeeService = inject(EmployeeService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
+
+  // /users?newLoginFor=20: the bell opens the form "Create login" for this employee.
+  newLoginFor = input<string>();
 
   readonly roleNames = roleNames; // for the template
 
@@ -34,6 +47,7 @@ export class Users implements OnInit {
   // The dialogs. null = closed.
   creating = signal<'employee' | 'hr' | null>(null);
   linking = signal<User | null>(null);
+  newEmployee = signal<Employee | null>(null); // chosen before the form opens
 
   // The last new login. It stays until the admin closes it, because it says what to tell the person.
   created = signal<User | null>(null);
@@ -41,6 +55,14 @@ export class Users implements OnInit {
   hasActiveFilters = computed(() => !!(this.filters().search || this.filters().isActive));
 
   private request?: Subscription;
+
+  constructor() {
+    // An effect and not ngOnInit: the bell also works when this page is already open.
+    effect(() => {
+      const id = Number(this.newLoginFor());
+      if (id) untracked(() => this.openFormFor(id));
+    });
+  }
 
   ngOnInit(): void {
     this.load();
@@ -83,9 +105,29 @@ export class Users implements OnInit {
     this.load();
   }
 
-  openForm(kind: 'employee' | 'hr'): void {
+  openForm(kind: 'employee' | 'hr', employee: Employee | null = null): void {
     this.created.set(null); // the message is about the login before this one
+    this.newEmployee.set(employee);
     this.creating.set(kind);
+  }
+
+  // Every admin gets the message "needs a login", so another one may have been faster.
+  private openFormFor(employeeId: number): void {
+    // Out of the address again: a reload must not open the form, and a second click must.
+    const forget = () => this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
+
+    this.employeeService
+      .getOne(employeeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (employee) => {
+          forget();
+          if (employee.hasLogin) this.toast.info(`${employee.nameEn} already has a login.`);
+          else if (!employee.isActive) this.toast.info(`${employee.nameEn} is not active, so no login is needed.`);
+          else if (!this.creating() && !this.linking()) this.openForm('employee', employee); // never over an open dialog
+        },
+        error: forget, // errorInterceptor shows the reason
+      });
   }
 
   onCreated(user: User): void {

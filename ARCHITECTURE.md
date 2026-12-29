@@ -4,7 +4,7 @@ Angular 21, standalone components, signals and reactive forms, for the backend `
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
 added before its endpoint exists. Today that is sign-in, the pages of each person,
-companies, branches, departments, job titles, employees, and the logins of employees and HR.
+companies, branches, departments, job titles, employees, the logins of employees and HR, and the bell.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -56,7 +56,8 @@ the same thing, move it to `core` or `shared`.
 The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
 transferring an employee, promotions, the manager of a department, and changing the roles of a login, giving a new password and disabling a login (LG-08 to LG-10).
 
-The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`.
+The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
+bell (`layouts/notification-bell`) from `/me/notifications`.
 
 ## 3. How a request flows
 
@@ -112,7 +113,7 @@ Page opens
 - The roles are read from the access token: `SystemAdmin`, `HrAdmin` and `Employee`. A user can have several.
 - Hiding something on the screen is only for convenience. **The backend must check permissions itself.**
 - `authGuard` also loads `GET /me/access` before the first page. `AuthService` keeps the answer: `can(page)` and `displayName`.
-- **The menu** (`MENU` in `main-layout.ts`) shows a page only when it is built and its key is in the person's `pages`.
+- **The menu** (`MENU` in `layouts/menu.ts`) shows a page only when it is built and its key is in the person's `pages`.
   A key without a screen is ignored.
 - **The route** of a page that not everybody has gets `canActivate: [pageGuard('<key>')]` with the same key. It is not
   `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
@@ -185,6 +186,16 @@ search and not a dropdown, because at the first setup that is everybody. The for
 because the server does not, and never replaces one that the admin typed. After a 409 or 422 the picker loads again:
 another admin may have been faster. When admins link their own login, the page asks for `GET /me/access` again.
 
+**The bell** (`layouts/notification-bell`):
+- It asks for the number every 20 seconds (`BELL_INTERVAL_MS`), and at once when the tab is seen again. Not while the tab is
+  hidden. It lives in the main layout, so it stops at sign-out.
+- These requests use `inBackground()`. After a 401 the bell waits for a new access token, from something that the person
+  does. If it refreshed by itself, the 3 hours without use would never end.
+- Opening the list and a click on a message are acts of the person, so there a refresh is fine.
+- A click marks the message as read and opens the page of its `pageKey`, when that page is in `MENU` and the person has it.
+- `NEEDS_LOGIN` opens `/users?newLoginFor=<employeeId>`. The page asks for the employee first, because another admin may
+  have made the login already. Then it opens "Create login" with the employee chosen, and empties the address.
+
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
 form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
 
@@ -222,12 +233,13 @@ Only after its endpoints are finished in the backend. Read the real controller f
 5. **Routes:** `features/assets/assets.routes.ts`, then one `loadChildren` entry in `app.routes.ts`.
    Put fixed paths (`new`) before paths with an id (`:id`)
 6. **Access:** the page's key from the backend's `PageKeys.cs` in `PageKey`, and `pageGuard('<key>')` on its route
-7. **Navigation:** one line in `MENU` in `layouts/main-layout/main-layout.ts`, with the same key
+7. **Navigation:** one line in `MENU` in `layouts/menu.ts`, with the same key. The bell then opens the page too
 
 ## 10. The backend today
 
 Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
-controllers and `EmployeesController.cs` on 2026-12-29 (the last time on branch `feature/0011-login-employees`). All paths start with `/api/v1`.
+controllers and `EmployeesController.cs` on 2026-12-29 (the last time on branch `feature/0011-login-employees`),
+and from `NotificationsController.cs` on branch `feature/0012-notifications`. All paths start with `/api/v1`.
 
 | Request | Body | Success |
 |---|---|---|
@@ -239,6 +251,10 @@ controllers and `EmployeesController.cs` on 2026-12-29 (the last time on branch 
 | `GET /users` | in the address: `search`, `isActive`, `page`, `pageSize`. `isActive=false` gives the disabled ones, and a locked login is still active | `PagedResult<User>` |
 | `POST /users` | `{ employeeId, userName, email, password }` | `User`, with the role Employee. 422: the employee has a login or is not active |
 | `PUT /users/{id}/employee` | `{ employeeId }` | `User`, with the role Employee added |
+| `GET /me/notifications/unread-count` | none | a number |
+| `GET /me/notifications` | in the address: `unreadOnly`, `page`, `pageSize` | `PagedResult<UserNotification>`, the newest first |
+| `POST /me/notifications/{id}/read`, `/me/notifications/read-all` | none | 204 |
+| `GET /employees/{id}` | none | `Employee` |
 | `POST /users/hr-admin` | `{ userName, email, password }` | `User`, with the role HrAdmin |
 | `GET /companies`, `/branches`, `/departments`, `/job-titles` | in the address: `search`, `isActive`, `page`, `pageSize` (at most 100). Branches and departments: also `companyId`. Departments: also `branchId` | `PagedResult<T>` |
 | `POST` the same address, `PUT .../{id}` | the fields of the form. A PUT saves a missing field as empty | the row |

@@ -1,0 +1,127 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.bell:hover,
+.bell[aria-expanded='true'] {
+  background: var(--ink-hover);
+}
+
+.bell:focus-visible {
+  outline-color: #fff;
+}
+
+.badge {
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 21px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--canary);
+  color: var(--ink);
+  font: 600 12px/18px var(--font-body);
+  text-align: center;
+}
+
+/* Placed by the bar of the header, not by the bell: on a phone the bell can be anywhere in the row. */
+.panel {
+  position: absolute;
+  top: 100%;
+  inset-inline-end: var(--page-side);
+  z-index: 20;
+  width: min(400px, calc(100% - 2 * var(--page-side)));
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--text);
+  box-shadow: 0 6px 24px rgb(28 30 51 / .28);
+}
+
+.head {
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.scroll {
+  max-height: min(440px, calc(100vh - 150px));
+  overflow-y: auto;
+}
+
+li + li {
+  border-top: 1px solid var(--line);
+}
+
+.message {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 16px 12px 32px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.message:hover {
+  background: #f7f8fb;
+}
+
+.message:focus-visible {
+  outline-offset: -3px;
+}
+
+.unread .title {
+  font-weight: 600;
+}
+
+.unread::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  inset-inline-start: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.text,
+.time {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.time {
+  font-size: 13px;
+}
+
+.empty {
+  padding: 28px 16px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.older {
+  display: flex;
+  margin: 6px auto;
+}

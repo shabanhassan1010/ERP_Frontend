@@ -104,7 +104,7 @@
 </div>
 
 @if (creating(); as kind) {
-  <app-login-form [kind]="kind" (created)="onCreated($event)" (closed)="creating.set(null)" />
+  <app-login-form [kind]="kind" [forEmployee]="newEmployee()" (created)="onCreated($event)" (closed)="creating.set(null)" />
 }
 @if (linking(); as user) {
   <app-link-employee [user]="user" (linked)="onLinked($event)" (outdated)="load()" (closed)="linking.set(null)" />
