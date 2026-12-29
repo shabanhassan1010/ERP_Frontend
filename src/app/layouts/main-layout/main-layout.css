@@ -1,5 +1,9 @@
+/* The header on top and the menu at the left are one green frame around the white page. */
 .top {
-  background: var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--green);
   color: #fff;
 }
 
@@ -9,36 +13,52 @@
 }
 
 .top :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--buff);
 }
 
 .bar {
   position: relative; /* the list of the bell opens under it */
   display: flex;
   align-items: center;
-  gap: 18px;
-  min-height: 58px;
+  gap: 16px;
+  max-width: none;
+  min-height: 56px;
+  padding-inline-start: 24px;
 }
 
 .brand {
-  font: 700 20px/1 var(--font-title);
+  margin-inline-end: auto;
+  font-weight: 750;
+  font-size: 21px;
 }
 
 .menu {
-  flex: 1;
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  inset-inline-start: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  flex-direction: column;
+  gap: 4px;
+  width: var(--menu-width);
+  padding: 12px;
+  overflow-y: auto;
+  background: var(--green);
+}
+
+main {
+  margin-inline-start: var(--menu-width);
 }
 
 .menu a {
-  padding: 6px 0;
-  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+  border-radius: 6px;
   font-weight: 500;
 }
 
+.menu a:hover,
 .menu a.active {
-  border-bottom-color: currentColor;
+  background: var(--green-dark);
 }
 
 .person {
@@ -48,25 +68,42 @@
   white-space: nowrap;
 }
 
-.menu a:hover,
-.sign-out:hover {
-  text-decoration: underline;
-}
-
 .sign-out {
   padding: 8px 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: #cfe0d8;
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 
-@media (max-width: 700px) {
+.sign-out:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
   .bar {
-    gap: 6px 12px;
-    padding-block: 10px;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-block: 8px;
+    padding-inline-start: var(--page-side);
+  }
+
+  /* No room at the side: the menu is a row under the name. */
+  .menu {
+    position: static;
+    order: 1;
+    flex-flow: row wrap;
+    flex-basis: 100%;
+    margin-inline-start: -12px;
+    padding: 0;
+  }
+
+  main {
+    margin-inline-start: 0;
   }
 
   .person {

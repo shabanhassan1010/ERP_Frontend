@@ -1,18 +1,42 @@
+/* A panel at the side, so the list stays in sight behind a form. */
 dialog {
-  width: min(460px, calc(100vw - 32px));
+  width: min(520px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0 0 0 auto;
   padding: 0;
   border: 0;
-  border-top: 6px solid var(--ink);
   background: var(--sheet);
   color: var(--text);
+  box-shadow: -8px 0 32px rgb(21 58 47 / .22);
+  animation: slide-in .16s ease-out;
+}
+
+/* A question with two buttons: small, in the middle. */
+dialog.small {
+  width: min(440px, calc(100vw - 32px));
+  height: fit-content;
+  margin: auto;
+  border-radius: 10px;
+  animation: none;
 }
 
 dialog::backdrop {
-  background: rgb(35 38 79 / .55);
+  background: rgb(21 58 47 / .38);
 }
 
 .body {
   display: grid;
-  gap: 16px;
-  padding: 24px;
+  gap: 18px;
+  padding: 24px 28px 0;
+}
+
+.small .body {
+  gap: 10px;
+  padding-bottom: 24px;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(32px); opacity: .4; }
 }

@@ -136,8 +136,9 @@ export class DepartmentList implements OnInit {
     if (!isActive) {
       const sure = await this.confirm.ask({
         title: `Deactivate ${department.nameEn}?`,
-        message: "It can't be used for new work any more. Nothing is deleted, and you can activate it again.",
+        message: "New work can't go to this department any more. Nothing is deleted, and you can activate it again later.",
         confirmText: 'Deactivate',
+        cancelText: 'Keep active',
         danger: true,
       });
       if (!sure) return;

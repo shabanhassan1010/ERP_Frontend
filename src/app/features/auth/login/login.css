@@ -1,22 +1,5 @@
-.form-set {
-  position: relative;
-  width: min(430px, 100%);
-}
-
-/* The copies are the same size as the top sheet, each one shifted a little more. */
-.copy {
-  position: absolute;
-  inset: 0;
-}
-
-.copy.canary { background: var(--canary); transform: translate(8px, 8px); }
-.copy.rose   { background: var(--rose);   transform: translate(16px, 16px); }
-.copy.mint   { background: var(--mint);   transform: translate(24px, 24px); }
-
-.top-sheet {
-  position: relative;
-  padding: 34px 32px 30px;
-  background: var(--sheet);
+:host {
+  width: min(380px, 100%);
 }
 
 form {
@@ -25,17 +8,6 @@ form {
   margin-top: 24px;
 }
 
-.show {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 500 13px/1.5 var(--font-body);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-@media (max-width: 500px) {
-  .form-set { margin-inline-end: 24px; width: calc(100% - 24px); }
-  .top-sheet { padding: 26px 20px; }
+h1 + p {
+  margin-top: 4px;
 }

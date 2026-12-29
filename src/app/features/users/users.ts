@@ -22,7 +22,6 @@ import { LoginForm } from './login-form/login-form';
   selector: 'app-users',
   imports: [LinkEmployee, ListFiltersBar, LoginForm, Pager],
   templateUrl: './users.html',
-  styleUrl: './users.css',
 })
 export class Users implements OnInit {
   private userService = inject(UserService);
@@ -123,7 +122,7 @@ export class Users implements OnInit {
         next: (employee) => {
           forget();
           if (employee.hasLogin) this.toast.info(`${employee.nameEn} already has a login.`);
-          else if (!employee.isActive) this.toast.info(`${employee.nameEn} is not active, so no login is needed.`);
+          else if (!employee.isActive) this.toast.info(`${employee.nameEn} is no longer active, so they don't need a login.`);
           else if (!this.creating() && !this.linking()) this.openForm('employee', employee); // never over an open dialog
         },
         error: forget, // errorInterceptor shows the reason

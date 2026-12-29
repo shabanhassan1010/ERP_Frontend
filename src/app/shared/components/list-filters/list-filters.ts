@@ -14,7 +14,7 @@ export class ListFiltersBar {
   filters = input.required<ListFilters>();
   searchLabel = input.required<string>();
   // The words for: no filter, isActive=true, isActive=false.
-  statusLabels = input<[string, string, string]>(['Active and inactive', 'Active', 'Inactive']);
+  statusLabels = input<[string, string, string]>(['Any status', 'Active', 'Inactive']);
   filtersChange = output<Partial<ListFilters>>();
 
   private typed = new Subject<string>();

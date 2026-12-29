@@ -25,7 +25,7 @@ export class ConfirmService {
   askToDiscard(): Promise<boolean> {
     return this.ask({
       title: 'Discard your changes?',
-      message: 'What you typed is not saved and will be lost.',
+      message: "You haven't saved what you typed, and it will be lost.",
       confirmText: 'Discard',
       cancelText: 'Keep editing',
       danger: true,

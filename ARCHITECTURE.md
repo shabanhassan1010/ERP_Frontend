@@ -50,8 +50,8 @@ the same thing, move it to `core` or `shared`.
 | Sign in | `features/auth/login` | `POST /auth/login` |
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
-| People and departments (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
-| Users and logins (`users`): the list, a new login for an employee or for HR, and the link of a login to an employee | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
+| People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
+| Logins (`users`): the list, a new login for an employee or for HR, and the link of a login to an employee | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
 transferring an employee, promotions, the manager of a department, and changing the roles of a login, giving a new password and disabling a login (LG-08 to LG-10).
@@ -119,7 +119,7 @@ Page opens
   `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
   Forbidden sends people there.
 - Never ask "is it an admin?" to open a page. Ask `can(page)`: the server decides who has a page.
-- Inside People and departments HR writes and the system admin only reads. `canEditOrganisation` draws or hides the buttons.
+- Inside People HR writes and the system admin only reads. `canEditOrganisation` draws or hides the buttons.
 - When somebody's pages change, the server refuses the old page at once. The menu follows at the next reload.
 
 Where the tokens are:
@@ -213,13 +213,30 @@ form, and disable the button while sending. If leaving would lose typed data, ad
 
 ## 8. Design and wording
 
-- Ink on white paper. Colours, fonts and the shared classes are in `src/styles.css`. Use them first. A component
-  gets its own CSS file only for layout that no other page needs.
-- Red (`--late`) is only for errors and destructive buttons.
-- The fonts, Alexandria and IBM Plex Sans, are in `public/fonts` and include Arabic. Text typed by users
-  gets `dir="auto"`, so Arabic reads from right to left.
-- Buttons say what happens: "Change password". Not "Submit" or "OK".
-- An error says what happened and what to do next.
+**The idea** is a filing cabinet: green metal, buff folders, white paper. The header and the menu at the left are green, the
+lists of a module are folder tabs, and the open tab is one piece with the white page under it. The sign-in page has a drawing of an open drawer at
+the left and the form at the right; it is in `auth-layout`, so the change password page has it too. Keep the rest plain, so these two stay special.
+
+- Colours, the font and the shared classes are in `src/styles.css`. Use them first. A component gets its own CSS file
+  only for layout that no other page needs.
+- Green (`--green`) is for navigation, main buttons and links. Buff (`--buff`) is for something new, such as unread
+  messages and "the login is ready". Red (`--late`) is only for errors and destructive buttons.
+- One font, Mada, for English and Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
+- **A list page:** `.page-head` with the title, the number of rows and one main button. Then the filters, then the table
+  straight on the page. No box around it and no text that explains the page.
+- **Names:** `.names` puts English at the left and Arabic at the right of the same line, like a letterhead. When there is
+  no room for that (employees), Arabic goes under the English name.
+- **A row that is not active** gets the class `off` and turns grey. Row buttons use `.link`.
+- **A form** opens in a panel at the side (`<app-modal>`), so the list stays in sight. A question opens in the middle
+  (`<app-modal small>`), and only `ConfirmService` does that.
+- A page with a new address gets a `title` in its route, for the browser tab.
+
+**Words.** Write as you would say it to a colleague.
+
+- Buttons say what happens: "Add employee". Not "Submit" or "OK". The other button of a question says what stays:
+  "Keep active".
+- An error says what happened, then what to do. "Couldn't load the branches", not "The branches could not be loaded".
+- A hint only where people really get stuck. Say it once and short.
 - Normal sentence capitals, no all-caps labels.
 
 ## 9. Add a new module

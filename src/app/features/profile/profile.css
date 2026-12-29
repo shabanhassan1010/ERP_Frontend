@@ -1,12 +1,19 @@
+h1 {
+  text-align: left; /* an Arabic name reads from the right, but starts where every page title starts */
+}
+
 dl {
   display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 12px 20px;
+  grid-template-columns: 120px 1fr;
   max-width: 620px;
+  margin: 18px 0 0;
+}
+
+dt, dd {
   margin: 0;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
 
 dt { color: var(--text-2); }
-dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
-
-.change { margin-top: 16px; }

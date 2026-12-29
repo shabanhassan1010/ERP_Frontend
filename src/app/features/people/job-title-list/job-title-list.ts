@@ -91,8 +91,9 @@ export class JobTitleList implements OnInit {
     if (!isActive) {
       const sure = await this.confirm.ask({
         title: `Deactivate ${jobTitle.nameEn}?`,
-        message: "It can't be given to an employee any more. Nothing is deleted, and you can activate it again.",
+        message: "You won't be able to give it to anyone new. Nothing is deleted, and you can activate it again later.",
         confirmText: 'Deactivate',
+        cancelText: 'Keep active',
         danger: true,
       });
       if (!sure) return;

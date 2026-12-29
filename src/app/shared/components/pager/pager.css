@@ -1,11 +1,10 @@
 .pager {
-  padding: 12px 14px;
-  border-top: 1px solid var(--line);
+  padding: 14px 0;
 }
 
 .pager .input {
   width: auto;
   min-height: 32px;
-  padding-block: 4px;
-  font-size: 13px;
+  padding-block: 3px;
+  font-size: 15px;
 }

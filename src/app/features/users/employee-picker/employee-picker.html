@@ -9,16 +9,16 @@
 
   <div class="people" [attr.aria-busy]="loading()">
     @if (errorMessage()) {
-      <p class="field-error" role="alert">The employees could not be loaded. {{ errorMessage() }}</p>
+      <p class="field-error" role="alert">Couldn't load the employees. {{ errorMessage() }}</p>
       <button type="button" class="btn btn-small" (click)="load()">Try again</button>
     } @else if (loading() && employees().length === 0) {
       <p class="muted">Loading employees…</p>
     } @else if (employees().length === 0) {
       <p class="muted" role="status">
         @if (search().trim()) {
-          No employee without a login matches this search.
+          Nobody without a login matches this search.
         } @else {
-          Every active employee has a login. HR adds a new employee first, then you create the login.
+          Every active employee already has a login. HR has to add a new employee before you can create one.
         }
       </p>
     } @else {
@@ -45,7 +45,7 @@
   }
   @if (totalCount() > employees().length && employees().length > 0) {
     <span class="field-hint">
-      These are the first {{ employees().length }} of {{ totalCount() }} people without a login. Search to find the others.
+      Showing the first {{ employees().length }} of {{ totalCount() }} people without a login. Search to find the rest.
     </span>
   }
 </fieldset>

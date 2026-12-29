@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withNavigationErrorHandler(() =>
-        inject(ToastService).error('This page could not be opened. Check your connection, then reload the page.'),
+        inject(ToastService).error("Couldn't open this page. Check your connection, then reload the page."),
       ),
     ),
   ],

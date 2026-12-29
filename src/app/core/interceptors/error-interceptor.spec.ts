@@ -11,7 +11,7 @@ import { inBackground } from './background';
 import { errorInterceptor } from './error-interceptor';
 import { shownOnPage } from './shown-on-page';
 
-const NOT_ANSWERING = 'The ERP server is not answering. Check that it is running, then try again.';
+const NOT_ANSWERING = "The ERP server isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.";
 
 // The two interceptors together, in the order of app.config.ts.
 describe('every error reaches the person', () => {
@@ -57,7 +57,7 @@ describe('every error reaches the person', () => {
   it('never shows an empty message', () => {
     post();
     refuse('/data', 422, { success: false, message: '', errors: {} });
-    expect(toasts()).toEqual(['The server could not finish this request. Try again in a moment.']);
+    expect(toasts()).toEqual(['Something went wrong on the server. Try again in a moment.']);
   });
 
   it('says once that the server is not answering, when several requests fail together', () => {

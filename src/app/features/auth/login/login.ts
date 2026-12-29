@@ -51,7 +51,7 @@ export class Login {
         // Only a 401 is about the password. A stopped server must not send people to check theirs.
         this.errorMessage.set(
           error.status === 401
-            ? errorText(error, 'The user name or password is incorrect. Check both and try again.')
+            ? errorText(error, 'The user name or password is incorrect. Check them and try again.')
             : errorText(error),
         );
         this.submitting.set(false);

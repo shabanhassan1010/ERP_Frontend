@@ -93,7 +93,7 @@ describe('users and logins', () => {
     expect(first.textContent).toContain('System administrator');
     expect(first.querySelector('button')!.textContent).toContain('Link to employee');
     expect(second.textContent).toContain('Locked');
-    expect(second.textContent).toContain('Still has the first password');
+    expect(second.textContent).toContain("Hasn't changed the first password");
     expect(second.querySelector('button')).toBeNull();
   });
 

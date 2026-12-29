@@ -91,8 +91,9 @@ export class CompanyList implements OnInit {
     if (!isActive) {
       const sure = await this.confirm.ask({
         title: `Deactivate ${company.nameEn}?`,
-        message: "It can't be chosen for a new branch or department any more. Nothing is deleted, and you can activate it again.",
+        message: "You won't be able to add branches or departments to it. Nothing is deleted, and you can activate it again later.",
         confirmText: 'Deactivate',
+        cancelText: 'Keep active',
         danger: true,
       });
       if (!sure) return;

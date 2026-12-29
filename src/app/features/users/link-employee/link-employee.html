@@ -3,8 +3,8 @@
     <app-form-error [message]="errorMessage()" />
 
     <p class="muted">
-      Choose the employee record of the person who uses the login <strong>{{ user().userName }}</strong>.
-      They keep the access they have, and also get the pages of an employee. You can't undo this here.
+      Who uses the login <strong>{{ user().userName }}</strong>?
+      They keep the access they have and get the employee pages too. You can't undo this here.
     </p>
 
     <app-employee-picker [(chosen)]="employee" [missing]="submitted()" />

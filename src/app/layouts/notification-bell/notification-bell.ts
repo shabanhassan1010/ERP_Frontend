@@ -77,6 +77,17 @@ export class NotificationBell {
       });
   }
 
+  // "Today, 2:30 PM" is quicker to read than a date. The year shows only when it is another one.
+  timeFormat(createdAt: string): string {
+    const date = new Date(createdAt);
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) return "'Today,' h:mm a";
+    if (date.toDateString() === yesterday.toDateString()) return "'Yesterday,' h:mm a";
+    return date.getFullYear() === today.getFullYear() ? 'd MMM, h:mm a' : 'd MMM y, h:mm a';
+  }
+
   toggle(): void {
     if (this.isOpen()) return this.close();
 

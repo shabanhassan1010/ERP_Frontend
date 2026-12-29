@@ -1,7 +1,58 @@
-.desk {
-  min-height: 100vh;
+/* The drawing at the left, the form at the right. */
+.page {
   display: grid;
-  place-items: center;
-  padding: 48px 24px;
-  background: var(--ink);
+  grid-template-columns: 11fr 9fr;
+  min-height: 100vh;
+}
+
+.cabinet {
+  position: sticky; /* stays when a long form scrolls */
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  background: var(--green);
+}
+
+.cabinet text {
+  fill: #3d2f12;
+  font: 600 17px var(--font);
+}
+
+.cabinet .name {
+  fill: var(--text);
+  font-weight: 750;
+  font-size: 27px;
+}
+
+.drawer { fill: #2b6453; }
+.handle { fill: var(--green-dark); }
+
+main {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 48px 40px;
+}
+
+/* The outlet is an empty element before the page. It would take a row of the grid. */
+router-outlet {
+  display: none;
+}
+
+/* On a phone the drawing is a strip above the form. */
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .cabinet {
+    position: static;
+    height: 210px;
+  }
+
+  main {
+    align-items: start;
+    padding: 32px 20px;
+  }
 }

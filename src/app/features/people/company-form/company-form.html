@@ -7,34 +7,36 @@
       <input id="code" class="input" formControlName="code" autocomplete="off"
              [class.invalid]="form.controls.code.touched && form.controls.code.invalid">
       @if (form.controls.code.touched && form.controls.code.invalid) {
-        <span class="field-error">Use 1 to 20 English letters, digits, dashes or underscores.</span>
+        <span class="field-error">Use up to 20 English letters, numbers, dashes or underscores.</span>
       } @else {
-        <span class="field-hint">Short, such as HO or ALX. It is saved in capital letters.</span>
+        <span class="field-hint">Something short, like HO or ALX. We save it in capitals.</span>
       }
     </div>
 
-    <div class="field">
-      <label for="nameEn">English name</label>
-      <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
-             [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-      @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-        <span class="field-error">Enter the English name, up to 150 characters.</span>
-      }
+    <div class="pair">
+      <div class="field">
+        <label for="nameEn">English name</label>
+        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+          <span class="field-error">Enter a name in English, up to 150 characters.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+          <span class="field-error">Keep it under 150 characters.</span>
+        }
+      </div>
     </div>
 
     <div class="field">
-      <label for="nameAr">Arabic name (optional)</label>
-      <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-             [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-      @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-        <span class="field-error">Use up to 150 characters.</span>
-      }
-    </div>
-
-    <div class="field">
-      <label for="parentCompanyId">Under</label>
+      <label for="parentCompanyId">Parent company</label>
       <select id="parentCompanyId" class="input" formControlName="parentCompanyId">
-        <option value="">No company (this is the top one)</option>
+        <option value="">None, this is the parent company</option>
         <!-- The parent it has now may be inactive, and then it is not in the list of active ones. -->
         @if (company(); as current) {
           @if (current.parentCompanyId && !hasParent(current.parentCompanyId)) {
