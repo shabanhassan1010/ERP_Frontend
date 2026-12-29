@@ -1,0 +1,143 @@
+<app-modal [heading]="employee() ? 'Edit employee' : 'Add employee'" (dismissed)="close()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-error [message]="errorMessage()" />
+
+    @if (employee(); as current) {
+      <!-- An edit does not change the code and does not move the person, so there is nothing to choose. -->
+      <div>
+        <p><span class="muted">Code:</span>&ngsp;{{ current.employeeCode }}</p>
+        <p>
+          <span class="muted">Department:</span>&ngsp;<bdi>{{ current.departmentName }}</bdi>,
+          <bdi>{{ current.companyName }}</bdi>
+        </p>
+      </div>
+    }
+
+    <div class="field">
+      <label for="nameEn">English name</label>
+      <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+             [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+      @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+        <span class="field-error">Enter the English name, up to 150 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="nameAr">Arabic name (optional)</label>
+      <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+             [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+      @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+        <span class="field-error">Use up to 150 characters.</span>
+      }
+    </div>
+
+    @if (!employee()) {
+      <div class="field">
+        <label for="companyId">Company</label>
+        <select id="companyId" class="input" formControlName="companyId"
+                [class.invalid]="form.controls.companyId.touched && form.controls.companyId.invalid">
+          <option value="">Choose a company</option>
+          @for (company of companies(); track company.companyId) {
+            <option [value]="company.companyId">{{ company.nameEn }}</option>
+          }
+        </select>
+        @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
+          <span class="field-error">Choose the company.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="departmentId">Department</label>
+        <select id="departmentId" class="input" formControlName="departmentId"
+                [class.invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
+          <option value="">Choose a department</option>
+          @for (department of departments(); track department.departmentId) {
+            <option [value]="department.departmentId">{{ department.nameEn }}</option>
+          }
+        </select>
+        @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+          <span class="field-error">Choose the department.</span>
+        } @else if (!form.controls.companyId.value) {
+          <span class="field-hint">Choose the company first, to see its departments.</span>
+        } @else {
+          <span class="field-hint">The employee code is made from the company and the department.</span>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="jobTitleId">Job title</label>
+      <select id="jobTitleId" class="input" formControlName="jobTitleId"
+              [class.invalid]="form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid">
+        <option value="">Choose a job title</option>
+        <!-- The title of today may be inactive, and then it is not in the list of active ones. -->
+        @if (employee(); as current) {
+          @if (!hasJobTitle(current.jobTitleId)) {
+            <option [value]="current.jobTitleId">{{ current.jobTitleName }}</option>
+          }
+        }
+        @for (title of jobTitles(); track title.jobTitleId) {
+          <option [value]="title.jobTitleId">{{ title.nameEn }} ({{ title.positionLevel }})</option>
+        }
+      </select>
+      @if (form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid) {
+        <span class="field-error">Choose the job title.</span>
+      } @else if (isOwner()) {
+        <span class="field-hint">An owner reports to nobody.</span>
+      } @else if (employee(); as current) {
+        <span class="field-hint">Only titles for the position {{ current.positionLevel }}.</span>
+      }
+    </div>
+
+    @if (!isOwner()) {
+      <div class="field">
+        <label for="managerEmployeeId">Reports to</label>
+        <select id="managerEmployeeId" class="input" formControlName="managerEmployeeId"
+                [class.invalid]="form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid">
+          <option value="">{{ loadingManagers() ? 'Loading…' : 'Choose a person' }}</option>
+          <!-- The manager of today may have left the list, and can still stay. -->
+          @if (employee(); as current) {
+            @if (current.managerEmployeeId && !hasManager(current.managerEmployeeId)) {
+              <option [value]="current.managerEmployeeId">{{ current.managerName }}</option>
+            }
+          }
+          @for (manager of managers(); track manager.employeeId) {
+            <option [value]="manager.employeeId">
+              {{ manager.nameEn }}, {{ manager.employeeCode }} ({{ manager.positionLevel }})
+            </option>
+          }
+        </select>
+        @if (managersError()) {
+          <span class="field-error" role="alert">{{ managersError() }}</span>
+        } @else if (form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid) {
+          <span class="field-error">Choose who this person reports to.</span>
+        } @else if (!form.controls.departmentId.value || !form.controls.jobTitleId.value) {
+          <span class="field-hint">Choose the department and the job title first.</span>
+        } @else if (!employee() && managers().length === 1) {
+          <span class="field-hint">The only person who fits, so already chosen.</span>
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label for="email">Email (optional)</label>
+      <input id="email" class="input" type="email" formControlName="email" autocomplete="off"
+             [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Enter a full email address, such as name&#64;company.com.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="hireDate">Hire date (optional)</label>
+      <input id="hireDate" class="input" type="date" max="9999-12-31" formControlName="hireDate">
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || loadingManagers()">
+        @if (submitting()) { <span class="spinner"></span> Saving… } @else { {{ employee() ? 'Save changes' : 'Add employee' }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

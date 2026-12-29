@@ -1,8 +1,6 @@
 <app-modal [heading]="branch() ? 'Edit branch' : 'Add branch'" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
-    @if (errorMessage()) {
-      <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
-    }
+    <app-form-error [message]="errorMessage()" />
 
     @if (branch(); as current) {
       <!-- It never moves to another company, so there is nothing to choose. -->

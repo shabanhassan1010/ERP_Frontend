@@ -129,7 +129,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table tbody tr:hover { background: #f7f8fb; }
 .table .code { font-weight: 600; white-space: nowrap; }
 .table .actions { text-align: end; white-space: nowrap; }
-.table .name-ar { display: block; color: var(--text-2); font-size: 14px; }
+.table .name-ar, .table .second { display: block; color: var(--text-2); font-size: 14px; }
 .inactive { color: var(--text-2); font-weight: 600; }
 
 /* ---------- messages and states ---------- */

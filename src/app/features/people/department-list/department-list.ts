@@ -44,6 +44,9 @@ export class DepartmentList implements OnInit {
   companies = signal<Company[]>([]);
   branches = signal<Branch[]>([]);
 
+  // Why a dropdown of the filters is empty. The list has its own message.
+  filterError = signal('');
+
   hasActiveFilters = computed(() => {
     const { search, isActive, companyId, branchId } = this.filters();
     return !!(search || isActive || companyId || branchId);
@@ -53,10 +56,19 @@ export class DepartmentList implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadFilterChoices();
+  }
+
+  // Also after "Try again": when the server was stopped, the dropdowns are empty too.
+  loadFilterChoices(): void {
+    this.filterError.set('');
     this.companyService.getPage({ ...DEFAULT_LIST_FILTERS, pageSize: 100 }).subscribe({
       next: (page) => this.companies.set(page.items),
-      error: () => {}, // the list below shows why the server does not answer
+      error: (error) => this.filterError.set(errorText(error)),
     });
+
+    const { companyId } = this.filters();
+    if (companyId) this.loadBranches(companyId);
   }
 
   load(): void {
@@ -91,14 +103,17 @@ export class DepartmentList implements OnInit {
   chooseCompany(companyId: string): void {
     this.patchFilters({ companyId, branchId: '' });
     this.branches.set([]);
-    if (!companyId) return;
+    this.filterError.set('');
+    if (companyId) this.loadBranches(companyId);
+  }
 
+  private loadBranches(companyId: string): void {
     this.branchService.getPage({ ...DEFAULT_LIST_FILTERS, companyId, pageSize: 100 }).subscribe({
       next: (page) => {
         // The person may have chosen another company before this answer came.
         if (this.filters().companyId === companyId) this.branches.set(page.items);
       },
-      error: () => {},
+      error: (error) => this.filterError.set(errorText(error)),
     });
   }
 

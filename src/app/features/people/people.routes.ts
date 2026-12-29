@@ -24,6 +24,10 @@ export const peopleRoutes: Routes = [
         path: 'job-titles',
         loadComponent: () => import('./job-title-list/job-title-list').then((m) => m.JobTitleList),
       },
+      {
+        path: 'employees',
+        loadComponent: () => import('./employee-list/employee-list').then((m) => m.EmployeeList),
+      },
     ],
   },
 ];

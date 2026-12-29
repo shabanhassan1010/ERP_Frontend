@@ -6,12 +6,13 @@ import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
 import { CompanyService } from '../../../core/services/company.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 
 // One dialog for a new company and for an edit. The list opens it with @if and closes it on (saved) or (closed).
 @Component({
   selector: 'app-company-form',
-  imports: [ReactiveFormsModule, Modal],
+  imports: [FormError, Modal, ReactiveFormsModule],
   templateUrl: './company-form.html',
 })
 export class CompanyForm implements OnInit {

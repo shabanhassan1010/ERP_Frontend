@@ -2,14 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { extractErrorMessage } from '../../../core/http-error';
+import { errorText } from '../../../core/http-error';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 
 // One page for the first password (LG-03) and for changing it any time from the profile (LG-05).
 @Component({
   selector: 'app-change-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [FormError, ReactiveFormsModule, RouterLink],
   templateUrl: './change-password.html',
   styleUrl: '../login/login.css',
 })
@@ -49,7 +50,7 @@ export class ChangePassword {
         this.router.navigateByUrl('/profile');
       },
       error: (error: HttpErrorResponse) => {
-        const message = extractErrorMessage(error, 'The password could not be changed. Try again.');
+        const message = errorText(error);
         // 401 = the fifth wrong try. authInterceptor has opened the sign-in page, so this page is gone.
         if (error.status === 401) this.toast.error(message);
         this.errorMessage.set(message);

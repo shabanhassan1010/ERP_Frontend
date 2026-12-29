@@ -12,12 +12,13 @@ import { CompanyService } from '../../../core/services/company.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 
 // One dialog for a new department and for an edit. The list opens it with @if and closes it on (saved) or (closed).
 @Component({
   selector: 'app-department-form',
-  imports: [ReactiveFormsModule, Modal],
+  imports: [FormError, Modal, ReactiveFormsModule],
   templateUrl: './department-form.html',
 })
 export class DepartmentForm implements OnInit {

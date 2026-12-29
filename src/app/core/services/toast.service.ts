@@ -19,8 +19,8 @@ export class ToastService {
   // this browser tab, so a counter is enough — no uuid library needed.
   private nextId = 1;
 
-  // How long a toast stays on screen, in milliseconds.
-  private readonly durationMs = 4000;
+  // How long a toast stays on screen, in milliseconds. An error says what to do, so it needs more time.
+  private readonly durationMs: Record<ToastType, number> = { success: 4000, info: 4000, error: 10_000 };
 
   success(text: string): void {
     this.show('success', text);
@@ -40,11 +40,16 @@ export class ToastService {
     // update() gets the current list and returns a NEW array.
     // We must return a new array (not push into the old one) because a signal
     // compares by reference — mutating the same array would not trigger a re-render.
-    this.items.update((list) => [...list, { id, type, text }]);
+    // The same message again replaces the older one: when the server stops, several requests
+    // fail together, and one toast is enough.
+    this.items.update((list) => [
+      ...list.filter((toast) => toast.type !== type || toast.text !== text),
+      { id, type, text },
+    ]);
 
     // Auto-hide. dismiss() is safe to call even if the user already closed it,
     // because filter() simply finds nothing to remove.
-    setTimeout(() => this.dismiss(id), this.durationMs);
+    setTimeout(() => this.dismiss(id), this.durationMs[type]);
   }
 
   dismiss(id: number): void {

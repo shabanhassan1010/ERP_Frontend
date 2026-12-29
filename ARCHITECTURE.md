@@ -4,7 +4,7 @@ Angular 21, standalone components, signals and reactive forms, for the backend `
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
 added before its endpoint exists. Today that is sign-in, the pages of each person,
-companies, branches, departments, job titles, and the login for HR.
+companies, branches, departments, job titles, employees, and the login for HR.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -50,11 +50,11 @@ the same thing, move it to `core` or `shared`.
 | Sign in | `features/auth/login` | `POST /auth/login` |
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
-| People and departments (`people`): four tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles` |
+| People and departments (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Users and logins (`users`): create an HR login | `features/users` | `POST /users/hr-admin` |
 
-The profile is the first page after sign-in. Employees, and the rest of the logins (LG-07 to LG-10), have no endpoints
-yet, so they have no page.
+The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
+transferring an employee, promotions, the manager of a department, and the rest of the logins (LG-07 to LG-10).
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`.
 
@@ -152,15 +152,33 @@ with the search and the status, and `<app-pager>` is the footer.
 **Form dialog** (copy `company-form`): one component for add and edit, inside `<app-modal>`. The list opens it with
 `@if` and closes it on `(saved)` or `(closed)`. It asks before it throws typed data away.
 
-**Where an error shows.** Never in two places:
+**Where an error shows.** Every error reaches the person, once:
 
 | Request | Shown |
 |---|---|
 | With `shownOnPage()`: lists and forms | On the page or in the dialog, with `errorText(error)`. A toast would be behind the dialog |
 | Without it, such as Deactivate | As a toast, by `errorInterceptor` |
+| Any request that ends with 401 or 403 | As a toast, because another page opens and the page or dialog is gone |
+| The first refresh, when the page opens and the server does not answer | As a toast above the sign-in form, by `AuthService.restore()` |
+| The code of a page can't be loaded | As a toast, by `withNavigationErrorHandler` in `app.config.ts` |
+
+- `errorText(error)` gives the message of the server: every field message of a 400, or else `message`. Only when there
+  is none it uses our own words, so it is never empty.
+- **When only the API is stopped**, the status is not 0: the proxy of `npm start` answers with an empty 500, and
+  others with 502 to 504. `errorText` says for all of them that the server is not answering.
+- A form shows its error with `<app-form-error [message]="errorMessage()" />`. It scrolls into view, because the button
+  is at the bottom of a long dialog and the message at the top.
+- Never write `error: () => {}` for a request with `shownOnPage()`: nobody would see that error. Without it, that is
+  fine, because the toast shows the reason. A list shows a failed filter dropdown with `filterError`.
+- An error toast stays 10 seconds, others 4. The same message twice shows once.
 
 **Dropdowns** ask with `FOR_DROPDOWN`: the first 100 active rows. A form that edits also shows the choice it has now,
 when that one is inactive. More than 100 active rows needs a search box in place of the dropdown.
+
+**Who an employee reports to** (`employee-form`): the department and the job title together decide it, so the form asks
+`GET /employees/possible-managers` after both are chosen. One name is chosen for HR, two or more HR has to choose, and an
+owner has no field. The rule itself is only in the backend. After adding, the list shows the new code and who moved to the
+new person, in a message that stays until HR closes it.
 
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
 form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
@@ -203,8 +221,8 @@ Only after its endpoints are finished in the backend. Read the real controller f
 
 ## 10. The backend today
 
-Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` and the four HR
-controllers on 2026-12-29. All paths start with `/api/v1`.
+Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
+controllers and `EmployeesController.cs` (branch `feature/0010-hr-employees`) on 2026-12-29. All paths start with `/api/v1`.
 
 | Request | Body | Success |
 |---|---|---|
@@ -216,8 +234,13 @@ controllers on 2026-12-29. All paths start with `/api/v1`.
 | `POST /users/hr-admin` | `{ userName, email, password }` | `User` |
 | `GET /companies`, `/branches`, `/departments`, `/job-titles` | in the address: `search`, `isActive`, `page`, `pageSize` (at most 100). Branches and departments: also `companyId`. Departments: also `branchId` | `PagedResult<T>` |
 | `POST` the same address, `PUT .../{id}` | the fields of the form. A PUT saves a missing field as empty | the row |
+| `GET /employees` | in the address: as above, with `companyId` and `departmentId` | `PagedResult<Employee>` |
+| `GET /employees/possible-managers` | in the address: `departmentId`, `jobTitleId` | `PossibleManager[]`. 422: the company has no owner yet |
+| `POST /employees` | `{ departmentId, jobTitleId, nameEn, nameAr, email, hireDate, managerEmployeeId }` | `{ employee, movedEmployees }`. 409: a second owner |
+| `PUT /employees/{id}` | the same without `departmentId`. Only a job title of the same position | `Employee` |
 | `POST .../{id}/activate`, `.../{id}/deactivate` | none | the row |
 
+- Employees have no activate and deactivate yet.
 - Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
 - A branch and a department never move to another company, so their PUT has no `companyId`.
 - Success is `{ success, message, data }`. A refusal is `{ success, message, code, errors }`.

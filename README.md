@@ -18,5 +18,5 @@ npm run build
 2. Run `npm start` and open `http://localhost:4200`. `proxy.conf.json` passes `/api` to the API, so no CORS is needed.
 
 The app has only the pages whose endpoints are finished: sign in, change password, profile,
-people and departments (companies, branches, departments, job titles), and users and logins (create an HR login).
+people and departments (companies, branches, departments, job titles, employees), and users and logins (create an HR login).
 The menu shows a page only when it is built **and** the server says that the person may open it.

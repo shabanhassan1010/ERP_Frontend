@@ -6,35 +6,26 @@ import { BACKGROUND } from './background';
 import { SHOWN_ON_PAGE } from './shown-on-page';
 import { errorText } from '../http-error';
 
+// These show their own message: the two forms, and AuthService for a refresh.
+const SHOWS_ITS_OWN = ['/auth/login', '/auth/refresh', '/auth/change-password'];
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const quiet = req.context.get(BACKGROUND) || req.context.get(SHOWN_ON_PAGE);
-      if (!quiet && shouldNotify(error, req.url)) {
-        toast.error(errorText(error));
-      }
+      // authInterceptor has already opened another page (sign-in, change password or Forbidden).
+      // The page or dialog that would show the message is gone, so only a toast can say why.
+      const pageIsGone = error.status === 401 || error.status === 403;
+      const shownElsewhere =
+        req.context.get(BACKGROUND) ||
+        SHOWS_ITS_OWN.some((path) => req.url.endsWith(path)) ||
+        (req.context.get(SHOWN_ON_PAGE) && !pageIsGone);
+
+      if (!shownElsewhere) toast.error(errorText(error));
 
       // Re-throw so the calling component still gets the error.
       return throwError(() => error);
     }),
   );
 };
-
-function shouldNotify(error: HttpErrorResponse, url: string): boolean {
-  // Login / refresh: the login screen already shows its own message, and a
-  // failed refresh just signs the user out. A toast would only add noise.
-  if (['/auth/login', '/auth/refresh', '/auth/change-password'].some((path) => url.endsWith(path)))
-    return false;
-
-  // 401 is already handled by authInterceptor (refresh, then sign out).
-  // 403 already sends the user to the Forbidden page.
-  if (error.status === 401 || error.status === 403)
-    return false;
-
-  // Everything else gets a toast: 400 validation, 404 not found,
-  // 409 concurrency conflict, 500 server error, and status 0
-  // (the API could not be reached at all — server down, CORS, no network).
-  return true;
-}

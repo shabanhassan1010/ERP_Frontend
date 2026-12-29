@@ -5,12 +5,13 @@ import { JobTitle, POSITION_LEVELS, PositionLevel } from '../../../core/models/j
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { JobTitleService } from '../../../core/services/job-title.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 
 // One dialog for a new job title and for an edit. The list opens it with @if and closes it on (saved) or (closed).
 @Component({
   selector: 'app-job-title-form',
-  imports: [ReactiveFormsModule, Modal],
+  imports: [FormError, Modal, ReactiveFormsModule],
   templateUrl: './job-title-form.html',
 })
 export class JobTitleForm implements OnInit {

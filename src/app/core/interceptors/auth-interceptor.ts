@@ -26,7 +26,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       // BEFORE the retry on purpose: only a refused refresh signs the person out.
       // Status 0 or 500 is a server that does not answer, not the end of the session.
       catchError((refreshError: HttpErrorResponse) => {
-        if (refreshError.status === 401) auth.forceSignOut(pageToReturnTo(router.url));
+        if (refreshError.status !== 401) return throwError(() => refreshError);
+
+        auth.forceSignOut(pageToReturnTo(router.url));
         return throwError(() => firstError ?? refreshError);
       }),
       switchMap(send),
