@@ -74,6 +74,9 @@
                   <span class="second">{{ user.employeeCode }}</span>
                 } @else {
                   <span class="muted">Not linked</span>
+                  <button type="button" class="link below"
+                          [attr.aria-label]="'Link ' + user.userName + ' to an employee'"
+                          (click)="linking.set(user)">Link to employee</button>
                 }
               </td>
               <td>{{ user.email || '—' }}</td>
@@ -83,6 +86,9 @@
                   @case ('Locked') {
                     Locked
                     <span class="second note">Too many wrong passwords. Unlocks after 5 minutes.</span>
+                    <button type="button" class="link below" [disabled]="busyId() === user.id"
+                            [attr.aria-label]="'Unlock ' + user.userName + ' now'"
+                            (click)="setEnabled(user, true)">Unlock now</button>
                   }
                   @case ('Disabled') { Disabled }
                   @default { Active }
@@ -92,17 +98,17 @@
                 }
               </td>
               <td class="actions">
-                @if (!user.employeeId) {
-                  <button type="button" class="link"
-                          [attr.aria-label]="'Link ' + user.userName + ' to an employee'"
-                          (click)="linking.set(user)">Link to employee</button>
-                }
                 <button type="button" class="link" [attr.aria-label]="'Change roles of ' + user.userName"
                         (click)="changingRoles.set(user)">Change roles</button>
-                <!-- Not on their own row: for that there is Change password, which asks for the current one. -->
+                <!-- Not on their own row: nobody disables themselves, and Change password asks for the current one. -->
                 @if (!isMe(user)) {
                   <button type="button" class="link" [attr.aria-label]="'Reset password of ' + user.userName"
                           (click)="openReset(user)">Reset password</button>
+                  <button type="button" class="link" [disabled]="busyId() === user.id"
+                          [attr.aria-label]="(user.status === 'Disabled' ? 'Enable ' : 'Disable ') + user.userName"
+                          (click)="setEnabled(user, user.status === 'Disabled')">
+                    {{ user.status === 'Disabled' ? 'Enable' : 'Disable' }}
+                  </button>
                 }
               </td>
             </tr>

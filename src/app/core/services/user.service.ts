@@ -48,4 +48,10 @@ export class UserService {
       .post<ApiResponse<User>>(API.users.resetPassword(id), { password }, shownOnPage())
       .pipe(map((response) => response.data));
   }
+
+  // Disabling signs the person out at once. Enabling also opens a login that was locked by 5 wrong passwords.
+  setEnabled(id: string, isEnabled: boolean): Observable<ApiResponse<User>> {
+    const url = isEnabled ? API.users.enable(id) : API.users.disable(id);
+    return this.http.post<ApiResponse<User>>(url, null);
+  }
 }

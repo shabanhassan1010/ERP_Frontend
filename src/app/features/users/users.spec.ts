@@ -93,10 +93,10 @@ describe('users and logins', () => {
     const [first, second] = root().querySelectorAll('tbody tr');
     expect(first.textContent).toContain('System administrator');
     const buttons = (row: Element) => [...row.querySelectorAll('button')].map((b) => b.textContent!.trim());
-    expect(buttons(first)).toEqual(['Link to employee', 'Change roles']); // admin is signed in, so no reset
+    expect(buttons(first)).toEqual(['Link to employee', 'Change roles']); // admin is signed in, so no reset and no disable
     expect(second.textContent).toContain('Locked');
     expect(second.textContent).toContain("Hasn't changed the first password");
-    expect(buttons(second)).toEqual(['Change roles', 'Reset password']);
+    expect(buttons(second)).toEqual(['Unlock now', 'Change roles', 'Reset password', 'Disable']);
   });
 
   it('asks only for active people without a login, fills the email, and says what to tell the person', () => {
@@ -314,6 +314,43 @@ describe('users and logins', () => {
     answer(next('GET', API.users.all), page([{ ...nadaLogin, status: 'Disabled' }]));
     press('Reset password of nada');
     expect(text('dialog .notice')).toContain('stays disabled');
+  });
+
+  it('asks before it disables a login, and changes only that row', async () => {
+    answer(next('GET', API.users.all), page([admin, nadaLogin]));
+    const confirm = TestBed.inject(ConfirmService);
+    press('Disable nada');
+    expect(confirm.current()!.title).toBe('Disable the login of Nada?');
+    confirm.close(false);
+    await Promise.resolve();
+    server.expectNone(API.users.disable('n1'));
+
+    press('Disable nada');
+    confirm.close(true);
+    await vi.waitFor(() =>
+      answer(next('POST', API.users.disable('n1')), {
+        success: true, message: 'Login disabled.', data: { ...nadaLogin, status: 'Disabled' },
+      }),
+    );
+    expect(root().querySelectorAll('tbody tr')[1].textContent).toContain('Disabled');
+    expect(TestBed.inject(ToastService).toasts()[0].text).toBe('Login disabled.');
+  });
+
+  it('enables a disabled login without a question, and shows why the server refuses it', () => {
+    answer(next('GET', API.users.all), page([{ ...nadaLogin, status: 'Disabled' }]));
+    press('Enable nada');
+    answer(next('POST', API.users.enable('n1')), { success: false, message: 'This employee is not active any more.' }, 422);
+    expect(TestBed.inject(ToastService).toasts()[0].text).toBe('This employee is not active any more.');
+    press('Enable nada'); // the button works again
+    answer(next('POST', API.users.enable('n1')), { success: true, message: 'Login enabled.', data: { ...nadaLogin, status: 'Active' } });
+    expect(root().querySelector('tbody')!.textContent).toContain('Disable');
+  });
+
+  it('unlocks a login that 5 wrong passwords have locked', () => {
+    answer(next('GET', API.users.all), page([nadaLogin]));
+    press('Unlock nada now');
+    answer(next('POST', API.users.enable('n1')), { success: true, message: 'Login enabled.', data: { ...nadaLogin, status: 'Active' } });
+    expect(root().querySelector('tbody')!.textContent).not.toContain('Locked');
   });
 
   // What the bell opens for "New employee needs a login", while this page is open.
