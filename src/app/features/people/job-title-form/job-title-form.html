@@ -1,0 +1,48 @@
+<app-modal [heading]="jobTitle() ? 'Edit job title' : 'Add job title'" (dismissed)="close()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    @if (errorMessage()) {
+      <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="field">
+      <label for="nameEn">English name</label>
+      <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+             [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+      @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+        <span class="field-error">Enter the English name, up to 100 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="nameAr">Arabic name (optional)</label>
+      <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+             [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+      @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+        <span class="field-error">Use up to 100 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="positionLevel">Position</label>
+      <select id="positionLevel" class="input" formControlName="positionLevel"
+              [class.invalid]="form.controls.positionLevel.touched && form.controls.positionLevel.invalid">
+        <option value="">Choose a position</option>
+        @for (level of positionLevels; track level) {
+          <option [value]="level">{{ level }}</option>
+        }
+      </select>
+      @if (form.controls.positionLevel.touched && form.controls.positionLevel.invalid) {
+        <span class="field-error">Choose the position.</span>
+      } @else {
+        <span class="field-hint">It decides who a person with this title reports to. It can't change once an employee has the title.</span>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner"></span> Saving… } @else { {{ jobTitle() ? 'Save changes' : 'Add job title' }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

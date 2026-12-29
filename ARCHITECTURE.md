@@ -3,7 +3,8 @@
 Angular 21, standalone components, signals and reactive forms, for the backend `ErpSystem.API` (.NET).
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
-added before its endpoint exists. Today that is sign-in and the pages of each person.
+added before its endpoint exists. Today that is sign-in, the pages of each person,
+companies, branches, departments, job titles, and the login for HR.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -49,8 +50,11 @@ the same thing, move it to `core` or `shared`.
 | Sign in | `features/auth/login` | `POST /auth/login` |
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
+| People and departments (`people`): four tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles` |
+| Users and logins (`users`): create an HR login | `features/users` | `POST /users/hr-admin` |
 
-The profile is the first page after sign-in, because no other page has an endpoint yet.
+The profile is the first page after sign-in. Employees, and the rest of the logins (LG-07 to LG-10), have no endpoints
+yet, so they have no page.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`.
 
@@ -113,7 +117,8 @@ Page opens
 - **The route** of a page that not everybody has gets `canActivate: [pageGuard('<key>')]` with the same key. It is not
   `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
   Forbidden sends people there.
-- Never ask "is it an admin?". Ask `can(page)`: the server decides who has a page.
+- Never ask "is it an admin?" to open a page. Ask `can(page)`: the server decides who has a page.
+- Inside People and departments HR writes and the system admin only reads. `canEditOrganisation` draws or hides the buttons.
 - When somebody's pages change, the server refuses the old page at once. The menu follows at the next reload.
 
 Where the tokens are:
@@ -139,6 +144,23 @@ There is no state library. Signals and services are enough:
 | Used by the whole app (session, toasts, confirm dialog) | a signal in a `core` service, changed only through its methods |
 
 ## 6. Page patterns
+
+**List page** (copy `company-list`): the filters are one signal. `patchFilters()` goes back to page 1, `goToPage()` does
+not, and both call `load()`. The page has four states: error, loading, empty and data. `<app-list-filters>` is the row
+with the search and the status, and `<app-pager>` is the footer.
+
+**Form dialog** (copy `company-form`): one component for add and edit, inside `<app-modal>`. The list opens it with
+`@if` and closes it on `(saved)` or `(closed)`. It asks before it throws typed data away.
+
+**Where an error shows.** Never in two places:
+
+| Request | Shown |
+|---|---|
+| With `shownOnPage()`: lists and forms | On the page or in the dialog, with `errorText(error)`. A toast would be behind the dialog |
+| Without it, such as Deactivate | As a toast, by `errorInterceptor` |
+
+**Dropdowns** ask with `FOR_DROPDOWN`: the first 100 active rows. A form that edits also shows the choice it has now,
+when that one is inactive. More than 100 active rows needs a search box in place of the dropdown.
 
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
 form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
@@ -181,7 +203,8 @@ Only after its endpoints are finished in the backend. Read the real controller f
 
 ## 10. The backend today
 
-Read from `AuthController.cs` on 2026-12-28 and `MeController.cs` on 2026-12-29. All paths start with `/api/v1`.
+Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` and the four HR
+controllers on 2026-12-29. All paths start with `/api/v1`.
 
 | Request | Body | Success |
 |---|---|---|
@@ -190,7 +213,13 @@ Read from `AuthController.cs` on 2026-12-28 and `MeController.cs` on 2026-12-29.
 | `POST /auth/logout` | none | 204, and the cookie is deleted |
 | `POST /auth/change-password` | `{ currentPassword, newPassword, confirmPassword }` | `LoginResponse`, and a new cookie |
 | `GET /me/access` | none | `MyAccess`: `userName`, `displayName`, `roles`, `pages` |
+| `POST /users/hr-admin` | `{ userName, email, password }` | `User` |
+| `GET /companies`, `/branches`, `/departments`, `/job-titles` | in the address: `search`, `isActive`, `page`, `pageSize` (at most 100). Branches and departments: also `companyId`. Departments: also `branchId` | `PagedResult<T>` |
+| `POST` the same address, `PUT .../{id}` | the fields of the form. A PUT saves a missing field as empty | the row |
+| `POST .../{id}/activate`, `.../{id}/deactivate` | none | the row |
 
+- Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
+- A branch and a department never move to another company, so their PUT has no `companyId`.
 - Success is `{ success, message, data }`. A refusal is `{ success, message, code, errors }`.
 - **No CORS.** The cookie is `SameSite=Strict`, so the page and the API must have one address. In development
   `proxy.conf.json` passes `/api` to `https://localhost:7204`.

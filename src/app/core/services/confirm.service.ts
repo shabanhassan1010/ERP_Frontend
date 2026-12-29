@@ -21,6 +21,17 @@ export class ConfirmService {
     return new Promise<boolean>(resolve => (this.resolveFn = resolve));
   }
 
+  // Before a form in a dialog closes with typed data in it.
+  askToDiscard(): Promise<boolean> {
+    return this.ask({
+      title: 'Discard your changes?',
+      message: 'What you typed is not saved and will be lost.',
+      confirmText: 'Discard',
+      cancelText: 'Keep editing',
+      danger: true,
+    });
+  }
+
   close(result: boolean): void {
     this.resolveFn?.(result);
     this.resolveFn = null;

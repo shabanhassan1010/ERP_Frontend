@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { pageGuard } from './core/guards/page-guard';
+import { unsavedChangesGuard } from './core/guards/unsaved-changes-guard';
 import { authGuard, signedInGuard } from './core/guards/auth-guard';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { MainLayout } from './layouts/main-layout/main-layout';
@@ -33,6 +35,17 @@ export const routes: Routes = [
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
+      },
+      {
+        path: 'people',
+        canActivate: [pageGuard('people')],
+        loadChildren: () => import('./features/people/people.routes').then((m) => m.peopleRoutes),
+      },
+      {
+        path: 'users',
+        canActivate: [pageGuard('users')],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/users/users').then((m) => m.Users),
       },
     ],
   },

@@ -7,6 +7,8 @@ import { AuthService } from '../../core/services/auth.service';
 // that the backend sends. The person sees it only when that key is in their own pages.
 const MENU: { page: PageKey; label: string; path: string }[] = [
   { page: 'profile', label: 'My profile', path: '/profile' },
+  { page: 'people', label: 'People and departments', path: '/people' },
+  { page: 'users', label: 'Users and logins', path: '/users' },
 ];
 
 // The frame of every signed-in page.

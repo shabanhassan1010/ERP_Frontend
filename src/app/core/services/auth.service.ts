@@ -28,6 +28,10 @@ export class AuthService {
   access = this.myAccess.asReadonly();
   displayName = computed(() => this.myAccess()?.displayName ?? '');
 
+  // Only HR changes companies, departments and job titles. The system admin reads them.
+  // It draws or hides the buttons. The server checks every request again.
+  canEditOrganisation = computed(() => this.myAccess()?.roles.includes('HrAdmin') ?? false);
+
   private refreshInFlight: Observable<LoginResponse> | null = null;
 
   get accessToken(): string | null {
