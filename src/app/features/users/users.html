@@ -14,9 +14,7 @@
           password. They choose their own password when they sign in.
         </p>
       }
-      @if (errorMessage()) {
-        <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
-      }
+      <app-form-error [message]="errorMessage()" />
 
       <div class="field">
         <label for="userName">User name</label>

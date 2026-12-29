@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 // The title and the tabs. Each tab is its own address, so a reload or a shared link opens the same list.
-// The employees get a tab here when their endpoints are finished.
+// The order is the order of the first setup: an employee needs a company, a department and a job title.
 @Component({
   selector: 'app-people-page',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -18,5 +18,6 @@ export class PeoplePage {
     { path: 'branches', label: 'Branches' },
     { path: 'departments', label: 'Departments' },
     { path: 'job-titles', label: 'Job titles' },
+    { path: 'employees', label: 'Employees' },
   ];
 }

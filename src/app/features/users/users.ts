@@ -4,12 +4,13 @@ import { HasUnsavedChanges } from '../../core/guards/unsaved-changes-guard';
 import { errorText } from '../../core/http-error';
 import { User } from '../../core/models/user.model';
 import { UserService } from '../../core/services/user.service';
+import { FormError } from '../../shared/components/form-error/form-error';
 
 // The backend can only create an HR login today. The list of logins, the logins of employees,
 // the roles and the password reset come with their endpoints (LG-07 to LG-10).
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule],
+  imports: [FormError, ReactiveFormsModule],
   templateUrl: './users.html',
   styleUrl: './users.css',
 })

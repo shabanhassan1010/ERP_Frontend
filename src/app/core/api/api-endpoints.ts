@@ -40,4 +40,9 @@ export const API = {
     activate:   (id: number) => `${base}/job-titles/${id}/activate`,
     deactivate: (id: number) => `${base}/job-titles/${id}/deactivate`,
   },
+  employees: {
+    all:              `${base}/employees`,
+    one:              (id: number) => `${base}/employees/${id}`,
+    possibleManagers: `${base}/employees/possible-managers`,
+  },
 };

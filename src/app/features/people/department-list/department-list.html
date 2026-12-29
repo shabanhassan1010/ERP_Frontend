@@ -24,12 +24,21 @@
     }
   </app-list-filters>
 
+  <!-- Not together with the error of the list: that one has the same reason and the same button. -->
+  @if (filterError() && !errorMessage()) {
+    <div class="notice notice-error row" role="alert">
+      <span>The choices of the filters could not be loaded. {{ filterError() }}</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-small" (click)="loadFilterChoices()">Try again</button>
+    </div>
+  }
+
   <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
   @if (errorMessage()) {
     <div class="state" role="alert">
       <h2>The departments could not be loaded</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="load()">Try again</button>
+      <button type="button" class="btn" (click)="load(); loadFilterChoices()">Try again</button>
     </div>
   } @else if (loading() && items().length === 0) {
     <div class="state"><span class="spinner"></span><p>Loading departments…</p></div>

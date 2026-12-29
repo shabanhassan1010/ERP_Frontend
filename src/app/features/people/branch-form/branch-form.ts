@@ -8,12 +8,13 @@ import { BranchService } from '../../../core/services/branch.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 
 // One dialog for a new branch and for an edit. The list opens it with @if and closes it on (saved) or (closed).
 @Component({
   selector: 'app-branch-form',
-  imports: [ReactiveFormsModule, Modal],
+  imports: [FormError, Modal, ReactiveFormsModule],
   templateUrl: './branch-form.html',
 })
 export class BranchForm implements OnInit {

@@ -2,12 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { extractErrorMessage } from '../../../core/http-error';
+import { errorText } from '../../../core/http-error';
 import { AuthService } from '../../../core/services/auth.service';
+import { FormError } from '../../../shared/components/form-error/form-error';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [FormError, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -47,11 +48,12 @@ export class Login {
       },
       error: (error: HttpErrorResponse) => {
         // errorInterceptor stays silent on login, so every case is explained here.
-        const fallback =
-          error.status === 0
-            ? 'The ERP server is not answering. Check that it is running, then try again.'
-            : 'The username or password is incorrect. Check both and try again.';
-        this.errorMessage.set(extractErrorMessage(error, fallback));
+        // Only a 401 is about the password. A stopped server must not send people to check theirs.
+        this.errorMessage.set(
+          error.status === 401
+            ? errorText(error, 'The user name or password is incorrect. Check both and try again.')
+            : errorText(error),
+        );
         this.submitting.set(false);
       },
     });

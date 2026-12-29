@@ -40,6 +40,9 @@ export class BranchList implements OnInit {
   // For the dropdowns of the filters. Inactive ones too: their rows can still be looked up.
   companies = signal<Company[]>([]);
 
+  // Why a dropdown of the filters is empty. The list has its own message.
+  filterError = signal('');
+
   hasActiveFilters = computed(() => {
     const { search, isActive, companyId } = this.filters();
     return !!(search || isActive || companyId);
@@ -49,9 +52,15 @@ export class BranchList implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadFilterChoices();
+  }
+
+  // Also after "Try again": when the server was stopped, the dropdowns are empty too.
+  loadFilterChoices(): void {
+    this.filterError.set('');
     this.companyService.getPage({ ...DEFAULT_LIST_FILTERS, pageSize: 100 }).subscribe({
       next: (page) => this.companies.set(page.items),
-      error: () => {}, // the list below shows why the server does not answer
+      error: (error) => this.filterError.set(errorText(error)),
     });
   }
 

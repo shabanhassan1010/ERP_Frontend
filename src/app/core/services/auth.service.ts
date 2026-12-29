@@ -5,12 +5,15 @@ import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap,
 import { API } from '../api/api-endpoints';
 import { ApiResponse } from '../models/api-response.model';
 import { ChangePasswordRequest, LoginRequest, LoginResponse, MyAccess, PageKey } from '../models/auth.model';
+import { errorText } from '../http-error';
 import { readToken } from '../token';
+import { ToastService } from './toast.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private toast = inject(ToastService);
 
   // In memory only, never in localStorage: a script on the page could read it there.
   // After a page reload it is empty, and restore() gets a new one with the cookie.
@@ -90,9 +93,15 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
-  // Runs once, before the first page opens (app.config.ts). No session is not an error here.
+  // Runs once, before the first page opens (app.config.ts). No session (401) is not an error here.
+  // Anything else is: the person may still have a session, and would not know why sign-in opens.
   restore(): Observable<unknown> {
-    return this.refresh().pipe(catchError(() => of(null)));
+    return this.refresh().pipe(
+      catchError((error: HttpErrorResponse) => {
+        if (error.status !== 401) this.toast.error(errorText(error));
+        return of(null);
+      }),
+    );
   }
 
   // Leaves only when the server has ended the session. If it can't be reached, the cookie

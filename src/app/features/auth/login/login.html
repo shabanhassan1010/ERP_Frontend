@@ -9,9 +9,7 @@
     <p class="muted">Use your company user name or email.</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()">
-      @if (errorMessage()) {
-        <p class="notice notice-error" role="alert">{{ errorMessage() }}</p>
-      }
+      <app-form-error [message]="errorMessage()" />
 
       <div class="field">
         <label for="userNameOrEmail">User name or email</label>
