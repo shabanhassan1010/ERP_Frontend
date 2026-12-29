@@ -1,17 +1,26 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { PageKey } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 
-// The frame of every signed-in page. The menu of modules comes with the first module
-// that has finished endpoints, and the person's name with GET /me/access (LG-06).
+// Every page that is BUILT and belongs in the menu. A new page adds one line here, with the key
+// that the backend sends. The person sees it only when that key is in their own pages.
+const MENU: { page: PageKey; label: string; path: string }[] = [
+  { page: 'profile', label: 'My profile', path: '/profile' },
+];
+
+// The frame of every signed-in page.
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
 })
 export class MainLayout {
   private auth = inject(AuthService);
+
+  displayName = this.auth.displayName;
+  menu = computed(() => MENU.filter((item) => this.auth.can(item.page)));
 
   signOut(): void {
     this.auth.logout();

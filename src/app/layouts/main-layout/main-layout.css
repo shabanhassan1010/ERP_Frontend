@@ -23,11 +23,31 @@
   font: 700 20px/1 var(--font-title);
 }
 
-.person {
+.menu {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.menu a {
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
   font-weight: 500;
 }
 
-.person:hover,
+.menu a.active {
+  border-bottom-color: currentColor;
+}
+
+.person {
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu a:hover,
 .sign-out:hover {
   text-decoration: underline;
 }
@@ -46,5 +66,9 @@
   .bar {
     gap: 6px 12px;
     padding-block: 10px;
+  }
+
+  .person {
+    max-width: 14ch;
   }
 }

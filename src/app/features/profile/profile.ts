@@ -10,7 +10,7 @@ const ROLE_NAMES: Record<UserRole, string> = {
 };
 
 // Shows only what the server really sends today: the roles inside the access token.
-// The name, email, job title and department come when the backend has GET /me/profile.
+// The email, job title and department come when the backend has GET /me/profile.
 @Component({
   selector: 'app-profile',
   imports: [RouterLink],

@@ -3,7 +3,7 @@
 Angular 21, standalone components, signals and reactive forms, for the backend `ErpSystem.API` (.NET).
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
-added before its endpoint exists. Today that is sign-in.
+added before its endpoint exists. Today that is sign-in and the pages of each person.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -52,6 +52,8 @@ the same thing, move it to `core` or `shared`.
 
 The profile is the first page after sign-in, because no other page has an endpoint yet.
 
+The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`.
+
 ## 3. How a request flows
 
 ```
@@ -91,6 +93,12 @@ Signed in? ── no ──▶ /auth/login?returnUrl=<page>
 First password changed? ── no ──▶ /auth/change-password
     │ yes
     ▼
+GET /me/access, once after a sign-in or a reload
+    │
+    ▼
+Is the page in my pages? ── no ──▶ /forbidden
+    │ yes
+    ▼
 Page opens
 ```
 
@@ -99,7 +107,14 @@ Page opens
   password is not changed. `signedInGuard` protects the change password page.
 - The roles are read from the access token: `SystemAdmin`, `HrAdmin` and `Employee`. A user can have several.
 - Hiding something on the screen is only for convenience. **The backend must check permissions itself.**
-- A guard for the pages of each person comes with `GET /me/access` (LG-06).
+- `authGuard` also loads `GET /me/access` before the first page. `AuthService` keeps the answer: `can(page)` and `displayName`.
+- **The menu** (`MENU` in `main-layout.ts`) shows a page only when it is built and its key is in the person's `pages`.
+  A key without a screen is ignored.
+- **The route** of a page that not everybody has gets `canActivate: [pageGuard('<key>')]` with the same key. It is not
+  `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
+  Forbidden sends people there.
+- Never ask "is it an admin?". Ask `can(page)`: the server decides who has a page.
+- When somebody's pages change, the server refuses the old page at once. The menu follows at the next reload.
 
 Where the tokens are:
 
@@ -161,11 +176,12 @@ Only after its endpoints are finished in the backend. Read the real controller f
 4. **Pages:** `features/assets/asset-list/` and so on
 5. **Routes:** `features/assets/assets.routes.ts`, then one `loadChildren` entry in `app.routes.ts`.
    Put fixed paths (`new`) before paths with an id (`:id`)
-6. **Navigation:** a link in `layouts/main-layout`
+6. **Access:** the page's key from the backend's `PageKeys.cs` in `PageKey`, and `pageGuard('<key>')` on its route
+7. **Navigation:** one line in `MENU` in `layouts/main-layout/main-layout.ts`, with the same key
 
 ## 10. The backend today
 
-Read from `AuthController.cs` on 2026-12-28. All paths start with `/api/v1`.
+Read from `AuthController.cs` on 2026-12-28 and `MeController.cs` on 2026-12-29. All paths start with `/api/v1`.
 
 | Request | Body | Success |
 |---|---|---|
@@ -173,6 +189,7 @@ Read from `AuthController.cs` on 2026-12-28. All paths start with `/api/v1`.
 | `POST /auth/refresh` | none | `LoginResponse`, and a new cookie |
 | `POST /auth/logout` | none | 204, and the cookie is deleted |
 | `POST /auth/change-password` | `{ currentPassword, newPassword, confirmPassword }` | `LoginResponse`, and a new cookie |
+| `GET /me/access` | none | `MyAccess`: `userName`, `displayName`, `roles`, `pages` |
 
 - Success is `{ success, message, data }`. A refusal is `{ success, message, code, errors }`.
 - **No CORS.** The cookie is `SameSite=Strict`, so the page and the API must have one address. In development

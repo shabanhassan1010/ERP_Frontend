@@ -10,4 +10,7 @@ export const API = {
     logout:  `${base}/auth/logout`,
     changePassword: `${base}/auth/change-password`,
   },
+  me: {
+    access: `${base}/me/access`,
+  },
 };

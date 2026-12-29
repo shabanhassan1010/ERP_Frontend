@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError, timer } from 'rxjs';
 import { API } from '../api/api-endpoints';
 import { ApiResponse } from '../models/api-response.model';
-import { ChangePasswordRequest, LoginRequest, LoginResponse } from '../models/auth.model';
+import { ChangePasswordRequest, LoginRequest, LoginResponse, MyAccess, PageKey } from '../models/auth.model';
 import { readToken } from '../token';
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +23,11 @@ export class AuthService {
     return session ? readToken(session.accessToken).role : [];
   });
 
+  // Who is signed in and which pages they may open. Empty until authGuard has loaded it.
+  private myAccess = signal<MyAccess | null>(null);
+  access = this.myAccess.asReadonly();
+  displayName = computed(() => this.myAccess()?.displayName ?? '');
+
   private refreshInFlight: Observable<LoginResponse> | null = null;
 
   get accessToken(): string | null {
@@ -33,6 +38,19 @@ export class AuthService {
   isAccessTokenExpiring(): boolean {
     const session = this.session();
     return !!session && new Date(session.accessTokenExpiresAt).getTime() - Date.now() < 60_000;
+  }
+
+  // Only to draw the screen. The server checks every request again.
+  can(page: PageKey): boolean {
+    return this.myAccess()?.pages.includes(page) ?? false;
+  }
+
+  // Not before the first password is changed: until then the server answers 403.
+  loadAccess(): Observable<MyAccess> {
+    return this.http.get<ApiResponse<MyAccess>>(API.me.access).pipe(
+      map((response) => response.data),
+      tap((access) => this.myAccess.set(access)),
+    );
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {
@@ -47,6 +65,8 @@ export class AuthService {
   // The browser adds the cookie by itself, so there is no body.
   // If five requests need a refresh at the same time, they all share ONE call.
   refresh(): Observable<LoginResponse> {
+    const hadAccess = this.myAccess() !== null;
+
     this.refreshInFlight ??= this.start(API.auth.refresh, null).pipe(
       // Two tabs can send the same cookie together, and the second one gets 401.
       // By now the first tab has put a new cookie in the browser, so try once more.
@@ -55,6 +75,11 @@ export class AuthService {
           ? timer(300).pipe(switchMap(() => this.start(API.auth.refresh, null)))
           : throwError(() => error),
       ),
+      // Tabs share the cookie. When somebody else signed in from another tab, start() has emptied
+      // the old person's access, so load the new one for the menu.
+      tap(() => {
+        if (hadAccess && !this.myAccess()) this.loadAccess().subscribe({ error: () => {} });
+      }),
       finalize(() => (this.refreshInFlight = null)),
       shareReplay(1),
     );
@@ -77,13 +102,20 @@ export class AuthService {
 
   forceSignOut(returnUrl?: string): void {
     this.session.set(null);
+    this.myAccess.set(null);
     this.router.navigate(['/auth/login'], { queryParams: returnUrl ? { returnUrl } : undefined });
   }
 
   private start(url: string, body: unknown): Observable<LoginResponse> {
     return this.http.post<ApiResponse<LoginResponse>>(url, body).pipe(
       map((response) => response.data),
-      tap((session) => this.session.set(session)),
+      tap((session) => {
+        const before = this.session();
+        const samePerson =
+          before && readToken(before.accessToken).sub === readToken(session.accessToken).sub;
+        if (!samePerson) this.myAccess.set(null);
+        this.session.set(session);
+      }),
     );
   }
 }
@@ -96,4 +128,6 @@ export class AuthService {
           refresh token → cookie erp_refresh (the browser only)
                         ↓
    isLoggedIn / mustChangePassword / roles → guards and pages
+                        ↓
+   authGuard → loadAccess() → access signal → can(page), displayName → menu and pageGuard
 */
