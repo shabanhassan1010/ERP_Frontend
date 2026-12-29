@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { API } from '../../core/api/api-endpoints';
 import { errorInterceptor } from '../../core/interceptors/error-interceptor';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Users } from './users';
 
@@ -41,7 +42,7 @@ describe('users and logins', () => {
     Element.prototype.scrollIntoView = () => {}; // jsdom has none
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'users', component: Users }], withComponentInputBinding()),
+        provideRouter([{ path: 'users', component: Users }, { path: 'profile', children: [] }], withComponentInputBinding()),
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -87,14 +88,15 @@ describe('users and logins', () => {
     harness.detectChanges();
   };
 
-  it('shows the state of each login, and the link button only without an employee', () => {
+  it('shows the state of each login, and only the buttons that make sense for it', () => {
     answer(next('GET', API.users.all), page([admin, nadaLogin]));
     const [first, second] = root().querySelectorAll('tbody tr');
     expect(first.textContent).toContain('System administrator');
-    expect(first.querySelector('button')!.textContent).toContain('Link to employee');
+    const buttons = (row: Element) => [...row.querySelectorAll('button')].map((b) => b.textContent!.trim());
+    expect(buttons(first)).toEqual(['Link to employee', 'Change roles']); // admin is signed in, so no reset
     expect(second.textContent).toContain('Locked');
     expect(second.textContent).toContain("Hasn't changed the first password");
-    expect(second.querySelector('button')).toBeNull();
+    expect(buttons(second)).toEqual(['Change roles', 'Reset password']);
   });
 
   it('asks only for active people without a login, fills the email, and says what to tell the person', () => {
@@ -218,6 +220,100 @@ describe('users and logins', () => {
     answer(request, { success: true, message: '', data: { ...admin, id: '1', userName: 'heba', roles: ['HrAdmin'] } }, 201);
     answer(next('GET', API.users.all), page([admin]));
     expect(text('[role=status]')).toContain('The login heba');
+  });
+
+  const tick = (id: string) => {
+    field(id).click();
+    harness.detectChanges();
+  };
+
+  it('sends all the roles, with Employee for a login of an employee', () => {
+    answer(next('GET', API.users.all), page([admin, nadaLogin]));
+    press('Change roles of nada');
+    expect(field('employeeRole').disabled).toBe(true);
+    expect(field('employeeRole').checked).toBe(true);
+    tick('hrAdmin');
+    submit();
+    const request = next('PUT', API.users.roles('n1'));
+    expect(request.request.body).toEqual({ roles: ['HrAdmin', 'Employee'] });
+    const saved = { ...nadaLogin, roles: ['Employee', 'HrAdmin'] };
+    answer(request, { success: true, message: 'Roles saved.', data: saved });
+    answer(next('GET', API.users.all), page([admin, saved])); // and no GET /me/access: it is somebody else
+    expect(root().querySelector('dialog')).toBeNull();
+    expect(TestBed.inject(ToastService).toasts()[0].text).toBe('Roles saved.');
+  });
+
+  it('needs at least one role, and never sends Employee for a login without an employee', () => {
+    const heba = { ...admin, id: 'h1', userName: 'heba', roles: ['HrAdmin'] };
+    answer(next('GET', API.users.all), page([heba]));
+    press('Change roles of heba');
+    tick('hrAdmin');
+    expect(text('dialog')).toContain('Choose at least one role.');
+    expect(root().querySelector<HTMLButtonElement>('dialog [type=submit]')!.disabled).toBe(true);
+    submit(); // nothing is sent
+    tick('systemAdmin');
+    submit();
+    const request = next('PUT', API.users.roles('h1'));
+    expect(request.request.body).toEqual({ roles: ['SystemAdmin'] });
+    // Another admin has linked the login meanwhile: the form takes the new row over.
+    answer(request, { success: false, message: 'This person is an employee, so the role Employee must stay.' }, 422);
+    answer(next('GET', API.users.all), page([{ ...heba, employeeId: 20, roles: ['Employee', 'HrAdmin'] }]));
+    expect(text('.notice-error')).toContain('must stay');
+    submit();
+    expect(next('PUT', API.users.roles('h1')).request.body).toEqual({ roles: ['SystemAdmin', 'Employee'] });
+  });
+
+  it('asks before admins take their own role, then leaves the page', async () => {
+    const both = { ...admin, roles: ['HrAdmin', 'SystemAdmin'] };
+    answer(next('GET', API.users.all), page([both]));
+    const confirm = TestBed.inject(ConfirmService);
+
+    press('Change roles of admin');
+    tick('systemAdmin');
+    submit();
+    expect(confirm.current()!.title).toBe('Stop being a system administrator?');
+    confirm.close(false);
+    await Promise.resolve();
+    server.expectNone(API.users.roles('a1'));
+
+    submit();
+    confirm.close(true);
+    await vi.waitFor(() =>
+      answer(next('PUT', API.users.roles('a1')), { success: true, message: 'Roles saved.', data: { ...admin, roles: ['HrAdmin'] } }),
+    );
+    answer(next('GET', API.me.access), { data: { ...access, roles: ['HrAdmin'], pages: ['people'] } });
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/profile')); // and the list is not asked for again
+    expect(TestBed.inject(AuthService).can('users')).toBe(false);
+  });
+
+  it('resets a password, and says what to tell the person', () => {
+    answer(next('GET', API.users.all), page([admin, nadaLogin]));
+    press('Reset password of nada');
+    expect(text('dialog')).not.toContain('disabled');
+    type('password', 'short');
+    submit(); // against the rules: nothing is sent
+    expect(text('dialog .field-error')).toContain('at least 8 characters');
+
+    type('password', 'Example1234');
+    submit();
+    const first = next('POST', API.users.resetPassword('n1'));
+    expect(first.request.body).toEqual({ password: 'Example1234' });
+    answer(first, { success: false, message: 'Somebody changed this login.' }, 409);
+    answer(next('GET', API.users.all), page([admin, nadaLogin]));
+    expect(text('.notice-error')).toContain('Somebody changed this login.');
+
+    submit(); // the password is still there, so the admin only sends it again
+    answer(next('POST', API.users.resetPassword('n1')), { success: true, message: '', data: { ...nadaLogin, status: 'Active' } });
+    answer(next('GET', API.users.all), page([admin, nadaLogin]));
+    expect(root().querySelector('dialog')).toBeNull();
+    expect(text('[role=status]').replace(/\s+/g, ' ')).toContain('The password of nada for Nada is reset.');
+    expect(root().textContent).not.toContain('Example1234');
+  });
+
+  it('says that a disabled login stays disabled', () => {
+    answer(next('GET', API.users.all), page([{ ...nadaLogin, status: 'Disabled' }]));
+    press('Reset password of nada');
+    expect(text('dialog .notice')).toContain('stays disabled');
   });
 
   // What the bell opens for "New employee needs a login", while this page is open.

@@ -8,12 +8,13 @@ import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 import { EmployeePicker } from '../employee-picker/employee-picker';
+import { PasswordField, passwordRules } from '../password-field/password-field';
 
 // One dialog for both kinds of login: of an employee (with the choice of the employee),
 // and of the first person in HR, who can't have an employee record yet.
 @Component({
   selector: 'app-login-form',
-  imports: [EmployeePicker, FormError, Modal, ReactiveFormsModule],
+  imports: [EmployeePicker, FormError, Modal, PasswordField, ReactiveFormsModule],
   templateUrl: './login-form.html',
 })
 export class LoginForm implements OnInit {
@@ -30,20 +31,16 @@ export class LoginForm implements OnInit {
   submitting = signal(false);
   submitted = signal(false);
   errorMessage = signal('');
-  showPassword = signal(false);
   employee = signal<Employee | null>(null);
 
   // The email that we filled in, to know whether the admin has changed it.
   private filledEmail = '';
 
-  // The same rules as the backend. The password rules are those of "Change password".
+  // The same rules as the backend.
   form = this.fb.nonNullable.group({
     userName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9._-]{3,30}$/)]],
     email: ['', [Validators.email, Validators.maxLength(256)]],
-    password: [
-      '',
-      [Validators.required, Validators.minLength(8), Validators.maxLength(128), Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9])/)],
-    ],
+    password: ['', passwordRules],
   });
 
   ngOnInit(): void {

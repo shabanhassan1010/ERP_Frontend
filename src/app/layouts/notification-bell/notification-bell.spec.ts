@@ -27,6 +27,8 @@ const message = (id: number, more: object = {}) => ({
 const list = (items: object[], totalCount = items.length) => ({ data: { items, totalCount, page: 1, pageSize: 20 } });
 
 // With both real interceptors: that the bell never refreshes is the point.
+const access = { userName: 'x', displayName: 'x', roles: [], pages: ['profile', 'users'] };
+
 describe('the bell', () => {
   let server: HttpTestingController;
   let auth: AuthService;
@@ -49,7 +51,7 @@ describe('the bell', () => {
     auth.login({ userNameOrEmail: 'x', password: 'x' }).subscribe();
     server.expectOne(API.auth.login).flush(session('first'));
     auth.loadAccess().subscribe();
-    server.expectOne(API.me.access).flush({ data: { userName: 'x', displayName: 'x', roles: [], pages: ['profile', 'users'] } });
+    server.expectOne(API.me.access).flush({ data: access });
     fixture = TestBed.createComponent(NotificationBell);
     fixture.detectChanges();
     vi.advanceTimersByTime(0);
@@ -117,6 +119,7 @@ describe('the bell', () => {
 
     auth.refresh().subscribe(); // the person did something
     server.expectOne(API.auth.refresh).flush(session('second'));
+    server.expectOne(API.me.access).flush({ data: access }); // the menu follows a refresh
     vi.advanceTimersByTime(BELL_INTERVAL_MS);
     count(3);
     expect(badge()).toBe('3');
@@ -141,6 +144,7 @@ describe('the bell', () => {
     count(1);
     page().flush(null, { status: 401, statusText: 'x' });
     server.expectOne(API.auth.refresh).flush(session('second'));
+    server.expectOne(API.me.access).flush({ data: access }); // the menu follows a refresh
     page().flush(list([message(1)]));
     fixture.detectChanges();
     expect(rows().length).toBe(1);

@@ -13,14 +13,15 @@ import { ToastService } from '../../core/services/toast.service';
 import { UserService } from '../../core/services/user.service';
 import { ListFiltersBar } from '../../shared/components/list-filters/list-filters';
 import { Pager } from '../../shared/components/pager/pager';
+import { ChangeRoles } from './change-roles/change-roles';
 import { LinkEmployee } from './link-employee/link-employee';
 import { LoginForm } from './login-form/login-form';
+import { ResetPassword } from './reset-password/reset-password';
 
-// The list of logins. Changing roles, a new password and disabling a login come with their
-// endpoints (LG-08 to LG-10).
+// The list of logins. Disabling a login comes with its endpoint (LG-10).
 @Component({
   selector: 'app-users',
-  imports: [LinkEmployee, ListFiltersBar, LoginForm, Pager],
+  imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword],
   templateUrl: './users.html',
 })
 export class Users implements OnInit {
@@ -46,12 +47,16 @@ export class Users implements OnInit {
   // The dialogs. null = closed.
   creating = signal<'employee' | 'hr' | null>(null);
   linking = signal<User | null>(null);
+  changingRoles = signal<User | null>(null);
+  resetting = signal<User | null>(null);
   newEmployee = signal<Employee | null>(null); // chosen before the form opens
 
-  // The last new login. It stays until the admin closes it, because it says what to tell the person.
-  created = signal<User | null>(null);
+  // The last new login or new password. It stays until the admin closes it, because it says what to tell the person.
+  passOn = signal<{ user: User; isNew: boolean } | null>(null);
 
   hasActiveFilters = computed(() => !!(this.filters().search || this.filters().isActive));
+
+  private dialogIsOpen = computed(() => !!(this.creating() || this.linking() || this.changingRoles() || this.resetting()));
 
   private request?: Subscription;
 
@@ -80,6 +85,8 @@ export class Users implements OnInit {
 
         this.items.set(page.items);
         this.totalCount.set(page.totalCount);
+        // After a refusal the open form also needs the new row: the login may have an employee by now.
+        this.changingRoles.update((user) => user && (page.items.find((item) => item.id === user.id) ?? user));
         this.loading.set(false);
       },
       error: (error) => {
@@ -105,7 +112,7 @@ export class Users implements OnInit {
   }
 
   openForm(kind: 'employee' | 'hr', employee: Employee | null = null): void {
-    this.created.set(null); // the message is about the login before this one
+    this.passOn.set(null); // the message is about the login before this one
     this.newEmployee.set(employee);
     this.creating.set(kind);
   }
@@ -123,7 +130,7 @@ export class Users implements OnInit {
           forget();
           if (employee.hasLogin) this.toast.info(`${employee.nameEn} already has a login.`);
           else if (!employee.isActive) this.toast.info(`${employee.nameEn} is no longer active, so they don't need a login.`);
-          else if (!this.creating() && !this.linking()) this.openForm('employee', employee); // never over an open dialog
+          else if (!this.dialogIsOpen()) this.openForm('employee', employee); // never over an open dialog
         },
         error: forget, // errorInterceptor shows the reason
       });
@@ -131,7 +138,7 @@ export class Users implements OnInit {
 
   onCreated(user: User): void {
     this.creating.set(null);
-    this.created.set(user);
+    this.passOn.set({ user, isNew: true });
     this.load();
   }
 
@@ -141,8 +148,34 @@ export class Users implements OnInit {
 
     // An admin who linked their own login has a new name and new pages, so the header asks again.
     // The old access token stops at the link: authInterceptor gets a new one by itself.
-    if (user.userName === this.auth.access()?.userName) {
-      this.auth.loadAccess().subscribe({ error: () => {} }); // errorInterceptor shows the reason
-    }
+    if (this.isMe(user)) this.reloadMyPages();
+  }
+
+  onRolesSaved(user: User): void {
+    this.changingRoles.set(null);
+    if (this.isMe(user)) this.reloadMyPages();
+
+    // Admins who gave up their own role can't load this list any more.
+    if (this.isMe(user) && !user.roles.includes('SystemAdmin')) this.router.navigate(['/profile']);
+    else this.load();
+  }
+
+  openReset(user: User): void {
+    this.passOn.set(null);
+    this.resetting.set(user);
+  }
+
+  onPasswordReset(user: User): void {
+    this.resetting.set(null);
+    this.passOn.set({ user, isNew: false });
+    this.load();
+  }
+
+  isMe(user: User): boolean {
+    return user.userName === this.auth.access()?.userName;
+  }
+
+  private reloadMyPages(): void {
+    this.auth.loadAccess().subscribe({ error: () => {} }); // errorInterceptor shows the reason
   }
 }

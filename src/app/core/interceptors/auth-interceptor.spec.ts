@@ -125,6 +125,36 @@ describe('authInterceptor', () => {
     expect(auth.isLoggedIn()).toBe(true);
   });
 
+  // The roles of somebody who is signed in: the old token stops, and the new one has the new roles.
+  const access = (pages: string[]) => ({ data: { userName: 'sara', displayName: 'Sara', roles: [], pages } });
+  const loadAccess = () => {
+    auth.loadAccess().subscribe();
+    server.expectOne(API.me.access).flush(access(['profile', 'people']));
+  };
+
+  it('asks for the pages again after a refresh, and keeps the menu when that fails', () => {
+    signIn();
+    loadAccess();
+    http.get('/data').subscribe();
+    server.expectOne('/data').flush(null, refused);
+    server.expectOne(API.auth.refresh).flush(session('new'));
+    server.expectOne('/data').flush('ok');
+    server.expectOne(API.me.access).flush(null, refused); // and no second refresh, or it would never end
+    expect(auth.can('people')).toBe(true);
+  });
+
+  it('takes a lost page out of the menu after a 403, without signing out', () => {
+    signIn();
+    loadAccess();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    http.get('/data').subscribe({ error: () => {} });
+    server.expectOne('/data').flush({ success: false, message: 'No' }, { status: 403, statusText: 'Forbidden' });
+    server.expectOne(API.me.access).flush(access(['profile']));
+    expect(auth.can('people')).toBe(false);
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(navigate).toHaveBeenCalledWith(['/forbidden']);
+  });
+
   it('opens the change password page when the server asks for it', () => {
     signIn();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);

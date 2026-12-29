@@ -31,24 +31,8 @@
       }
     </div>
 
-    <div class="field">
-      <div class="row">
-        <label for="password" class="field-label">First password</label>
-        <span class="spacer"></span>
-        <button type="button" class="link" [attr.aria-pressed]="showPassword()"
-                (click)="showPassword.set(!showPassword())">
-          {{ showPassword() ? 'Hide password' : 'Show password' }}
-        </button>
-      </div>
-      <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'"
-             formControlName="password" autocomplete="new-password"
-             [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
-      @if (form.controls.password.touched && form.controls.password.invalid) {
-        <span class="field-error">Use at least 8 characters, with a capital letter and a number.</span>
-      } @else {
-        <span class="field-hint">At least 8 characters, with a capital letter and a number. They'll choose their own when they first sign in.</span>
-      }
-    </div>
+    <app-password-field label="First password" [control]="form.controls.password"
+                        hint="They'll choose their own when they first sign in." />
 
     <div class="form-actions">
       <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>

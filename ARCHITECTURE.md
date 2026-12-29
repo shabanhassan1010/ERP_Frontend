@@ -51,10 +51,10 @@ the same thing, move it to `core` or `shared`.
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
-| Logins (`users`): the list, a new login for an employee or for HR, and the link of a login to an employee | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
+| Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, and reset a password | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
-transferring an employee, promotions, the manager of a department, and changing the roles of a login, giving a new password and disabling a login (LG-08 to LG-10).
+transferring an employee, promotions, the manager of a department, and disabling a login (LG-10).
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
 bell (`layouts/notification-bell`) from `/me/notifications`.
@@ -120,7 +120,9 @@ Page opens
   Forbidden sends people there.
 - Never ask "is it an admin?" to open a page. Ask `can(page)`: the server decides who has a page.
 - Inside People HR writes and the system admin only reads. `canEditOrganisation` draws or hides the buttons.
-- When somebody's pages change, the server refuses the old page at once. The menu follows at the next reload.
+- When an admin changes somebody's roles, the old access token stops at once. The next request refreshes it, and nobody signs
+  in again. The menu asks for `GET /me/access` after every refresh, and after a 403 without a `code`. It asks with
+  `inBackground()`: if that fails, the old menu stays.
 
 Where the tokens are:
 
@@ -185,6 +187,14 @@ new person, in a message that stays until HR closes it.
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
 because the server does not, and never replaces one that the admin typed. After a 409 or 422 the picker loads again:
 another admin may have been faster. When admins link their own login, the page asks for `GET /me/access` again.
+
+**Change roles** (`change-roles`): `PUT /users/{id}/roles` takes ALL the roles, so a role that is left out is taken away. The
+form sends Employee exactly when the login has an employee, and only shows that role. Admins who take the role from
+themselves are asked first, and then go to their profile, because they can't load the list any more.
+
+**Reset password** (`reset-password`): the admin types it and passes it on, the system sends it to nobody. The message with
+what to say stays until the admin closes it, as for a new login (`passOn`), and never shows the password. Admins have no such
+button on their own row: they use Change password. `password-field` has the field and its rules for both forms.
 
 **The bell** (`layouts/notification-bell`):
 - It asks for the number every 20 seconds (`BELL_INTERVAL_MS`), and at once when the tab is seen again. Not while the tab is
@@ -255,7 +265,7 @@ Only after its endpoints are finished in the backend. Read the real controller f
 ## 10. The backend today
 
 Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
-controllers and `EmployeesController.cs` on 2026-12-29 (the last time on branch `feature/0011-login-employees`),
+controllers and `EmployeesController.cs` on 2026-12-29 (`UsersController.cs` again after `feature/0014-login-reset-password`),
 and from `NotificationsController.cs` on branch `feature/0012-notifications`. All paths start with `/api/v1`.
 
 | Request | Body | Success |
@@ -268,6 +278,8 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `GET /users` | in the address: `search`, `isActive`, `page`, `pageSize`. `isActive=false` gives the disabled ones, and a locked login is still active | `PagedResult<User>` |
 | `POST /users` | `{ employeeId, userName, email, password }` | `User`, with the role Employee. 422: the employee has a login or is not active |
 | `PUT /users/{id}/employee` | `{ employeeId }` | `User`, with the role Employee added |
+| `PUT /users/{id}/roles` | `{ roles }`: all of them | `User`. 422: the last system admin, or Employee does not fit the employee record |
+| `POST /users/{id}/reset-password` | `{ password }` | `User`, with `mustChangePassword`. 422: their own login |
 | `GET /me/notifications/unread-count` | none | a number |
 | `GET /me/notifications` | in the address: `unreadOnly`, `page`, `pageSize` | `PagedResult<UserNotification>`, the newest first |
 | `POST /me/notifications/{id}/read`, `/me/notifications/read-all` | none | 204 |
