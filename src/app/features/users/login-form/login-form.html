@@ -1,0 +1,60 @@
+<app-modal [heading]="kind() === 'hr' ? 'Create HR login' : 'Create login'" (dismissed)="close()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-error [message]="errorMessage()" />
+
+    @if (kind() === 'hr') {
+      <p class="muted">
+        For the person in HR who adds companies and employees, before their own employee record exists.
+        Link the login to the record later.
+      </p>
+    } @else {
+      <app-employee-picker [chosen]="employee()" (chosenChange)="chooseEmployee($event)" [missing]="submitted()" />
+    }
+
+    <div class="field">
+      <label for="userName">User name</label>
+      <input id="userName" class="input" formControlName="userName" autocomplete="off"
+             [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid">
+      @if (form.controls.userName.touched && form.controls.userName.invalid) {
+        <span class="field-error">Use 3 to 30 English letters, digits, dots, dashes or underscores.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email (optional)</label>
+      <input id="email" class="input" type="email" formControlName="email" autocomplete="off"
+             [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Enter a full email address, such as name&#64;company.com.</span>
+      } @else if (employee()?.email && form.controls.email.value === employee()?.email) {
+        <span class="field-hint">From the employee record. You can change it for the login.</span>
+      }
+    </div>
+
+    <div class="field">
+      <div class="row">
+        <label for="password" class="field-label">First password</label>
+        <span class="spacer"></span>
+        <button type="button" class="show" [attr.aria-pressed]="showPassword()"
+                (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'Hide password' : 'Show password' }}
+        </button>
+      </div>
+      <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'"
+             formControlName="password" autocomplete="new-password"
+             [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">Use at least 8 characters, with a capital letter and a number.</span>
+      } @else {
+        <span class="field-hint">At least 8 characters, with a capital letter and a number. The person must change it at the first sign-in.</span>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner"></span> Creating… } @else { Create login }
+      </button>
+    </div>
+  </form>
+</app-modal>

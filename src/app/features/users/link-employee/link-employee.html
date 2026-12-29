@@ -1,0 +1,19 @@
+<app-modal heading="Link to employee" (dismissed)="close()">
+  <form class="form" (submit)="submit($event)">
+    <app-form-error [message]="errorMessage()" />
+
+    <p class="muted">
+      Choose the employee record of the person who uses the login <strong>{{ user().userName }}</strong>.
+      They keep the access they have, and also get the pages of an employee. You can't undo this here.
+    </p>
+
+    <app-employee-picker [(chosen)]="employee" [missing]="submitted()" />
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner"></span> Linking… } @else { Link to employee }
+      </button>
+    </div>
+  </form>
+</app-modal>

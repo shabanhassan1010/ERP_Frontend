@@ -3,59 +3,109 @@
 </div>
 
 <div class="wrap content">
-  <section class="sheet sheet-pad" aria-labelledby="hr-login">
-    <h2 id="hr-login">Create an HR login</h2>
-    <p class="muted">For the person in HR who adds companies, departments and job titles.</p>
-
-    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
-      @if (created(); as user) {
-        <p class="notice done" role="status">
-          The login <strong>{{ user.userName }}</strong> is ready. Give this person the user name and the first
-          password. They choose their own password when they sign in.
+  <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
+  <div role="status">
+    @if (created(); as user) {
+      <div class="notice created">
+        <p>
+          The login <strong>{{ user.userName }}</strong>
+          @if (user.employeeName) { for <bdi>{{ user.employeeName }}</bdi> }
+          is ready. Give this person the user name and the first password. They choose their own password
+          when they sign in.
         </p>
-      }
-      <app-form-error [message]="errorMessage()" />
-
-      <div class="field">
-        <label for="userName">User name</label>
-        <input id="userName" class="input" formControlName="userName" autocomplete="off"
-               [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid">
-        @if (form.controls.userName.touched && form.controls.userName.invalid) {
-          <span class="field-error">Use 3 to 30 English letters, digits, dots, dashes or underscores.</span>
-        }
+        <button type="button" class="btn btn-small btn-quiet" (click)="created.set(null)">Close</button>
       </div>
+    }
+  </div>
 
-      <div class="field">
-        <label for="email">Email (optional)</label>
-        <input id="email" class="input" type="email" formControlName="email" autocomplete="off"
-               [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <span class="field-error">Enter a full email address, such as name&#64;company.com.</span>
-        }
+  <div class="sheet">
+    <!-- A locked login opens by itself after some minutes, so the server counts it as not disabled. -->
+    <app-list-filters searchLabel="Search by user name, email, employee name or code" [filters]="filters()"
+                      [statusLabels]="['All logins', 'Not disabled', 'Disabled']" (filtersChange)="patchFilters($event)">
+      <button type="button" class="btn" (click)="openForm('hr')">Create HR login</button>
+      <button type="button" class="btn btn-main" (click)="openForm('employee')">Create login</button>
+    </app-list-filters>
+
+    <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
+    @if (errorMessage()) {
+      <div class="state" role="alert">
+        <h2>The logins could not be loaded</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="btn" (click)="load()">Try again</button>
       </div>
-
-      <div class="field">
-        <div class="row">
-          <label for="password" class="field-label">First password</label>
-          <span class="spacer"></span>
-          <button type="button" class="show" [attr.aria-pressed]="showPassword()"
-                  (click)="showPassword.set(!showPassword())">
-            {{ showPassword() ? 'Hide password' : 'Show password' }}
-          </button>
-        </div>
-        <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'"
-               formControlName="password" autocomplete="new-password"
-               [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
-        @if (form.controls.password.touched && form.controls.password.invalid) {
-          <span class="field-error">Use at least 8 characters, with a capital letter and a number.</span>
+    } @else if (loading() && items().length === 0) {
+      <div class="state"><span class="spinner"></span><p>Loading logins…</p></div>
+    } @else if (items().length === 0) {
+      <div class="state">
+        @if (hasActiveFilters()) {
+          <h2>No logins match these filters</h2>
+          <p>Use fewer filters or a shorter search.</p>
+          <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
         } @else {
-          <span class="field-hint">At least 8 characters, with a capital letter and a number.</span>
+          <h2>No logins yet</h2>
         }
       </div>
-
-      <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> Creating… } @else { Create login }
-      </button>
-    </form>
-  </section>
+    } @else {
+      <div class="table-wrap" [attr.aria-busy]="loading()">
+        <table class="table" aria-label="Logins">
+          <thead>
+            <tr>
+              <th>User name</th>
+              <th>Employee</th>
+              <th>Email</th>
+              <th>Roles</th>
+              <th>Status</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of items(); track user.id) {
+              <tr>
+                <td class="code">{{ user.userName }}</td>
+                <td>
+                  @if (user.employeeId) {
+                    <span dir="auto">{{ user.employeeName }}</span>
+                    <span class="second">{{ user.employeeCode }}</span>
+                  } @else {
+                    <span class="muted">Not linked</span>
+                  }
+                </td>
+                <td>{{ user.email || '—' }}</td>
+                <td>{{ roleNames(user.roles) || '—' }}</td>
+                <td>
+                  @switch (user.status) {
+                    @case ('Locked') {
+                      Locked
+                      <span class="second">Too many wrong passwords. Opens by itself after 5 minutes.</span>
+                    }
+                    @case ('Disabled') { <span class="inactive">Disabled</span> }
+                    @default { Active }
+                  }
+                  @if (user.mustChangePassword) {
+                    <span class="second">Still has the first password</span>
+                  }
+                </td>
+                <td class="actions">
+                  @if (!user.employeeId) {
+                    <button type="button" class="btn btn-small btn-quiet"
+                            [attr.aria-label]="'Link ' + user.userName + ' to an employee'"
+                            (click)="linking.set(user)">Link to employee</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
+                 (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
+    }
+  </div>
 </div>
+
+@if (creating(); as kind) {
+  <app-login-form [kind]="kind" (created)="onCreated($event)" (closed)="creating.set(null)" />
+}
+@if (linking(); as user) {
+  <app-link-employee [user]="user" (linked)="onLinked($event)" (outdated)="load()" (closed)="linking.set(null)" />
+}

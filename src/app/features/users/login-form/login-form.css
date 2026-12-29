@@ -1,0 +1,9 @@
+.show {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 13px/1.5 var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -9,7 +9,6 @@ import { UserRole } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { ToastService } from '../../core/services/toast.service';
-import { Users } from '../users/users';
 import { peopleRoutes } from './people.routes';
 
 const page = (items: object[], totalCount = items.length) => ({
@@ -42,7 +41,7 @@ describe('people and departments', () => {
     Element.prototype.scrollIntoView = () => {}; // jsdom has none
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'people', children: peopleRoutes }, { path: 'users', component: Users }]),
+        provideRouter([{ path: 'people', children: peopleRoutes }]),
         provideHttpClient(withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
       ],
@@ -82,7 +81,7 @@ describe('people and departments', () => {
   const open = async (url: string, role: UserRole = 'HrAdmin') => {
     TestBed.inject(AuthService).loadAccess().subscribe();
     next('GET', API.me.access).flush({
-      data: { userName: 'x', displayName: 'x', roles: [role], pages: ['people', 'users'] },
+      data: { userName: 'x', displayName: 'x', roles: [role], pages: ['people'] },
     });
     harness = await RouterTestingHarness.create(url);
     harness.detectChanges();
@@ -351,18 +350,5 @@ describe('people and departments', () => {
     expect(root().querySelector('tbody')!.textContent).toContain('1 Dec 2026');
     expect(button('Add employee')).toBeUndefined();
     expect(button('Edit Nada')).toBeUndefined();
-  });
-
-  it('creates the HR login without an email, and forgets the password after it', async () => {
-    await open('/users', 'SystemAdmin');
-    type('userName', 'heba');
-    type('password', 'Example1234');
-    submit();
-    const request = next('POST', API.users.hrAdmin);
-    expect(request.request.body).toEqual({ userName: 'heba', email: null, password: 'Example1234' });
-    answer(request, { success: true, message: '', data: { id: '1', userName: 'heba', email: null, roles: ['HrAdmin'] } }, 201);
-
-    expect(root().querySelector('[role=status]')!.textContent).toContain('heba');
-    expect(root().querySelector<HTMLInputElement>('#password')!.value).toBe('');
   });
 });

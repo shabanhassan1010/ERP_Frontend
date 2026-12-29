@@ -52,10 +52,12 @@ export interface CreatedEmployee {
 export interface EmployeeFilters extends ListFilters {
   companyId: string;
   departmentId: string;
+  hasLogin: '' | 'true' | 'false'; // 'false' = still needs a login
 }
 
 export const DEFAULT_EMPLOYEE_FILTERS: EmployeeFilters = {
   ...DEFAULT_LIST_FILTERS,
   companyId: '',
   departmentId: '',
+  hasLogin: '',
 };
