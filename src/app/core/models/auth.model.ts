@@ -2,6 +2,18 @@
 // Manager, supervisor and Key Person are not here: they come from HR and the teams, not from the login.
 export type UserRole = 'SystemAdmin' | 'HrAdmin' | 'Employee';
 
+// The fixed page names of the backend (PageKeys.cs). Copy a new one from there, never invent one.
+export type PageKey = 'profile' | 'tickets' | 'people' | 'users' | 'work-domains';
+
+// The answer of GET /me/access: who is signed in, and which pages they may open.
+// `pages` can have a page that has no screen yet. The menu shows only the built ones.
+export interface MyAccess {
+  userName: string;
+  displayName: string; // the employee's name, or the user name when there is no employee
+  roles: UserRole[];
+  pages: PageKey[];
+}
+
 export interface LoginRequest {
   userNameOrEmail: string;
   password: string;

@@ -1,8 +1,12 @@
 <header class="top">
   <div class="wrap bar">
     <a class="brand" routerLink="/">ERP</a>
-    <span class="spacer"></span>
-    <a class="person" routerLink="/profile">My profile</a>
+    <nav class="menu" aria-label="Main menu">
+      @for (item of menu(); track item.page) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+      }
+    </nav>
+    <span class="person" dir="auto">{{ displayName() }}</span>
     <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
   </div>
 </header>
