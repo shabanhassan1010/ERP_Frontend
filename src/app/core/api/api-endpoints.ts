@@ -21,6 +21,8 @@ export const API = {
     all:      `${base}/users`,
     hrAdmin:  `${base}/users/hr-admin`,
     employee: (id: string) => `${base}/users/${id}/employee`,
+    roles:    (id: string) => `${base}/users/${id}/roles`,
+    resetPassword: (id: string) => `${base}/users/${id}/reset-password`,
   },
   companies: {
     all:        `${base}/companies`,

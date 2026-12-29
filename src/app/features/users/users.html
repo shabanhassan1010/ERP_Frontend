@@ -1,15 +1,21 @@
 <div class="wrap content">
   <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
   <div role="status">
-    @if (created(); as user) {
+    @if (passOn(); as done) {
       <div class="notice done">
         <p>
-          The login <strong>{{ user.userName }}</strong>
-          @if (user.employeeName) { for <bdi>{{ user.employeeName }}</bdi> }
-          is ready. Pass on the user name and the first password.
-          They will choose their own password when they sign in.
+          @if (done.isNew) { The login } @else { The password of }
+          <strong>{{ done.user.userName }}</strong>
+          @if (done.user.employeeName) { for <bdi>{{ done.user.employeeName }}</bdi> }
+          @if (done.isNew) {
+            is ready. Pass on the user name and the first password.
+            They will choose their own password when they sign in.
+          } @else {
+            is reset. Give them the new password yourself, because the system doesn't send it.
+            They must change it at the next sign-in.
+          }
         </p>
-        <button type="button" class="btn btn-small btn-quiet" (click)="created.set(null)">Close</button>
+        <button type="button" class="btn btn-small btn-quiet" (click)="passOn.set(null)">Close</button>
       </div>
     }
   </div>
@@ -91,6 +97,13 @@
                           [attr.aria-label]="'Link ' + user.userName + ' to an employee'"
                           (click)="linking.set(user)">Link to employee</button>
                 }
+                <button type="button" class="link" [attr.aria-label]="'Change roles of ' + user.userName"
+                        (click)="changingRoles.set(user)">Change roles</button>
+                <!-- Not on their own row: for that there is Change password, which asks for the current one. -->
+                @if (!isMe(user)) {
+                  <button type="button" class="link" [attr.aria-label]="'Reset password of ' + user.userName"
+                          (click)="openReset(user)">Reset password</button>
+                }
               </td>
             </tr>
           }
@@ -107,4 +120,10 @@
 }
 @if (linking(); as user) {
   <app-link-employee [user]="user" (linked)="onLinked($event)" (outdated)="load()" (closed)="linking.set(null)" />
+}
+@if (changingRoles(); as user) {
+  <app-change-roles [user]="user" (saved)="onRolesSaved($event)" (outdated)="load()" (closed)="changingRoles.set(null)" />
+}
+@if (resetting(); as user) {
+  <app-reset-password [user]="user" (saved)="onPasswordReset($event)" (outdated)="load()" (closed)="resetting.set(null)" />
 }

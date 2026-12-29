@@ -135,7 +135,8 @@ describe('pages of each person', () => {
 
     auth.refresh().subscribe();
     server.expectOne(API.auth.refresh).flush(session('1'));
-    expect(auth.can('users')).toBe(true);
+    expect(auth.can('users')).toBe(true); // still there while the menu asks again
+    server.expectOne(API.me.access).flush(access('admin', ['profile', 'users']));
 
     auth.refresh().subscribe();
     server.expectOne(API.auth.refresh).flush(session('2'));

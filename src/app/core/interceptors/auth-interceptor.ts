@@ -46,6 +46,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       if (error.status === 403) {
         const mustChange = error.error?.code === 'PASSWORD_CHANGE_REQUIRED';
+        // The person has lost this page while it was open, so the menu must lose it too.
+        if (!error.error?.code && auth.access()) auth.loadAccess(true).subscribe({ error: () => {} });
         router.navigate([mustChange ? '/auth/change-password' : '/forbidden']);
       }
       return throwError(() => error);
@@ -68,5 +70,5 @@ function pageToReturnTo(url: string): string | undefined {
                       ▼
                     send ── 401 ──▶ refresh ── ok ──▶ send again
                       │                └── 401 ──▶ sign-in page
-                      └── 403 ──▶ change password page, or Forbidden
+                      └── 403 ──▶ change password page, or Forbidden and a new menu
 */

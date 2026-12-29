@@ -5,6 +5,7 @@ import { API } from '../api/api-endpoints';
 import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
+import { UserRole } from '../models/auth.model';
 import { ListFilters, PagedResult } from '../models/paged-result.model';
 import { CreateHrAdminRequest, CreateUserRequest, User } from '../models/user.model';
 
@@ -34,5 +35,17 @@ export class UserService {
   // For a login that was made before its employee record. It also gets the role Employee.
   linkEmployee(id: string, employeeId: number): Observable<ApiResponse<User>> {
     return this.http.put<ApiResponse<User>>(API.users.employee(id), { employeeId }, shownOnPage());
+  }
+
+  // ALL the roles that the person has after it. One that is left out is taken away.
+  changeRoles(id: string, roles: UserRole[]): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(API.users.roles(id), { roles }, shownOnPage());
+  }
+
+  // Ends every open session of the person and opens a locked login. A disabled one stays disabled.
+  resetPassword(id: string, password: string): Observable<User> {
+    return this.http
+      .post<ApiResponse<User>>(API.users.resetPassword(id), { password }, shownOnPage())
+      .pipe(map((response) => response.data));
   }
 }
