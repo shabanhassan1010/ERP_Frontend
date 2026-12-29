@@ -8,6 +8,7 @@ import { Employee } from '../../core/models/employee.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../core/models/paged-result.model';
 import { User } from '../../core/models/user.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmService } from '../../core/services/confirm.service';
 import { EmployeeService } from '../../core/services/employee.service';
 import { ToastService } from '../../core/services/toast.service';
 import { UserService } from '../../core/services/user.service';
@@ -18,16 +19,18 @@ import { LinkEmployee } from './link-employee/link-employee';
 import { LoginForm } from './login-form/login-form';
 import { ResetPassword } from './reset-password/reset-password';
 
-// The list of logins. Disabling a login comes with its endpoint (LG-10).
+// The list of logins, and everything that an admin does with one. A login is never deleted, only disabled.
 @Component({
   selector: 'app-users',
   imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword],
   templateUrl: './users.html',
+  styleUrl: './users.css',
 })
 export class Users implements OnInit {
   private userService = inject(UserService);
   private auth = inject(AuthService);
   private employeeService = inject(EmployeeService);
+  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -43,6 +46,7 @@ export class Users implements OnInit {
   totalCount = signal(0);
   loading = signal(true);
   errorMessage = signal('');
+  busyId = signal<string | null>(null); // the row that is being enabled or disabled
 
   // The dialogs. null = closed.
   creating = signal<'employee' | 'hr' | null>(null);
@@ -169,6 +173,30 @@ export class Users implements OnInit {
     this.resetting.set(null);
     this.passOn.set({ user, isNew: false });
     this.load();
+  }
+
+  async setEnabled(user: User, isEnabled: boolean): Promise<void> {
+    if (!isEnabled) {
+      const sure = await this.confirm.ask({
+        title: `Disable the login of ${user.employeeName ?? user.userName}?`,
+        message: "They are signed out at once and can't sign in until you enable the login again. Nothing is deleted.",
+        confirmText: 'Disable login',
+        cancelText: 'Keep it on',
+        danger: true,
+      });
+      if (!sure) return;
+    }
+
+    this.busyId.set(user.id);
+    this.userService.setEnabled(user.id, isEnabled).subscribe({
+      next: (response) => {
+        // Only this row changes, so it stays in its place and the admin sees the new status.
+        this.items.update((items) => items.map((item) => (item.id === user.id ? response.data : item)));
+        this.toast.success(response.message);
+        this.busyId.set(null);
+      },
+      error: () => this.busyId.set(null), // errorInterceptor shows the reason
+    });
   }
 
   isMe(user: User): boolean {

@@ -1,0 +1,9 @@
+/* Under the text that it belongs to: "Not linked" and "Locked". */
+.below {
+  display: block;
+}
+
+/* From the left, so the same button is in one line on every row. The admin's own row has only the first one. */
+td.actions {
+  text-align: start;
+}

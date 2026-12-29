@@ -51,10 +51,10 @@ the same thing, move it to `core` or `shared`.
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Profile: the roles, and the link to change the password | `features/profile` | none, the roles are in the access token |
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
-| Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, and reset a password | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
+| Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
-transferring an employee, promotions, the manager of a department, and disabling a login (LG-10).
+transferring an employee, promotions, and the manager of a department.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
 bell (`layouts/notification-bell`) from `/me/notifications`.
@@ -196,6 +196,9 @@ themselves are asked first, and then go to their profile, because they can't loa
 what to say stays until the admin closes it, as for a new login (`passOn`), and never shows the password. Admins have no such
 button on their own row: they use Change password. `password-field` has the field and its rules for both forms.
 
+**Disable and enable a login** (a row of `users`): disabling asks first, enabling does not. "Unlock now" on a locked login sends
+the same enable. Admins have no Disable on their own row. The answer replaces only that row, so it stays in its place.
+
 **The bell** (`layouts/notification-bell`):
 - It asks for the number every 20 seconds (`BELL_INTERVAL_MS`), and at once when the tab is seen again. Not while the tab is
   hidden. It lives in the main layout, so it stops at sign-out.
@@ -265,7 +268,7 @@ Only after its endpoints are finished in the backend. Read the real controller f
 ## 10. The backend today
 
 Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
-controllers and `EmployeesController.cs` on 2026-12-29 (`UsersController.cs` again after `feature/0014-login-reset-password`),
+controllers and `EmployeesController.cs` on 2026-12-29 (`UsersController.cs` again after `feature/0015-login-disable`),
 and from `NotificationsController.cs` on branch `feature/0012-notifications`. All paths start with `/api/v1`.
 
 | Request | Body | Success |
@@ -280,6 +283,7 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `PUT /users/{id}/employee` | `{ employeeId }` | `User`, with the role Employee added |
 | `PUT /users/{id}/roles` | `{ roles }`: all of them | `User`. 422: the last system admin, or Employee does not fit the employee record |
 | `POST /users/{id}/reset-password` | `{ password }` | `User`, with `mustChangePassword`. 422: their own login |
+| `POST /users/{id}/disable`, `/enable` | none | `User`. 422: their own login, the last system admin, or an employee who is not active |
 | `GET /me/notifications/unread-count` | none | a number |
 | `GET /me/notifications` | in the address: `unreadOnly`, `page`, `pageSize` | `PagedResult<UserNotification>`, the newest first |
 | `POST /me/notifications/{id}/read`, `/me/notifications/read-all` | none | 204 |

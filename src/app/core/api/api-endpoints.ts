@@ -23,6 +23,8 @@ export const API = {
     employee: (id: string) => `${base}/users/${id}/employee`,
     roles:    (id: string) => `${base}/users/${id}/roles`,
     resetPassword: (id: string) => `${base}/users/${id}/reset-password`,
+    enable:   (id: string) => `${base}/users/${id}/enable`,
+    disable:  (id: string) => `${base}/users/${id}/disable`,
   },
   companies: {
     all:        `${base}/companies`,
