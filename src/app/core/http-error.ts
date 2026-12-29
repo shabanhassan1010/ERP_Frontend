@@ -15,17 +15,17 @@ function serverMessage(body: any): string {
 
 function fallbackMessage(error: HttpErrorResponse): string {
   if (gotNoAnswer(error))
-    return 'The ERP server is not answering. Check that it is running, then try again.';
+    return "The ERP server isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.";
   if (error.status === 401)
     return 'Your session has ended. Sign in again.';
   if (error.status === 403)
     return "You don't have access to this.";
   if (error.status === 404)
-    return 'This record was not found. It may have been removed.';
+    return "We couldn't find this record. Someone may have removed it.";
   if (error.status === 429)
     return 'Too many tries. Wait a minute, then try again.';
 
-  return 'The server could not finish this request. Try again in a moment.';
+  return 'Something went wrong on the server. Try again in a moment.';
 }
 
 // 0 = no connection at all. When only the API is stopped, a proxy between it and the page answers:

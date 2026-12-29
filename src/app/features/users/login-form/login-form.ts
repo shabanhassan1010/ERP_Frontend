@@ -15,7 +15,6 @@ import { EmployeePicker } from '../employee-picker/employee-picker';
   selector: 'app-login-form',
   imports: [EmployeePicker, FormError, Modal, ReactiveFormsModule],
   templateUrl: './login-form.html',
-  styleUrl: './login-form.css',
 })
 export class LoginForm implements OnInit {
   kind = input.required<'employee' | 'hr'>();

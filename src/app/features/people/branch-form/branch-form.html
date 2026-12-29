@@ -18,27 +18,29 @@
         @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
           <span class="field-error">Choose the company.</span>
         } @else {
-          <span class="field-hint">You can't change it later.</span>
+          <span class="field-hint">You can't change this later.</span>
         }
       </div>
     }
 
-    <div class="field">
-      <label for="nameEn">English name</label>
-      <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
-             [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-      @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-        <span class="field-error">Enter the English name, up to 150 characters.</span>
-      }
-    </div>
+    <div class="pair">
+      <div class="field">
+        <label for="nameEn">English name</label>
+        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+          <span class="field-error">Enter a name in English, up to 150 characters.</span>
+        }
+      </div>
 
-    <div class="field">
-      <label for="nameAr">Arabic name (optional)</label>
-      <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-             [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-      @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-        <span class="field-error">Use up to 150 characters.</span>
-      }
+      <div class="field">
+        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+          <span class="field-error">Keep it under 150 characters.</span>
+        }
+      </div>
     </div>
 
     <div class="form-actions">

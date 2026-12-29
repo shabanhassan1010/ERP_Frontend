@@ -14,7 +14,7 @@
       <h2>Notifications</h2>
       <span class="spacer"></span>
       @if (unread()) {
-        <button type="button" class="btn btn-small btn-quiet" (click)="markAllRead()">Mark all as read</button>
+        <button type="button" class="link" (click)="markAllRead()">Mark all as read</button>
       }
     </div>
 
@@ -28,7 +28,7 @@
                 <span class="title">{{ item.title }}</span>
                 @if (item.body) { <span class="text">{{ item.body }}</span> }
                 <span class="time">
-                  {{ item.createdAt | date: 'd MMM y, h:mm a' }}
+                  {{ item.createdAt | date: timeFormat(item.createdAt) }}
                   @if (!item.readAt) { <span class="visually-hidden">, not read</span> }
                 </span>
               </button>
@@ -36,18 +36,18 @@
           }
         </ul>
       } @else if (!loading() && !errorMessage()) {
-        <p class="empty">No notifications yet. Messages for you appear here.</p>
+        <p class="empty">No notifications yet.</p>
       }
 
       @if (errorMessage()) {
         <div class="notice notice-error" role="alert">
-          <p>The notifications could not be loaded. {{ errorMessage() }}</p>
+          <p>Couldn't load your notifications. {{ errorMessage() }}</p>
           <button type="button" class="btn btn-small" (click)="load()">Try again</button>
         </div>
       } @else if (loading()) {
         <p class="empty"><span class="spinner"></span> <span class="visually-hidden">Loading notifications…</span></p>
       } @else if (hasMore()) {
-        <button type="button" class="btn btn-small btn-quiet older" (click)="load()">Show older</button>
+        <button type="button" class="link older" (click)="load()">Show older</button>
       }
     </div>
   }

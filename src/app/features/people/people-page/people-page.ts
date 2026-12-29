@@ -1,8 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
 
-// The title and the tabs. Each tab is its own address, so a reload or a shared link opens the same list.
+// The tabs. The title is in each list. Each tab is its own address, so a reload or a shared link opens the same list.
 // The order is the order of the first setup: an employee needs a company, a department and a job title.
 @Component({
   selector: 'app-people-page',
@@ -11,8 +10,6 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrl: './people-page.css',
 })
 export class PeoplePage {
-  canEdit = inject(AuthService).canEditOrganisation;
-
   readonly tabs = [
     { path: 'companies', label: 'Companies' },
     { path: 'branches', label: 'Branches' },

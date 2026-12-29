@@ -2,22 +2,24 @@
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
-    <div class="field">
-      <label for="nameEn">English name</label>
-      <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
-             [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-      @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-        <span class="field-error">Enter the English name, up to 100 characters.</span>
-      }
-    </div>
+    <div class="pair">
+      <div class="field">
+        <label for="nameEn">English name</label>
+        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+          <span class="field-error">Enter a name in English, up to 100 characters.</span>
+        }
+      </div>
 
-    <div class="field">
-      <label for="nameAr">Arabic name (optional)</label>
-      <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-             [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-      @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-        <span class="field-error">Use up to 100 characters.</span>
-      }
+      <div class="field">
+        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+          <span class="field-error">Keep it under 100 characters.</span>
+        }
+      </div>
     </div>
 
     <div class="field">
@@ -32,7 +34,7 @@
       @if (form.controls.positionLevel.touched && form.controls.positionLevel.invalid) {
         <span class="field-error">Choose the position.</span>
       } @else {
-        <span class="field-hint">It decides who a person with this title reports to. It can't change once an employee has the title.</span>
+        <span class="field-hint">This decides who people with this title report to. You can't change it once someone has the title.</span>
       }
     </div>
 

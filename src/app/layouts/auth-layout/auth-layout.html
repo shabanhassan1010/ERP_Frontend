@@ -1,3 +1,26 @@
-<main class="desk">
-  <router-outlet />
-</main>
+<div class="page">
+  <!-- An open drawer with one folder for each list of the ERP. Only a drawing, so a screen reader skips it. -->
+  <svg class="cabinet" viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path fill="#c99a45" d="M70 205V196v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
+    <text x="86" y="186">Companies</text>
+    <path fill="#e3bd72" d="M70 252q0-9 9-9H150v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
+    <text x="166" y="233">Branches</text>
+    <path fill="#d9ab57" d="M70 299q0-9 9-9H230v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
+    <text x="246" y="280">Departments</text>
+    <path fill="#ecc983" d="M70 346q0-9 9-9H310v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
+    <text x="326" y="327">Job titles</text>
+    <path fill="#f4dba6" d="M70 393q0-9 9-9H390v-25q0-9 9-9h122q9 0 9 9v25V460H70z" />
+    <text x="406" y="374">Employees</text>
+
+    <!-- The drawer in front of the folders, and the closed one under it -->
+    <rect class="drawer" x="40" y="431" width="520" height="196" rx="6" />
+    <rect class="drawer" x="40" y="639" width="520" height="400" rx="6" />
+    <rect fill="#fff" x="236" y="462" width="128" height="50" rx="4" />
+    <text class="name" x="300" y="496" text-anchor="middle">ERP</text>
+    <rect class="handle" x="222" y="556" width="156" height="16" rx="8" />
+  </svg>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

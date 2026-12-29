@@ -14,7 +14,7 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = component
 
   return inject(ConfirmService).ask({
     title: 'Leave this page?',
-    message: 'What you typed is not saved and will be lost.',
+    message: "You haven't saved what you typed, and it will be lost.",
     confirmText: 'Leave page',
     cancelText: 'Keep editing',
     danger: true

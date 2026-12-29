@@ -13,10 +13,12 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
+        title: 'Sign in - ERP',
         loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
       },
       {
         path: 'change-password',
+        title: 'Change password - ERP',
         canActivate: [signedInGuard],
         loadComponent: () =>
           import('./features/auth/change-password/change-password').then((m) => m.ChangePassword),
@@ -33,6 +35,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'profile', pathMatch: 'full' },
       {
         path: 'profile',
+        title: 'Profile - ERP',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
       },
       {
@@ -42,6 +45,7 @@ export const routes: Routes = [
       },
       {
         path: 'users',
+        title: 'Logins - ERP',
         canActivate: [pageGuard('users')],
         loadComponent: () => import('./features/users/users').then((m) => m.Users),
       },
@@ -50,10 +54,12 @@ export const routes: Routes = [
 
   {
     path: 'forbidden',
+    title: 'No access - ERP',
     loadComponent: () => import('./shared/components/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
     path: '**',
+    title: 'Page not found - ERP',
     loadComponent: () => import('./shared/components/not-found/not-found').then((m) => m.NotFound),
   },
 ];

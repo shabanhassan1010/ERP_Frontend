@@ -1,16 +1,4 @@
-.added {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 16px;
-  background: var(--mint);
-}
-
-.added > div {
-  flex: 1;
-}
-
-.added ul {
+.done ul {
   margin-top: 4px;
   padding-inline-start: 20px;
   list-style: disc;

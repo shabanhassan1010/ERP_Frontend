@@ -1,8 +1,8 @@
 @if (confirm.current(); as options) {
-  <app-modal [heading]="options.title" (dismissed)="confirm.close(false)">
+  <app-modal small [heading]="options.title" (dismissed)="confirm.close(false)">
     <p>{{ options.message }}</p>
 
-    <div class="row" style="justify-content:flex-end">
+    <div class="row" style="justify-content:flex-end; margin-top:10px">
       <button type="button" class="btn btn-quiet" (click)="confirm.close(false)">
         {{ options.cancelText ?? 'Cancel' }}
       </button>

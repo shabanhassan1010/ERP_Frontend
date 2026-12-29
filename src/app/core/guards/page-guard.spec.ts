@@ -97,7 +97,7 @@ describe('pages of each person', () => {
   it('draws only built pages in the menu, ignores unknown keys, and shows the name', async () => {
     signIn();
     await open('/profile', access('Nada Ali', ['profile', 'tickets', 'a-later-page']));
-    expect(menu()).toEqual(['My profile']);
+    expect(menu()).toEqual(['Profile']);
     expect(header().textContent).toContain('Nada Ali');
   });
 

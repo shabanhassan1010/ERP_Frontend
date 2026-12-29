@@ -1,14 +1,14 @@
 <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
 <div role="status">
   @if (added(); as result) {
-    <div class="notice added">
+    <div class="notice done">
       <div>
         <p>
-          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong> is added with the code
+          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong> was added. The employee code is
           <strong>{{ result.employee.employeeCode }}</strong>.
         </p>
         @if (result.movedEmployees.length > 0) {
-          <p>From now on these people report to <bdi>{{ result.employee.nameEn }}</bdi>:</p>
+          <p>These people now report to <bdi>{{ result.employee.nameEn }}</bdi>:</p>
           <ul>
             @for (person of result.movedEmployees; track person.employeeId) {
               <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
@@ -16,121 +16,125 @@
           </ul>
         }
       </div>
-      <button type="button" class="btn btn-small btn-quiet" (click)="added.set(null)">Close</button>
+      <button type="button" class="link" (click)="added.set(null)">Close</button>
     </div>
   }
 </div>
 
-<div class="sheet">
-  <app-list-filters searchLabel="Search by code or name" [filters]="filters()" (filtersChange)="patchFilters($event)">
-    <select class="input filter" aria-label="Company" [value]="filters().companyId"
-            (change)="chooseCompany($any($event.target).value)">
-      <option value="">All companies</option>
-      @for (company of companies(); track company.companyId) {
-        <option [value]="company.companyId">{{ company.nameEn }}</option>
+<div class="page-head">
+  <h1>Employees</h1>
+  @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
+  <span class="spacer"></span>
+  @if (canEdit()) {
+    <button type="button" class="btn btn-main" (click)="editing.set('new')">Add employee</button>
+  } @else {
+    <span class="muted">Only HR can make changes here.</span>
+  }
+</div>
+
+<app-list-filters searchLabel="Search by code or name" [filters]="filters()" (filtersChange)="patchFilters($event)">
+  <select class="input filter" aria-label="Company" [value]="filters().companyId"
+          (change)="chooseCompany($any($event.target).value)">
+    <option value="">All companies</option>
+    @for (company of companies(); track company.companyId) {
+      <option [value]="company.companyId">{{ company.nameEn }}</option>
+    }
+  </select>
+
+  <!-- Only after a company is chosen: two companies can both have a department called IT. -->
+  @if (filters().companyId) {
+    <select class="input filter" aria-label="Department" [value]="filters().departmentId"
+            (change)="patchFilters({ departmentId: $any($event.target).value })">
+      <option value="">All departments</option>
+      @for (department of departments(); track department.departmentId) {
+        <option [value]="department.departmentId">{{ department.nameEn }}</option>
       }
     </select>
-
-    <!-- Only after a company is chosen: two companies can both have a department called IT. -->
-    @if (filters().companyId) {
-      <select class="input filter" aria-label="Department" [value]="filters().departmentId"
-              (change)="patchFilters({ departmentId: $any($event.target).value })">
-        <option value="">All departments</option>
-        @for (department of departments(); track department.departmentId) {
-          <option [value]="department.departmentId">{{ department.nameEn }}</option>
-        }
-      </select>
-    }
-
-    @if (canEdit()) {
-      <button type="button" class="btn btn-main" (click)="editing.set('new')">Add employee</button>
-    }
-  </app-list-filters>
-
-  <!-- Not together with the error of the list: that one has the same reason and the same button. -->
-  @if (filterError() && !errorMessage()) {
-    <div class="notice notice-error row" role="alert">
-      <span>The choices of the filters could not be loaded. {{ filterError() }}</span>
-      <span class="spacer"></span>
-      <button type="button" class="btn btn-small" (click)="loadFilterChoices()">Try again</button>
-    </div>
   }
+</app-list-filters>
 
-  <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
-  @if (errorMessage()) {
-    <div class="state" role="alert">
-      <h2>The employees could not be loaded</h2>
-      <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="load(); loadFilterChoices()">Try again</button>
-    </div>
-  } @else if (loading() && items().length === 0) {
-    <div class="state"><span class="spinner"></span><p>Loading employees…</p></div>
-  } @else if (items().length === 0) {
-    <div class="state">
-      @if (hasActiveFilters()) {
-        <h2>No employees match these filters</h2>
-        <p>Use fewer filters or a shorter search.</p>
-        <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
-      } @else {
-        <h2>No employees yet</h2>
-        @if (canEdit()) { <p>Add the owner of the company first. Everybody else in it comes after.</p> }
-      }
-    </div>
-  } @else {
-    <div class="table-wrap" [attr.aria-busy]="loading()">
-      <table class="table" aria-label="Employees">
-        <thead>
-          <tr>
-            <th>Code</th>
-            <th>Name</th>
-            <th>Job title</th>
-            <th>Department</th>
-            <th>Reports to</th>
-            <th>Email</th>
-            <th>Hired</th>
-            <th>Login</th>
-            <th>Status</th>
-            @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
+<!-- Not together with the error of the list: that one has the same reason and the same button. -->
+@if (filterError() && !errorMessage()) {
+  <div class="notice notice-error row" role="alert">
+    <span>Couldn't load the filter choices. {{ filterError() }}</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn-small" (click)="loadFilterChoices()">Try again</button>
+  </div>
+}
+
+<!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
+@if (errorMessage()) {
+  <div class="state" role="alert">
+    <h2>Couldn't load the employees</h2>
+    <p>{{ errorMessage() }}</p>
+    <button type="button" class="btn" (click)="load(); loadFilterChoices()">Try again</button>
+  </div>
+} @else if (loading() && items().length === 0) {
+  <div class="state muted"><span class="spinner"></span> <span>Loading employees…</span></div>
+} @else if (items().length === 0) {
+  <div class="state">
+    @if (hasActiveFilters()) {
+      <h2>No employees found</h2>
+      <p>Check the spelling, or clear the filters to see everything.</p>
+      <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
+    } @else {
+      <h2>No employees yet</h2>
+      @if (canEdit()) { <p>Start with the company owner. Everyone else reports up to them.</p> }
+    }
+  </div>
+} @else {
+  <div class="table-wrap" [attr.aria-busy]="loading()">
+    <table class="table" aria-label="Employees">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Job title</th>
+          <th>Department</th>
+          <th>Reports to</th>
+          <th>Email</th>
+          <th>Hired</th>
+                    <th>Status</th>
+          @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (employee of items(); track employee.employeeId) {
+          <tr [class.off]="!employee.isActive">
+            <td class="code">{{ employee.employeeCode }}</td>
+            <td>
+              <span class="main" dir="auto">{{ employee.nameEn }}</span>
+              @if (employee.nameAr) { <span class="second" lang="ar">{{ employee.nameAr }}</span> }
+            </td>
+            <td>
+              <span dir="auto">{{ employee.jobTitleName }}</span>
+              @if (employee.positionLevel !== 'Employee') { <span class="second">{{ employee.positionLevel }}</span> }
+            </td>
+            <td>
+              <span dir="auto">{{ employee.departmentName }}</span>
+              <span class="second" dir="auto">{{ employee.companyName }}</span>
+            </td>
+            <td dir="auto">{{ employee.managerName || '—' }}</td>
+            <td>{{ employee.email || '—' }}</td>
+            <td class="nowrap">{{ (employee.hireDate | date: 'd MMM y') || '—' }}</td>
+            <td>
+              @if (employee.isActive) { Active } @else { Inactive }
+              @if (employee.isActive && !employee.hasLogin) { <span class="second nowrap">No login yet</span> }
+            </td>
+            @if (canEdit()) {
+              <td class="actions">
+                <button type="button" class="link" [attr.aria-label]="'Edit ' + employee.nameEn"
+                        (click)="editing.set(employee)">Edit</button>
+              </td>
+            }
           </tr>
-        </thead>
-        <tbody>
-          @for (employee of items(); track employee.employeeId) {
-            <tr>
-              <td class="code">{{ employee.employeeCode }}</td>
-              <td>
-                <span dir="auto">{{ employee.nameEn }}</span>
-                @if (employee.nameAr) { <span class="name-ar" lang="ar">{{ employee.nameAr }}</span> }
-              </td>
-              <td>
-                <span dir="auto">{{ employee.jobTitleName }}</span>
-                <span class="second">{{ employee.positionLevel }}</span>
-              </td>
-              <td>
-                <span dir="auto">{{ employee.departmentName }}</span>
-                <span class="second" dir="auto">{{ employee.companyName }}</span>
-              </td>
-              <td dir="auto">{{ employee.managerName || '—' }}</td>
-              <td>{{ employee.email || '—' }}</td>
-              <td class="nowrap">{{ (employee.hireDate | date: 'd MMM y') || '—' }}</td>
-              <td>{{ employee.hasLogin ? 'Yes' : 'No' }}</td>
-              <td>
-                @if (employee.isActive) { Active } @else { <span class="inactive">Inactive</span> }
-              </td>
-              @if (canEdit()) {
-                <td class="actions">
-                  <button type="button" class="btn btn-small btn-quiet" [attr.aria-label]="'Edit ' + employee.nameEn"
-                          (click)="editing.set(employee)">Edit</button>
-                </td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
-               (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
-  }
-</div>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
+             (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
+}
 
 @if (editing(); as row) {
   <app-employee-form [employee]="row === 'new' ? null : row" (created)="onCreated($event)" (saved)="onSaved()"
