@@ -134,7 +134,7 @@ export class EmployeeForm implements OnInit {
     );
   }
 
-  // An edit accepts only titles of the same position. A promotion is not in the backend yet.
+  // An edit accepts only titles of the same position. Another position is the dialog change-position.
   private allowedJobTitles(jobTitles: JobTitle[]): JobTitle[] {
     const employee = this.employee();
     return employee ? jobTitles.filter((title) => title.positionLevel === employee.positionLevel) : jobTitles;
@@ -230,7 +230,7 @@ export class EmployeeForm implements OnInit {
     }
   }
 
-  // Such as 409: the company already has an owner. The dialog stays open, with what was typed.
+  // Such as 409: the company already has an owner. Or 422: the department already has a manager. The dialog stays open, with what was typed.
   private showError(error: Parameters<typeof errorText>[0]): void {
     this.errorMessage.set(errorText(error));
     this.submitting.set(false);

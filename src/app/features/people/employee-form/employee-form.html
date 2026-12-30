@@ -87,7 +87,7 @@
       } @else if (isOwner()) {
         <span class="field-hint">The owner doesn't report to anyone.</span>
       } @else if (employee(); as current) {
-        <span class="field-hint">You can only switch to another {{ current.positionLevel }} title.</span>
+        <span class="field-hint">Only {{ current.positionLevel }} titles are here.@if (current.positionLevel !== 'Owner') { For a promotion, use Change position.}</span>
       }
     </div>
 

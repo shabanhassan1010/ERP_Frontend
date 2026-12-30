@@ -11,7 +11,8 @@ export const API = {
     changePassword: `${base}/auth/change-password`,
   },
   me: {
-    access: `${base}/me/access`,
+    access:  `${base}/me/access`,
+    profile: `${base}/me/profile`,
     notifications:         `${base}/me/notifications`,
     unreadNotifications:   `${base}/me/notifications/unread-count`,
     readNotification:      (id: number) => `${base}/me/notifications/${id}/read`,
@@ -54,5 +55,7 @@ export const API = {
     all:              `${base}/employees`,
     one:              (id: number) => `${base}/employees/${id}`,
     possibleManagers: `${base}/employees/possible-managers`,
+    positionChange:   (id: number) => `${base}/employees/${id}/position-change`,
+    position:         (id: number) => `${base}/employees/${id}/position`,
   },
 };

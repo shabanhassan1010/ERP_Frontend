@@ -172,6 +172,20 @@ describe('the bell', () => {
     expect(rows()).toEqual([]); // closed
   });
 
+  it('opens the profile for a new position or manager, and nothing for NEW_REPORT', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+    const read = { readAt: '2026-12-29T11:00:00Z' };
+    const items = [
+      message(2, { type: 'NEW_REPORT', ...read }),
+      message(1, { type: 'POSITION_CHANGED', pageKey: 'profile', recordId: 20, ...read }),
+    ];
+    open(0, list(items));
+    click(rows()[0]);
+    expect(navigate).not.toHaveBeenCalled();
+    click(rows()[1]);
+    expect(navigate).toHaveBeenCalledWith(['/profile'], { queryParams: {} });
+  });
+
   it('opens nothing for a page that is not built or not theirs', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
     const read = { readAt: '2026-12-29T11:00:00Z' };
