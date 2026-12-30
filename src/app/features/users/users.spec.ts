@@ -93,10 +93,10 @@ describe('users and logins', () => {
     const [first, second] = root().querySelectorAll('tbody tr');
     expect(first.textContent).toContain('System administrator');
     const buttons = (row: Element) => [...row.querySelectorAll('button')].map((b) => b.textContent!.trim());
-    expect(buttons(first)).toEqual(['Link to employee', 'Change roles']); // admin is signed in, so no reset and no disable
+    expect(buttons(first)).toEqual(['Link to employee', 'Actions', 'Change roles']); // admin is signed in, so no reset and no disable
     expect(second.textContent).toContain('Locked');
     expect(second.textContent).toContain("Hasn't changed the first password");
-    expect(buttons(second)).toEqual(['Unlock now', 'Change roles', 'Reset password', 'Disable']);
+    expect(buttons(second)).toEqual(['Unlock now', 'Actions', 'Change roles', 'Reset password', 'Disable']);
   });
 
   it('asks only for active people without a login, fills the email, and says what to tell the person', () => {

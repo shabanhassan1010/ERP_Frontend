@@ -111,8 +111,6 @@
           <th>Job title</th>
           <th>Department</th>
           <th>Reports to</th>
-          <th>Email</th>
-          <th>Hired</th>
           <th>Status</th>
           @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
         </tr>
@@ -124,6 +122,7 @@
             <td>
               <span class="main" dir="auto">{{ employee.nameEn }}</span>
               @if (employee.nameAr) { <span class="second" lang="ar">{{ employee.nameAr }}</span> }
+              @if (employee.email) { <span class="second">{{ employee.email }}</span> }
             </td>
             <td>
               <span dir="auto">{{ employee.jobTitleName }}</span>
@@ -134,8 +133,6 @@
               <span class="second" dir="auto">{{ employee.companyName }}</span>
             </td>
             <td dir="auto">{{ employee.managerName || '—' }}</td>
-            <td>{{ employee.email || '—' }}</td>
-            <td class="nowrap">{{ (employee.hireDate | date: 'd MMM y') || '—' }}</td>
             <td>
               @if (employee.isActive) {
                 Active
@@ -144,28 +141,27 @@
                 Inactive
                 @if (employee.leftOn) { <span class="second nowrap">Left {{ employee.leftOn | date: 'd MMM y' }}</span> }
               }
+              @if (employee.hireDate) { <span class="second nowrap">Hired {{ employee.hireDate | date: 'd MMM y' }}</span> }
             </td>
             @if (canEdit()) {
               <td class="actions">
-                <!-- Not for an owner or somebody who left: the server refuses both. -->
-                @if (employee.isActive && employee.positionLevel !== 'Owner') {
-                  <button type="button" class="link" [attr.aria-label]="'Change position of ' + employee.nameEn"
-                          (click)="moving.set(employee)">Change position</button>
-                }
-                <button type="button" class="link" [attr.aria-label]="'Edit ' + employee.nameEn"
-                        (click)="editing.set(employee)">Edit</button>
-                <!-- On its own line: the table is wide already. Not for an owner and not on their own row. -->
-                @if (employee.positionLevel !== 'Owner' && employee.employeeId !== myEmployeeId()) {
-                  <div>
+                <app-row-menu [name]="employee.nameEn">
+                  <button type="button" [attr.aria-label]="'Edit ' + employee.nameEn" (click)="editing.set(employee)">Edit</button>
+                  <!-- The server refuses the next ones for an owner. Nobody deactivates themselves, or moves somebody who left. -->
+                  @if (employee.positionLevel !== 'Owner') {
                     @if (employee.isActive) {
-                      <button type="button" class="link" [attr.aria-label]="'Deactivate ' + employee.nameEn"
-                              (click)="leaving.set(employee)">Deactivate</button>
-                    } @else {
-                      <button type="button" class="link" [attr.aria-label]="'Activate ' + employee.nameEn"
-                              (click)="returning.set(employee)">Activate</button>
+                      <button type="button" [attr.aria-label]="'Change position of ' + employee.nameEn"
+                              (click)="moving.set(employee)">Change position</button>
                     }
-                  </div>
-                }
+                    @if (!employee.isActive) {
+                      <button type="button" [attr.aria-label]="'Activate ' + employee.nameEn"
+                              (click)="returning.set(employee)">Activate</button>
+                    } @else if (employee.employeeId !== myEmployeeId()) {
+                      <button type="button" [attr.aria-label]="'Deactivate ' + employee.nameEn"
+                              (click)="leaving.set(employee)">Deactivate</button>
+                    }
+                  }
+                </app-row-menu>
               </td>
             }
           </tr>

@@ -98,18 +98,20 @@
                 }
               </td>
               <td class="actions">
-                <button type="button" class="link" [attr.aria-label]="'Change roles of ' + user.userName"
-                        (click)="changingRoles.set(user)">Change roles</button>
-                <!-- Not on their own row: nobody disables themselves, and Change password asks for the current one. -->
-                @if (!isMe(user)) {
-                  <button type="button" class="link" [attr.aria-label]="'Reset password of ' + user.userName"
-                          (click)="openReset(user)">Reset password</button>
-                  <button type="button" class="link" [disabled]="busyId() === user.id"
-                          [attr.aria-label]="(user.status === 'Disabled' ? 'Enable ' : 'Disable ') + user.userName"
-                          (click)="setEnabled(user, user.status === 'Disabled')">
-                    {{ user.status === 'Disabled' ? 'Enable' : 'Disable' }}
-                  </button>
-                }
+                <app-row-menu [name]="user.userName">
+                  <button type="button" [attr.aria-label]="'Change roles of ' + user.userName"
+                          (click)="changingRoles.set(user)">Change roles</button>
+                  <!-- Not on their own row: nobody disables themselves, and Change password asks for the current one. -->
+                  @if (!isMe(user)) {
+                    <button type="button" [attr.aria-label]="'Reset password of ' + user.userName"
+                            (click)="openReset(user)">Reset password</button>
+                    <button type="button" [disabled]="busyId() === user.id"
+                            [attr.aria-label]="(user.status === 'Disabled' ? 'Enable ' : 'Disable ') + user.userName"
+                            (click)="setEnabled(user, user.status === 'Disabled')">
+                      {{ user.status === 'Disabled' ? 'Enable' : 'Disable' }}
+                    </button>
+                  }
+                </app-row-menu>
               </td>
             </tr>
           }

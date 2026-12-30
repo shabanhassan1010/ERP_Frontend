@@ -130,7 +130,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 }
 
 /* ---------- tables: straight on the page, no box around them ---------- */
-.table-wrap { position: relative; margin-inline: -10px; overflow-x: auto; }   /* the lines reach a little past the text */
+.table-wrap { position: relative; margin-inline: -10px; overflow-x: auto; container: table / inline-size; }   /* the lines reach a little past the text */
 .table-wrap[aria-busy='true'] { opacity: .55; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: 9px 20px 9px 0; border-bottom: 1px solid var(--line); text-align: start; }
@@ -144,8 +144,34 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table .note { min-width: 24ch; }
 .table .second { display: block; color: var(--text-2); font-size: 15px; }
 .table .actions { text-align: end; white-space: nowrap; }
+
+/* When a table is still wider than the page, the other columns slide under the buttons and the buttons stay in sight.
+   The fade at their left is white on white, so it only shows then. */
+.table .actions, .table th:last-child:has(.visually-hidden) { position: sticky; inset-inline-end: 0; z-index: 1; background: var(--sheet); }
+.table tbody tr:hover .actions { background: var(--green-pale); }
+.table .actions { padding-inline-start: 12px; }
+.table .actions::before {
+  content: ''; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 16px;
+  background: linear-gradient(to left, var(--sheet), transparent); pointer-events: none;
+}
+.table tbody tr:hover .actions::before { background: linear-gradient(to left, var(--green-pale), transparent); }
 .table .link { padding: 0; font-size: inherit; line-height: inherit; }
 .table .link + .link { min-width: 82px; margin-inline-start: 16px; text-align: start; }   /* so Edit stays in one line above Activate and Deactivate */
+@container table (max-width: 600px) {
+  .table .actions .link { display: block; min-width: 0; margin-inline: auto 0; }   /* a phone: one under the other */
+}
+
+/* The list that "Actions" opens (<app-row-menu>). */
+.row-menu {
+  inset: auto; min-width: 176px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--sheet); color: var(--text); box-shadow: 0 6px 24px rgb(21 58 47 / .22);
+}
+.row-menu button {
+  display: block; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 5px;
+  background: none; color: inherit; font: 500 16px/1.4 var(--font); text-align: start; cursor: pointer;
+}
+.row-menu button:hover:not(:disabled) { background: var(--green-pale); }
+.row-menu button:disabled { opacity: .5; cursor: default; }
 .table .off td { color: var(--text-2); }
 .table .off .main { font-weight: 400; }
 
