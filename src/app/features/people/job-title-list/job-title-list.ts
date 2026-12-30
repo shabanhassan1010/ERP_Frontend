@@ -11,11 +11,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
+import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { JobTitleForm } from '../job-title-form/job-title-form';
 
 @Component({
   selector: 'app-job-title-list',
-  imports: [JobTitleForm, ListFiltersBar, Names, Pager],
+  imports: [JobTitleForm, ListFiltersBar, Names, Pager, RowMenu],
   templateUrl: './job-title-list.html',
 })
 export class JobTitleList implements OnInit {

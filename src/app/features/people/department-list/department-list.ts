@@ -15,11 +15,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
+import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { DepartmentForm } from '../department-form/department-form';
 
 @Component({
   selector: 'app-department-list',
-  imports: [DepartmentForm, ListFiltersBar, Names, Pager],
+  imports: [DepartmentForm, ListFiltersBar, Names, Pager, RowMenu],
   templateUrl: './department-list.html',
 })
 export class DepartmentList implements OnInit {

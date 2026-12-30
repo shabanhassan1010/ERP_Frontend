@@ -290,12 +290,12 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 - One font, Mada, for English and Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
 - **A list page:** `.page-head` with the title, the number of rows and one main button. Then the filters, then the table
   straight on the page. No box around it and no text that explains the page.
-- **The buttons of a row are always in sight.** A table fits a laptop of 1280 px without sliding sideways, so put a detail as a
-  `.second` line under another one before you add a column. Edit and Deactivate stand side by side in the row; a row that can
-  have three buttons or more gets one button, Actions, that opens them (`<app-row-menu>`). `td.actions` also sticks to the right side, for smaller screens.
+- **The button of a row is always in sight.** A table fits a laptop of 1280 px without sliding sideways, so put a detail as a
+  `.second` line under another one before you add a column. Every row has one
+  button, Actions, that opens Edit, Deactivate and the others (`<app-row-menu>`). `td.actions` also sticks to the right side, for smaller screens.
 - **Names:** `<app-names [of]="row" />` shows both names of a row. The one in the language of the screen comes first, and the other
   is at the other end of the same line, like a letterhead. When there is no room for that (employees), `below` puts it under the first.
-- **A row that is not active** gets the class `off` and turns grey. Row buttons use `.link`.
+- **A row that is not active** gets the class `off` and turns grey.
 - **A form** opens in a panel at the side (`<app-modal>`), so the list stays in sight. A question opens in the middle
   (`<app-modal small>`), and only `ConfirmService` does that.
 - A page with a new address gets `title: titleOf('<key>')` in its route, for the browser tab. The key is in `titles` of the two word files.

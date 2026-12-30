@@ -71,13 +71,15 @@
             </td>
             @if (canEdit()) {
               <td class="actions">
-                <button type="button" class="link" [attr.aria-label]="t().list.editOf(nameOf(branch))"
-                        (click)="editing.set(branch)">{{ t().list.edit }}</button>
-                <button type="button" class="link" [disabled]="busyId() === branch.branchId"
-                        [attr.aria-label]="branch.isActive ? t().list.deactivateOf(nameOf(branch)) : t().list.activateOf(nameOf(branch))"
-                        (click)="setActive(branch, !branch.isActive)">
-                  {{ branch.isActive ? t().list.deactivate : t().list.activate }}
-                </button>
+                <app-row-menu [name]="nameOf(branch)">
+                  <button type="button" [attr.aria-label]="t().list.editOf(nameOf(branch))"
+                          (click)="editing.set(branch)">{{ t().list.edit }}</button>
+                  <button type="button" [disabled]="busyId() === branch.branchId"
+                          [attr.aria-label]="branch.isActive ? t().list.deactivateOf(nameOf(branch)) : t().list.activateOf(nameOf(branch))"
+                          (click)="setActive(branch, !branch.isActive)">
+                    {{ branch.isActive ? t().list.deactivate : t().list.activate }}
+                  </button>
+                </app-row-menu>
               </td>
             }
           </tr>

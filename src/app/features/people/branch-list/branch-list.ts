@@ -13,11 +13,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
+import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { BranchForm } from '../branch-form/branch-form';
 
 @Component({
   selector: 'app-branch-list',
-  imports: [BranchForm, ListFiltersBar, Names, Pager],
+  imports: [BranchForm, ListFiltersBar, Names, Pager, RowMenu],
   templateUrl: './branch-list.html',
 })
 export class BranchList implements OnInit {
