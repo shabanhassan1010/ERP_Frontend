@@ -1,5 +1,6 @@
 // src/app/core/guards/unsaved-changes-guard.ts
 import { CanDeactivateFn } from '@angular/router';
+import { texts } from '../i18n/language';
 import { ConfirmService } from '../services/confirm.service';
 import { inject } from '@angular/core';
 
@@ -12,11 +13,12 @@ export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = component
 {
   if (!component.hasUnsavedChanges()) return true;
 
+  const t = texts().discard;
   return inject(ConfirmService).ask({
-    title: 'Leave this page?',
-    message: "You haven't saved what you typed, and it will be lost.",
-    confirmText: 'Leave page',
-    cancelText: 'Keep editing',
+    title: t.leaveTitle,
+    message: t.message,
+    confirmText: t.leave,
+    cancelText: t.keep,
     danger: true
   });
 };

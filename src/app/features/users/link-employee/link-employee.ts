@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal, viewChild } from '@angular/core';
 import { errorText } from '../../../core/http-error';
+import { serverText, texts } from '../../../core/i18n/language';
 import { Employee } from '../../../core/models/employee.model';
 import { User } from '../../../core/models/user.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -7,12 +8,13 @@ import { ToastService } from '../../../core/services/toast.service';
 import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
+import { RichText } from '../../../shared/components/rich-text/rich-text';
 import { EmployeePicker } from '../employee-picker/employee-picker';
 
 // Ties a login that was made before its employee record, such as the first HR login, to that record.
 @Component({
   selector: 'app-link-employee',
-  imports: [EmployeePicker, FormError, Modal],
+  imports: [EmployeePicker, FormError, Modal, RichText],
   templateUrl: './link-employee.html',
 })
 export class LinkEmployee {
@@ -25,6 +27,8 @@ export class LinkEmployee {
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
   private picker = viewChild.required(EmployeePicker);
+
+  readonly t = texts;
 
   submitting = signal(false);
   submitted = signal(false);
@@ -43,7 +47,7 @@ export class LinkEmployee {
     this.errorMessage.set('');
     this.userService.linkEmployee(this.user().id, employee.employeeId).subscribe({
       next: (response) => {
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.linked.emit(response.data);
       },
       error: (error) => {

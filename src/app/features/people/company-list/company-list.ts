@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, serverText, texts } from '../../../core/i18n/language';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../../core/models/paged-result.model';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,12 +9,13 @@ import { CompanyService } from '../../../core/services/company.service';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
+import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
 import { CompanyForm } from '../company-form/company-form';
 
 @Component({
   selector: 'app-company-list',
-  imports: [CompanyForm, ListFiltersBar, Pager],
+  imports: [CompanyForm, ListFiltersBar, Names, Pager],
   templateUrl: './company-list.html',
 })
 export class CompanyList implements OnInit {
@@ -22,6 +24,9 @@ export class CompanyList implements OnInit {
   private toast = inject(ToastService);
 
   canEdit = inject(AuthService).canEditOrganisation;
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   filters = signal<ListFilters>({ ...DEFAULT_LIST_FILTERS });
   items = signal<Company[]>([]);
@@ -90,10 +95,10 @@ export class CompanyList implements OnInit {
   async setActive(company: Company, isActive: boolean): Promise<void> {
     if (!isActive) {
       const sure = await this.confirm.ask({
-        title: `Deactivate ${company.nameEn}?`,
-        message: "You won't be able to add branches or departments to it. Nothing is deleted, and you can activate it again later.",
-        confirmText: 'Deactivate',
-        cancelText: 'Keep active',
+        title: texts().list.deactivateTitle(nameOf(company)),
+        message: texts().companies.deactivateText,
+        confirmText: texts().list.deactivate,
+        cancelText: texts().list.keepActive,
         danger: true,
       });
       if (!sure) return;
@@ -106,7 +111,7 @@ export class CompanyList implements OnInit {
         this.items.update((items) =>
           items.map((item) => (item.companyId === company.companyId ? response.data : item)),
         );
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.busyId.set(null);
       },
       error: () => this.busyId.set(null), // errorInterceptor shows the reason

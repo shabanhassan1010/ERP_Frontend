@@ -1,8 +1,8 @@
 <main class="wrap content">
-  <h1>This page doesn't exist</h1>
-  <p class="muted" style="margin:4px 0 18px">Check the address for a typo, or go back to where you were.</p>
+  <h1>{{ t().notFound.title }}</h1>
+  <p class="muted" style="margin:4px 0 18px">{{ t().notFound.text }}</p>
   <div class="row">
-    <a class="btn btn-main" routerLink="/profile">Go to your profile</a>
-    <button type="button" class="btn" (click)="goBack()">Go back</button>
+    <a class="btn btn-main" routerLink="/profile">{{ t().common.toProfile }}</a>
+    <button type="button" class="btn" (click)="goBack()">{{ t().notFound.back }}</button>
   </div>
 </main>

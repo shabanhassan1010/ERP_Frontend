@@ -1,6 +1,7 @@
-import { DatePipe, formatDate } from '@angular/common';
+import { formatDate } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { errorText } from '../../../core/http-error';
+import { dateText, nameOf, texts } from '../../../core/i18n/language';
 import { Employee, EmployeeStatus, Returning } from '../../../core/models/employee.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { EmployeeService } from '../../../core/services/employee.service';
@@ -12,7 +13,7 @@ import { ManagerField, pickManager } from '../manager-field/manager-field';
 // Only the manager is chosen again, because the old one may have left too.
 @Component({
   selector: 'app-employee-returning',
-  imports: [DatePipe, FormError, ManagerField, Modal],
+  imports: [FormError, ManagerField, Modal],
   templateUrl: './employee-returning.html',
 })
 export class EmployeeReturning implements OnInit {
@@ -23,6 +24,10 @@ export class EmployeeReturning implements OnInit {
 
   private employeeService = inject(EmployeeService);
   private confirm = inject(ConfirmService);
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
+  readonly dateText = dateText;
 
   // The date of this computer, as text like the server wants it. toISOString() would give the day in London.
   readonly today = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
@@ -36,10 +41,11 @@ export class EmployeeReturning implements OnInit {
 
   leftOn = computed(() => this.plan()?.leftOn ?? this.employee().leftOn);
   dateError = computed(() => {
+    const t = texts().employees;
     const leftOn = this.leftOn();
-    if (!this.returnedOn()) return 'Enter the first day back.';
-    if (this.returnedOn() > this.today) return "The first day back can't be in the future.";
-    if (leftOn && this.returnedOn() < leftOn) return "The first day back can't be before the last working day.";
+    if (!this.returnedOn()) return t.firstDayMissing;
+    if (this.returnedOn() > this.today) return t.firstDayInFuture;
+    if (leftOn && this.returnedOn() < leftOn) return t.firstDayBeforeLeaving;
     return '';
   });
 

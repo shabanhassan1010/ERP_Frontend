@@ -4,11 +4,11 @@
          [placeholder]="searchLabel()" [attr.aria-label]="searchLabel()"
          [value]="filters().search" (input)="onSearch($any($event.target).value)">
 
-  <select class="input" aria-label="Status" [value]="filters().isActive"
+  <select class="input" [attr.aria-label]="t().common.status" [value]="filters().isActive"
           (change)="filtersChange.emit({ isActive: $any($event.target).value })">
-    <option value="">{{ statusLabels()[0] }}</option>
-    <option value="true">{{ statusLabels()[1] }}</option>
-    <option value="false">{{ statusLabels()[2] }}</option>
+    <option value="">{{ labels()[0] }}</option>
+    <option value="true">{{ labels()[1] }}</option>
+    <option value="false">{{ labels()[2] }}</option>
   </select>
 
   <ng-content />

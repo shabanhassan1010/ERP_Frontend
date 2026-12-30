@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { pageGuard } from './core/guards/page-guard';
 import { authGuard, signedInGuard } from './core/guards/auth-guard';
+import { titleOf } from './core/i18n/page-title';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { homeGuard } from './layouts/home-guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
@@ -14,12 +15,12 @@ export const routes: Routes = [
     children: [
       {
         path: 'login',
-        title: 'Sign in - ERP',
+        title: titleOf('signIn'),
         loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
       },
       {
         path: 'change-password',
-        title: 'Change password - ERP',
+        title: titleOf('changePassword'),
         canActivate: [signedInGuard],
         loadComponent: () =>
           import('./features/auth/change-password/change-password').then((m) => m.ChangePassword),
@@ -42,7 +43,7 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
-        title: 'Profile - ERP',
+        title: titleOf('profile'),
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
       },
       {
@@ -52,7 +53,7 @@ export const routes: Routes = [
       },
       {
         path: 'users',
-        title: 'Logins - ERP',
+        title: titleOf('users'),
         canActivate: [pageGuard('users')],
         loadComponent: () => import('./features/users/users').then((m) => m.Users),
       },
@@ -61,12 +62,12 @@ export const routes: Routes = [
 
   {
     path: 'forbidden',
-    title: 'No access - ERP',
+    title: titleOf('forbidden'),
     loadComponent: () => import('./shared/components/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
     path: '**',
-    title: 'Page not found - ERP',
+    title: titleOf('notFound'),
     loadComponent: () => import('./shared/components/not-found/not-found').then((m) => m.NotFound),
   },
 ];

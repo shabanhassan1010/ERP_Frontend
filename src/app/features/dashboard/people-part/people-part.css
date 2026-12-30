@@ -1,4 +1,4 @@
-/* The people at the left, and what changed at the right. */
+/* The people first, and what changed at their side. */
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
@@ -7,7 +7,7 @@
   margin-top: 20px;
 }
 
-/* Each step to the right is one step down: this person reports to the last one further left. */
+/* Each step inwards is one step down: this person reports to the last one further out. */
 .person { padding-inline-start: calc(var(--depth) * 28px); }
 
 .under { position: relative; }
@@ -19,8 +19,8 @@
   inset-inline-start: calc(var(--depth) * 28px - 20px);
   width: 12px;
   height: 21px;
-  border: solid var(--field-line);
-  border-width: 0 0 1px 1px;
+  border-bottom: 1px solid var(--field-line);
+  border-inline-start: 1px solid var(--field-line);
 }
 
 .changes { display: grid; gap: 28px; }

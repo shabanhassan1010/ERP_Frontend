@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, serverText, texts } from '../../../core/i18n/language';
 import { JobTitle } from '../../../core/models/job-title.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../../core/models/paged-result.model';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,12 +9,13 @@ import { ConfirmService } from '../../../core/services/confirm.service';
 import { JobTitleService } from '../../../core/services/job-title.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
+import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
 import { JobTitleForm } from '../job-title-form/job-title-form';
 
 @Component({
   selector: 'app-job-title-list',
-  imports: [JobTitleForm, ListFiltersBar, Pager],
+  imports: [JobTitleForm, ListFiltersBar, Names, Pager],
   templateUrl: './job-title-list.html',
 })
 export class JobTitleList implements OnInit {
@@ -22,6 +24,9 @@ export class JobTitleList implements OnInit {
   private toast = inject(ToastService);
 
   canEdit = inject(AuthService).canEditOrganisation;
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   filters = signal<ListFilters>({ ...DEFAULT_LIST_FILTERS });
   items = signal<JobTitle[]>([]);
@@ -90,10 +95,10 @@ export class JobTitleList implements OnInit {
   async setActive(jobTitle: JobTitle, isActive: boolean): Promise<void> {
     if (!isActive) {
       const sure = await this.confirm.ask({
-        title: `Deactivate ${jobTitle.nameEn}?`,
-        message: "You won't be able to give it to anyone new. Nothing is deleted, and you can activate it again later.",
-        confirmText: 'Deactivate',
-        cancelText: 'Keep active',
+        title: texts().list.deactivateTitle(nameOf(jobTitle)),
+        message: texts().jobTitles.deactivateText,
+        confirmText: texts().list.deactivate,
+        cancelText: texts().list.keepActive,
         danger: true,
       });
       if (!sure) return;
@@ -106,7 +111,7 @@ export class JobTitleList implements OnInit {
         this.items.update((items) =>
           items.map((item) => (item.jobTitleId === jobTitle.jobTitleId ? response.data : item)),
         );
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.busyId.set(null);
       },
       error: () => this.busyId.set(null), // errorInterceptor shows the reason

@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { errorText } from '../../../core/http-error';
+import { texts } from '../../../core/i18n/language';
 import { AuthService } from '../../../core/services/auth.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 
@@ -13,6 +14,7 @@ import { FormError } from '../../../shared/components/form-error/form-error';
   styleUrl: './login.css',
 })
 export class Login {
+  readonly t = texts;
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -51,7 +53,7 @@ export class Login {
         // Only a 401 is about the password. A stopped server must not send people to check theirs.
         this.errorMessage.set(
           error.status === 401
-            ? errorText(error, 'The user name or password is incorrect. Check them and try again.')
+            ? errorText(error, texts().signIn.refused)
             : errorText(error),
         );
         this.submitting.set(false);

@@ -1,42 +1,42 @@
-<app-modal [heading]="company() ? 'Edit company' : 'Add company'" (dismissed)="close()">
+<app-modal [heading]="company() ? t().companies.edit : t().companies.add" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
     <div class="field">
-      <label for="code">Code</label>
-      <input id="code" class="input" formControlName="code" autocomplete="off"
+      <label for="code">{{ t().common.code }}</label>
+      <input id="code" class="input" dir="ltr" formControlName="code" autocomplete="off"
              [class.invalid]="form.controls.code.touched && form.controls.code.invalid">
       @if (form.controls.code.touched && form.controls.code.invalid) {
-        <span class="field-error">Use up to 20 English letters, numbers, dashes or underscores.</span>
+        <span class="field-error">{{ t().form.codeInvalid }}</span>
       } @else {
-        <span class="field-hint">Something short, like HO or ALX. We save it in capitals.</span>
+        <span class="field-hint">{{ t().companies.codeHint }}</span>
       }
     </div>
 
     <div class="pair">
       <div class="field">
-        <label for="nameEn">English name</label>
-        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+        <label for="nameEn">{{ t().form.nameEn }}</label>
+        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
                [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
         @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">Enter a name in English, up to 150 characters.</span>
+          <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
         <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
                [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
         @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">Keep it under 150 characters.</span>
+          <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
         }
       </div>
     </div>
 
     <div class="field">
-      <label for="parentCompanyId">Parent company</label>
+      <label for="parentCompanyId">{{ t().companies.parent }}</label>
       <select id="parentCompanyId" class="input" formControlName="parentCompanyId">
-        <option value="">None, this is the parent company</option>
+        <option value="">{{ t().companies.noParent }}</option>
         <!-- The parent it has now may be inactive, and then it is not in the list of active ones. -->
         @if (company(); as current) {
           @if (current.parentCompanyId && !hasParent(current.parentCompanyId)) {
@@ -44,15 +44,15 @@
           }
         }
         @for (parent of parents(); track parent.companyId) {
-          <option [value]="parent.companyId">{{ parent.nameEn }}</option>
+          <option [value]="parent.companyId">{{ nameOf(parent) }}</option>
         }
       </select>
     </div>
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { {{ company() ? 'Save changes' : 'Add company' }} }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ company() ? t().common.saveChanges : t().companies.add }} }
       </button>
     </div>
   </form>

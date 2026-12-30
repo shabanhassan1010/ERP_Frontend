@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, texts } from '../../../core/i18n/language';
 import { ChangedPosition, Employee, PositionChange } from '../../../core/models/employee.model';
 import { JobTitle } from '../../../core/models/job-title.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
@@ -27,6 +28,9 @@ export class ChangePosition implements OnInit {
   private employeeService = inject(EmployeeService);
   private jobTitleService = inject(JobTitleService);
   private confirm = inject(ConfirmService);
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   jobTitles = signal<JobTitle[]>([]);
   loadingTitles = signal(true);

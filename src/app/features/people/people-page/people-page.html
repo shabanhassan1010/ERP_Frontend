@@ -1,7 +1,7 @@
 <div class="drawer">
-  <nav class="wrap tabs" aria-label="Lists">
+  <nav class="wrap tabs" [attr.aria-label]="t().list.label">
     @for (tab of tabs; track tab.path) {
-      <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ tab.label }}</a>
+      <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().titles[tab.title] }}</a>
     }
   </nav>
 </div>

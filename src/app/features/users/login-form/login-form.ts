@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { errorText } from '../../../core/http-error';
+import { texts } from '../../../core/i18n/language';
 import { Employee } from '../../../core/models/employee.model';
 import { User } from '../../../core/models/user.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -27,6 +28,8 @@ export class LoginForm implements OnInit {
   private userService = inject(UserService);
   private confirm = inject(ConfirmService);
   private picker = viewChild(EmployeePicker);
+
+  readonly t = texts;
 
   submitting = signal(false);
   submitted = signal(false);

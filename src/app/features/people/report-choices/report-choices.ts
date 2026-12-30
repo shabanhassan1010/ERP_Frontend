@@ -1,4 +1,5 @@
 import { Component, computed, input, model } from '@angular/core';
+import { nameOf, personText, texts } from '../../../core/i18n/language';
 import { Employee, PossibleManager, ReportChoice, ReportToMove } from '../../../core/models/employee.model';
 import { pickManager } from '../manager-field/manager-field';
 
@@ -12,6 +13,10 @@ export type Choices = Record<number, string>;
   styleUrl: './report-choices.css',
 })
 export class ReportChoices {
+  readonly t = texts;
+  readonly nameOf = nameOf;
+  readonly personText = personText;
+
   employee = input.required<Employee>(); // the person they report to today
   reports = input.required<ReportToMove[]>();
   choices = model.required<Choices>();

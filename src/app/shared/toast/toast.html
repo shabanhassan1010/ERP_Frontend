@@ -8,7 +8,7 @@
     <div class="toast toast-{{ toast.type }}" role="alert">
       <span class="toast-text">{{ toast.text }}</span>
 
-      <button type="button" class="toast-close" (click)="dismiss(toast.id)" aria-label="Close">
+      <button type="button" class="toast-close" (click)="dismiss(toast.id)" [attr.aria-label]="t().common.close">
         &times;
       </button>
     </div>

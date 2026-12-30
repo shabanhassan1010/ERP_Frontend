@@ -9,7 +9,7 @@ legend {
   padding: 0;
 }
 
-/* The person at the left, and who they report to at the right. */
+/* The person first, and who they report to at the other side. */
 .report {
   display: grid;
   grid-template-columns: 2fr 3fr;

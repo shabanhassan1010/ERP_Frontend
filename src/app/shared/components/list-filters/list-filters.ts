@@ -1,6 +1,7 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject } from 'rxjs';
+import { texts } from '../../../core/i18n/language';
 import { ListFilters } from '../../../core/models/paged-result.model';
 
 // The row above every list: search, active or inactive, and what the page puts inside it
@@ -13,9 +14,15 @@ import { ListFilters } from '../../../core/models/paged-result.model';
 export class ListFiltersBar {
   filters = input.required<ListFilters>();
   searchLabel = input.required<string>();
-  // The words for: no filter, isActive=true, isActive=false.
-  statusLabels = input<[string, string, string]>(['Any status', 'Active', 'Inactive']);
+  // The words for: no filter, isActive=true, isActive=false. null = the usual ones.
+  statusLabels = input<[string, string, string] | null>(null);
   filtersChange = output<Partial<ListFilters>>();
+
+  labels = computed(() => {
+    const t = texts();
+    return this.statusLabels() ?? [t.list.anyStatus, t.common.active, t.common.inactive];
+  });
+  readonly t = texts;
 
   private typed = new Subject<string>();
 

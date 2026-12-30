@@ -4,13 +4,19 @@ dialog {
   height: 100dvh;
   max-width: none;
   max-height: none;
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
   padding: 0;
   border: 0;
   background: var(--sheet);
   color: var(--text);
-  box-shadow: -8px 0 32px rgb(21 58 47 / .22);
+  box-shadow: 0 0 32px var(--shadow);
   animation: slide-in .16s ease-out;
+}
+
+/* In Arabic the panel is at the left side. */
+:host-context([dir='rtl']) dialog {
+  --slide-from: -32px;
 }
 
 /* A question with two buttons: small, in the middle. */
@@ -23,7 +29,7 @@ dialog.small {
 }
 
 dialog::backdrop {
-  background: rgb(21 58 47 / .38);
+  background: var(--backdrop);
 }
 
 .body {
@@ -38,5 +44,5 @@ dialog::backdrop {
 }
 
 @keyframes slide-in {
-  from { transform: translateX(32px); opacity: .4; }
+  from { transform: translateX(var(--slide-from, 32px)); opacity: .4; }
 }

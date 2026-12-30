@@ -1,19 +1,19 @@
 <div class="wrap content">
-  <p style="margin-bottom:8px"><a routerLink="/dashboard">Back to dashboard</a></p>
+  <p style="margin-bottom:8px"><a routerLink="/dashboard">{{ t().dashboard.back }}</a></p>
 
   @if (errorMessage()) {
-    <h1>Department</h1>
+    <h1>{{ t().titles.department }}</h1>
     <div class="state" role="alert" style="margin-top:16px">
-      <h2>Couldn't open this department</h2>
+      <h2>{{ t().dashboard.departmentFailed }}</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="load()">Try again</button>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (department(); as d) {
     <h1><bdi>{{ d.departmentName }}</bdi></h1>
     <p class="muted" style="margin-bottom:20px"><bdi>{{ d.companyName }}</bdi></p>
     <app-people-part [part]="d" showTopManager />
   } @else {
-    <h1>Department</h1>
-    <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>Loading the people…</span></div>
+    <h1>{{ t().titles.department }}</h1>
+    <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>{{ t().dashboard.loadingPeople }}</span></div>
   }
 </div>

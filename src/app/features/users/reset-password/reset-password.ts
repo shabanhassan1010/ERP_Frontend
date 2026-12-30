@@ -1,17 +1,19 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { errorText } from '../../../core/http-error';
+import { texts } from '../../../core/i18n/language';
 import { User } from '../../../core/models/user.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
+import { RichText } from '../../../shared/components/rich-text/rich-text';
 import { PasswordField, passwordRules } from '../password-field/password-field';
 
 // For a person who forgot the password. The admin types a new one and passes it on: the system sends it to nobody.
 @Component({
   selector: 'app-reset-password',
-  imports: [FormError, Modal, PasswordField, ReactiveFormsModule],
+  imports: [FormError, Modal, PasswordField, ReactiveFormsModule, RichText],
   templateUrl: './reset-password.html',
 })
 export class ResetPassword {
@@ -22,6 +24,8 @@ export class ResetPassword {
 
   private userService = inject(UserService);
   private confirm = inject(ConfirmService);
+
+  readonly t = texts;
 
   submitting = signal(false);
   errorMessage = signal('');

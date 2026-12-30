@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { errorText } from '../../../core/http-error';
+import { serverText, texts } from '../../../core/i18n/language';
 import { UserRole } from '../../../core/models/auth.model';
 import { User } from '../../../core/models/user.model';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,12 +9,13 @@ import { ToastService } from '../../../core/services/toast.service';
 import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
+import { RichText } from '../../../shared/components/rich-text/rich-text';
 
 // Gives or takes the two roles that an admin decides. The role Employee is only shown:
 // it always goes together with the employee record.
 @Component({
   selector: 'app-change-roles',
-  imports: [FormError, Modal],
+  imports: [FormError, Modal, RichText],
   templateUrl: './change-roles.html',
   styleUrl: './change-roles.css',
 })
@@ -27,6 +29,8 @@ export class ChangeRoles implements OnInit {
   private auth = inject(AuthService);
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+
+  readonly t = texts;
 
   submitting = signal(false);
   errorMessage = signal('');
@@ -56,7 +60,7 @@ export class ChangeRoles implements OnInit {
     this.errorMessage.set('');
     this.userService.changeRoles(this.user().id, this.roles()).subscribe({
       next: (response) => {
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.saved.emit(response.data);
       },
       error: (error) => {
@@ -84,11 +88,12 @@ export class ChangeRoles implements OnInit {
   }
 
   private askToGiveUpAdmin(): Promise<boolean> {
+    const t = texts().users;
     return this.confirm.ask({
-      title: 'Stop being a system administrator?',
-      message: "This is your own login. You won't be able to open Logins any more, and only another system administrator can give the role back.",
-      confirmText: 'Remove my role',
-      cancelText: 'Keep my role',
+      title: t.giveUpTitle,
+      message: t.giveUpText,
+      confirmText: t.giveUp,
+      cancelText: t.keepRole,
       danger: true,
     });
   }

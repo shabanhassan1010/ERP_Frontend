@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { titleOf } from '../../core/i18n/page-title';
 import { PeoplePage } from './people-page/people-page';
 
 // Everything under /people. pageGuard('people') is on the entry in app.routes.ts.
@@ -10,27 +11,27 @@ export const peopleRoutes: Routes = [
       { path: '', redirectTo: 'companies', pathMatch: 'full' },
       {
         path: 'companies',
-        title: 'Companies - ERP',
+        title: titleOf('companies'),
         loadComponent: () => import('./company-list/company-list').then((m) => m.CompanyList),
       },
       {
         path: 'branches',
-        title: 'Branches - ERP',
+        title: titleOf('branches'),
         loadComponent: () => import('./branch-list/branch-list').then((m) => m.BranchList),
       },
       {
         path: 'departments',
-        title: 'Departments - ERP',
+        title: titleOf('departments'),
         loadComponent: () => import('./department-list/department-list').then((m) => m.DepartmentList),
       },
       {
         path: 'job-titles',
-        title: 'Job titles - ERP',
+        title: titleOf('jobTitles'),
         loadComponent: () => import('./job-title-list/job-title-list').then((m) => m.JobTitleList),
       },
       {
         path: 'employees',
-        title: 'Employees - ERP',
+        title: titleOf('employees'),
         loadComponent: () => import('./employee-list/employee-list').then((m) => m.EmployeeList),
       },
     ],

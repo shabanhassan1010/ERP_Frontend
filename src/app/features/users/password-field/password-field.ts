@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { texts } from '../../../core/i18n/language';
 
 // The rules of "Change password". The server also refuses common passwords and one with the user name in it.
 export const passwordRules = [
@@ -17,6 +18,8 @@ export const passwordRules = [
   templateUrl: './password-field.html',
 })
 export class PasswordField {
+  readonly t = texts;
+
   control = input.required<FormControl<string>>();
   label = input.required<string>();
   hint = input.required<string>(); // comes after the rules

@@ -1,4 +1,5 @@
 import { Component, input, model } from '@angular/core';
+import { personText, texts } from '../../../core/i18n/language';
 import { PossibleManager } from '../../../core/models/employee.model';
 
 // "Reports to" in the dialogs that change who somebody reports to. One name: nothing to choose.
@@ -7,6 +8,9 @@ import { PossibleManager } from '../../../core/models/employee.model';
   templateUrl: './manager-field.html',
 })
 export class ManagerField {
+  readonly t = texts;
+  readonly personText = personText;
+
   managers = input.required<PossibleManager[]>();
   managerId = model.required<string>(); // '' = nobody chosen yet
   disabled = input(false);

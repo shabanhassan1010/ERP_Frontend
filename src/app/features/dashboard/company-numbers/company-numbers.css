@@ -1,4 +1,4 @@
-h2 { margin-bottom: 12px; text-align: left; }
+h2 { margin-bottom: 12px; }
 
 .hire-date { margin-top: 12px; }
 .table-wrap { margin-top: 20px; }
@@ -12,13 +12,13 @@ h2 { margin-bottom: 12px; text-align: left; }
 .table .company th,
 .table .company td {
   padding-top: 26px;
-  border-bottom-color: var(--green);
+  border-bottom-color: var(--green-ink);
   color: var(--text);
   font-size: 16px;
   font-weight: 650;
 }
 
-.table .company th { white-space: normal; text-align: left; }
+.table .company th { white-space: normal; }
 .table .company:hover { background: none; }
 
 .people {
@@ -32,8 +32,9 @@ h2 { margin-bottom: 12px; text-align: left; }
 .bar {
   display: block;
   height: 10px;
-  border-radius: 0 4px 4px 0;
-  background: var(--green);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--green-ink);
 }
 
 @media (max-width: 700px) {

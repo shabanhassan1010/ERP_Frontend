@@ -1,36 +1,35 @@
-<app-modal heading="Change position" (dismissed)="close()">
+<app-modal [heading]="t().employees.changePosition" (dismissed)="close()">
   <form class="form" (submit)="submit($event)">
     <app-form-error [message]="errorMessage()" />
 
     <div>
-      <p><strong><bdi>{{ employee().nameEn }}</bdi></strong>, {{ employee().employeeCode }}</p>
+      <p><strong><bdi>{{ nameOf(employee()) }}</bdi></strong>{{ t().comma }}<bdi>{{ employee().employeeCode }}</bdi></p>
       <p class="muted">
-        Now <bdi>{{ employee().jobTitleName }}</bdi> ({{ employee().positionLevel }}) in <bdi>{{ employee().departmentName }}</bdi>,
-        reports to <bdi>{{ employee().managerName }}</bdi>.
+        {{ t().employees.now(employee().jobTitleName, t().positions[employee().positionLevel], employee().departmentName, employee().managerName) }}
       </p>
     </div>
 
     <div class="field">
-      <label for="newJobTitleId">New job title</label>
+      <label for="newJobTitleId">{{ t().employees.newJobTitle }}</label>
       <select id="newJobTitleId" class="input" [disabled]="submitting()" [class.invalid]="planError()"
               [attr.aria-describedby]="planError() ? 'plan-error' : 'title-hint'"
               (change)="chooseJobTitle($any($event.target).value)">
-        <option value="">{{ loadingTitles() ? 'Loading…' : 'Choose a job title' }}</option>
+        <option value="">{{ loadingTitles() ? t().common.loading : t().employees.chooseJobTitle }}</option>
         @for (title of jobTitles(); track title.jobTitleId) {
-          <option [value]="title.jobTitleId">{{ title.nameEn }} ({{ title.positionLevel }})</option>
+          <option [value]="title.jobTitleId">{{ nameOf(title) }} ({{ t().positions[title.positionLevel] }})</option>
         }
       </select>
       @if (planError()) {
         <span id="plan-error" class="field-error" role="alert">{{ planError() }}</span>
       } @else {
         <span id="title-hint" class="field-hint">
-          For another {{ employee().positionLevel }} title, use Edit.
+          {{ t().employees.otherTitleHint(t().positions[employee().positionLevel]) }}
         </span>
       }
     </div>
 
     @if (loadingPlan()) {
-      <p class="row muted" role="status"><span class="spinner"></span> Checking who this affects…</p>
+      <p class="row muted" role="status"><span class="spinner"></span> {{ t().employees.checking }}</p>
     }
 
     @if (plan(); as change) {
@@ -42,22 +41,22 @@
 
       @if (change.waitingEmployees.length > 0) {
         <div class="notice">
-          <p>These people will report to <bdi>{{ employee().nameEn }}</bdi>:</p>
+          <p>{{ t().employees.willReportTo(nameOf(employee())) }}</p>
           <ul>
             @for (person of change.waitingEmployees; track person.employeeId) {
-              <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
+              <li><bdi>{{ person.nameEn }}</bdi>{{ t().comma }}<bdi>{{ person.employeeCode }}</bdi></li>
             }
           </ul>
         </div>
       }
 
-      <p class="field-hint">The employee code and the login roles stay the same.</p>
+      <p class="field-hint">{{ t().employees.codeAndRolesStay }}</p>
     }
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting() || !plan()">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Change position }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().employees.changePosition }} }
       </button>
     </div>
   </form>

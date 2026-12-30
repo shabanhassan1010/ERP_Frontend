@@ -1,18 +1,17 @@
-<app-modal heading="Deactivate employee" (dismissed)="close()">
+<app-modal [heading]="t().employees.leavingTitle" (dismissed)="close()">
   <!-- novalidate: our own message, and not the one of the browser -->
   <form class="form" novalidate (submit)="submit($event)">
     <app-form-error [message]="errorMessage()" />
 
     <div>
-      <p><strong><bdi>{{ employee().nameEn }}</bdi></strong>, {{ employee().employeeCode }}</p>
+      <p><strong><bdi>{{ nameOf(employee()) }}</bdi></strong>{{ t().comma }}<bdi>{{ employee().employeeCode }}</bdi></p>
       <p class="muted">
-        <bdi>{{ employee().jobTitleName }}</bdi> in <bdi>{{ employee().departmentName }}</bdi>,
-        <bdi>{{ employee().companyName }}</bdi>
+        {{ t().employees.worksAt(employee().jobTitleName, employee().departmentName, employee().companyName) }}
       </p>
     </div>
 
     <div class="field">
-      <label for="leftOn">Last working day</label>
+      <label for="leftOn">{{ t().employees.lastDay }}</label>
       <input id="leftOn" class="input" type="date" [min]="employee().hireDate ?? ''" [max]="today" [value]="leftOn()"
              [disabled]="submitting()" [class.invalid]="dateError()"
              [attr.aria-describedby]="dateError() ? 'leftOn-error' : null"
@@ -21,9 +20,9 @@
     </div>
 
     @if (loading()) {
-      <p class="row muted" role="status"><span class="spinner"></span> Checking who this affects…</p>
+      <p class="row muted" role="status"><span class="spinner"></span> {{ t().employees.checking }}</p>
     } @else if (canRetry()) {
-      <div><button type="button" class="btn btn-small" (click)="retry()">Try again</button></div>
+      <div><button type="button" class="btn btn-small" (click)="retry()">{{ t().common.tryAgain }}</button></div>
     }
 
     @if (plan(); as leaving) {
@@ -33,16 +32,16 @@
 
       <p class="notice">
         @if (employee().hasLogin) {
-          <bdi>{{ employee().nameEn }}</bdi> is signed out at once and can't sign in from now on.
+          {{ t().employees.signedOutAtOnce(nameOf(employee())) }}
         }
-        Nothing is deleted. The record and the employee code stay.
+        {{ t().employees.recordStays }}
       </p>
     }
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-danger" [disabled]="submitting() || !plan()">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Deactivate }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().list.deactivate }} }
       </button>
     </div>
   </form>

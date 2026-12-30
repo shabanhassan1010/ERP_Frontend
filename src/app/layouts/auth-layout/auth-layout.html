@@ -2,15 +2,15 @@
   <!-- An open drawer with one folder for each list of the ERP. Only a drawing, so a screen reader skips it. -->
   <svg class="cabinet" viewBox="0 0 600 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path fill="#c99a45" d="M70 205V196v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
-    <text x="86" y="186">Companies</text>
+    <text x="140" y="186" text-anchor="middle">{{ t().titles.companies }}</text>
     <path fill="#e3bd72" d="M70 252q0-9 9-9H150v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
-    <text x="166" y="233">Branches</text>
+    <text x="220" y="233" text-anchor="middle">{{ t().titles.branches }}</text>
     <path fill="#d9ab57" d="M70 299q0-9 9-9H230v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
-    <text x="246" y="280">Departments</text>
+    <text x="300" y="280" text-anchor="middle">{{ t().titles.departments }}</text>
     <path fill="#ecc983" d="M70 346q0-9 9-9H310v-25q0-9 9-9h122q9 0 9 9v25H521q9 0 9 9V460H70z" />
-    <text x="326" y="327">Job titles</text>
+    <text x="380" y="327" text-anchor="middle">{{ t().titles.jobTitles }}</text>
     <path fill="#f4dba6" d="M70 393q0-9 9-9H390v-25q0-9 9-9h122q9 0 9 9v25V460H70z" />
-    <text x="406" y="374">Employees</text>
+    <text x="460" y="374" text-anchor="middle">{{ t().titles.employees }}</text>
 
     <!-- The drawer in front of the folders, and the closed one under it -->
     <rect class="drawer" x="40" y="431" width="520" height="196" rx="6" />
@@ -21,6 +21,7 @@
   </svg>
 
   <main>
+    <app-display-options />
     <router-outlet />
   </main>
 </div>

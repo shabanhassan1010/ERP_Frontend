@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorText } from '../../../core/http-error';
+import { texts } from '../../../core/i18n/language';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
@@ -15,6 +16,7 @@ import { FormError } from '../../../shared/components/form-error/form-error';
   styleUrl: '../login/login.css',
 })
 export class ChangePassword {
+  readonly t = texts;
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private toast = inject(ToastService);
@@ -46,7 +48,7 @@ export class ChangePassword {
 
     this.auth.changePassword(v).subscribe({
       next: () => {
-        this.toast.success('Password changed.');
+        this.toast.success(texts().changePassword.done);
         // The first time it is part of signing in, so the person's first page opens. Later they came from the profile.
         this.router.navigateByUrl(this.isFirst ? '/' : '/profile');
       },

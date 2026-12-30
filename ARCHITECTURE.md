@@ -27,6 +27,7 @@ src/app/
 |---|---|
 | calls the API or keeps app-wide state | `core/services` |
 | describes the shape of data | `core/models` |
+| holds the words of the screen, in English and Arabic | `core/i18n` (section 8) |
 | builds a URL | `core/api/api-endpoints.ts` (the only place) |
 | decides who can open a page | `core/guards` |
 | is UI used by two or more modules, with no business rules | `shared/components` |
@@ -57,8 +58,9 @@ the same thing, move it to `core` or `shared`.
 The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. These have no endpoints yet, so they are not in the app: transferring
 an employee to another department, and a new owner of a company.
 
-The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
-bell (`layouts/notification-bell`) from `/me/notifications`.
+The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, the
+bell (`layouts/notification-bell`) from `/me/notifications`, and the buttons for the language and the dark mode
+(`layouts/display-options`). The sign-in frame has those two buttons too.
 
 ## 3. How a request flows
 
@@ -267,12 +269,35 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 - **The buttons of a row are always in sight.** A table fits a laptop of 1280 px without sliding sideways, so put a detail as a
   `.second` line under another one before you add a column. Edit and Deactivate stand side by side in the row; a row that can
   have three buttons or more gets one button, Actions, that opens them (`<app-row-menu>`). `td.actions` also sticks to the right side, for smaller screens.
-- **Names:** `.names` puts English at the left and Arabic at the right of the same line, like a letterhead. When there is
-  no room for that (employees), Arabic goes under the English name.
+- **Names:** `<app-names [of]="row" />` shows both names of a row. The one in the language of the screen comes first, and the other
+  is at the other end of the same line, like a letterhead. When there is no room for that (employees), `below` puts it under the first.
 - **A row that is not active** gets the class `off` and turns grey. Row buttons use `.link`.
 - **A form** opens in a panel at the side (`<app-modal>`), so the list stays in sight. A question opens in the middle
   (`<app-modal small>`), and only `ConfirmService` does that.
-- A page with a new address gets a `title` in its route, for the browser tab.
+- A page with a new address gets `title: titleOf('<key>')` in its route, for the browser tab. The key is in `titles` of the two word files.
+
+**Arabic and English.** The button in the header, and above the sign-in form, changes the whole page at once without a reload.
+
+- Every word on the screen is in `core/i18n/en.ts` and `core/i18n/ar.ts`, never in a template. A component has
+  `readonly t = texts;` and writes `{{ t().section.key }}`. A key that is missing in Arabic stops the build.
+- A text with a value in it is a function in the word files. Mark the value there with `inEnglish`, `inArabic` or `bold` from
+  `marks.ts`, so a name in the other language does not turn the sentence around. A text with bold needs `<app-rich-text>`.
+- **The backend writes its messages only in English.** `server-ar.ts` has the Arabic of each one, and `errorText()` uses it. A
+  new or changed message in the backend needs a line there. Without it the person still sees the message, in English.
+- For the same reason the names inside another row, such as the department of an employee, stay in English: the
+  backend sends only `...Name` there. `nameOf(row)` takes the Arabic name where the backend sends one.
+- Dates: `dateText()`, not the date pipe. Arabic uses the numbers 1 2 3.
+- **Right to left:** write `margin-inline-start`, `inset-inline-end` and `text-align: start`, never left and right. Codes, emails and
+  passwords get `dir="ltr"`.
+- The first time, the page is Arabic when the browser is in Arabic, otherwise English. The choice stays in the browser
+  (`localStorage`), because the backend has no place for it. A script in `index.html` sets it before the page is drawn.
+
+**Dark mode.** The button next to the language. The first time it follows the computer.
+
+- The colours are variables in `src/styles.css`, and `:root[data-theme='dark']` has the dark ones. Never write a colour in a
+  component: it would be right in only one of the two. White words on the green frame are the exception.
+- `--green` is the frame. Green words are `--green-ink` and main buttons are `--button`, because the green of the frame is too dark on a
+  dark page. Red has the same pair: `--late` behind white words, `--late-ink` for red words.
 
 **Words.** Write as you would say it to a colleague.
 
@@ -293,7 +318,8 @@ Only after its endpoints are finished in the backend. Read the real controller f
 5. **Routes:** `features/assets/assets.routes.ts`, then one `loadChildren` entry in `app.routes.ts`.
    Put fixed paths (`new`) before paths with an id (`:id`)
 6. **Access:** the page's key from the backend's `PageKeys.cs` in `PageKey`, and `pageGuard('<key>')` on its route
-7. **Navigation:** one line in `MENU` in `layouts/menu.ts`, with the same key. The bell then opens the page too
+7. **Words:** a section in `core/i18n/en.ts` and in `ar.ts`, and the backend's messages in `server-ar.ts`
+8. **Navigation:** one line in `MENU` in `layouts/menu.ts`, with the same key, and its word in `menu` of the word files. The bell then opens the page too
 
 ## 10. The backend today
 

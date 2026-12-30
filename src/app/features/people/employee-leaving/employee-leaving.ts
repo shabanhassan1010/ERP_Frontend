@@ -1,6 +1,7 @@
 import { formatDate } from '@angular/common';
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { errorText } from '../../../core/http-error';
+import { nameOf, texts } from '../../../core/i18n/language';
 import { Employee, EmployeeStatus, Leaving } from '../../../core/models/employee.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { EmployeeService } from '../../../core/services/employee.service';
@@ -23,14 +24,18 @@ export class EmployeeLeaving implements OnInit {
   private employeeService = inject(EmployeeService);
   private confirm = inject(ConfirmService);
 
+  readonly t = texts;
+  readonly nameOf = nameOf;
+
   // The date of this computer, as text like the server wants it. toISOString() would give the day in London.
   readonly today = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
   leftOn = signal(this.today);
   dateError = computed(() => {
+    const t = texts().employees;
     const { hireDate } = this.employee();
-    if (!this.leftOn()) return 'Enter the last working day.';
-    if (this.leftOn() > this.today) return "The last working day can't be in the future.";
-    if (hireDate && this.leftOn() < hireDate) return "The last working day can't be before the hire date.";
+    if (!this.leftOn()) return t.lastDayMissing;
+    if (this.leftOn() > this.today) return t.lastDayInFuture;
+    if (hireDate && this.leftOn() < hireDate) return t.lastDayBeforeHire;
     return '';
   });
 

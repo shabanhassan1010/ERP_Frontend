@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { texts } from '../../../core/i18n/language';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { Modal } from '../modal/modal';
 
@@ -9,5 +10,6 @@ import { Modal } from '../modal/modal';
   templateUrl: './confirm-dialog.html',
 })
 export class ConfirmDialog {
+  readonly t = texts;
   protected readonly confirm = inject(ConfirmService);
 }

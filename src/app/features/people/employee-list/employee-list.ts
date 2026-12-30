@@ -1,7 +1,7 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { dateText, nameOf, texts } from '../../../core/i18n/language';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_DEPARTMENT_FILTERS, Department } from '../../../core/models/department.model';
 import { DEFAULT_EMPLOYEE_FILTERS, Employee, EmployeeFilters, EmployeeStatus } from '../../../core/models/employee.model';
@@ -11,7 +11,9 @@ import { CompanyService } from '../../../core/services/company.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
+import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
+import { RichText } from '../../../shared/components/rich-text/rich-text';
 import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { ChangePosition } from '../change-position/change-position';
 import { EmployeeForm } from '../employee-form/employee-form';
@@ -25,7 +27,7 @@ type Done = EmployeeStatus & { what: 'added' | 'moved' | 'left' | 'back' };
 // No transfer here: the backend has no endpoint for it yet (HR-04).
 @Component({
   selector: 'app-employee-list',
-  imports: [ChangePosition, DatePipe, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Pager, RowMenu],
+  imports: [ChangePosition, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Names, Pager, RichText, RowMenu],
   templateUrl: './employee-list.html',
 })
 export class EmployeeList implements OnInit {
@@ -37,6 +39,10 @@ export class EmployeeList implements OnInit {
 
   canEdit = this.auth.canEditOrganisation;
   myEmployeeId = this.auth.employeeId; // nobody deactivates themselves
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
+  readonly dateText = dateText;
 
   filters = signal<EmployeeFilters>({ ...DEFAULT_EMPLOYEE_FILTERS });
   items = signal<Employee[]>([]);
