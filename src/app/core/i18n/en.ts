@@ -273,6 +273,34 @@ export const en = {
       "You won't be able to add branches or departments to it. Nothing is deleted, and you can activate it again later.",
   },
 
+  // Another owner for a company.
+  owner: {
+    change: 'Change owner',
+    changeOf: (company: string) => `Change owner of ${n(company)}`,
+    title: (company: string) => `Change the owner of ${n(company)}`,
+    newOwner: 'New owner',
+    noMatch: 'Nobody else in this company matches this search.',
+    nobody: 'Nobody else works in this company. Add the new owner as an employee first.',
+    more: (shown: number, total: number) => `Showing ${shown} of ${total} people. Search to find the rest.`,
+    takesThePlace: (name: string, title: string, department: string) =>
+      `${n(name)} becomes ${n(title)} in ${n(department)}.`,
+    getsNewCode: 'That is another department, so the employee code changes. The old one is kept.',
+    codeStays: 'The employee code stays the same.',
+    day: 'Day of the change',
+    dayHint: (oldOwner: string) => `The last working day of ${n(oldOwner)}.`,
+    dayMissing: 'Enter the day of the change.',
+    dayInFuture: "The day of the change can't be in the future.",
+    dayBeforeHire: "The day of the change can't be before the hire date of the new owner.",
+    oldOwnerLeaves: (name: string) =>
+      `${n(name)} leaves the company, is signed out at once and can't sign in from now on.`,
+    sureTitle: (newOwner: string, company: string) => `Make ${n(newOwner)} the owner of ${n(company)}?`,
+    sureText: (oldOwner: string) =>
+      `${n(oldOwner)} leaves the company and can't sign in any more. You can't undo this: ${n(oldOwner)} can't be activated again while the company has another owner.`,
+    keep: 'Keep the owner',
+    isOwner: (name: string, company: string, code: string) =>
+      `${bold(n(name))} is now the owner of ${n(company)}. The employee code is ${bold(n(code))}.`,
+  },
+
   branches: {
     title: 'Branches',
     add: 'Add branch',

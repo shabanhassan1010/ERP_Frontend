@@ -36,6 +36,8 @@ export const API = {
     one:        (id: number) => `${base}/companies/${id}`,
     activate:   (id: number) => `${base}/companies/${id}/activate`,
     deactivate: (id: number) => `${base}/companies/${id}/deactivate`,
+    ownerChange: (id: number) => `${base}/companies/${id}/owner-change`,
+    owner:      (id: number) => `${base}/companies/${id}/owner`,
   },
   branches: {
     all:        `${base}/branches`,

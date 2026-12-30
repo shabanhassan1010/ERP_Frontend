@@ -9,7 +9,7 @@ import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
 import { RichText } from '../../../shared/components/rich-text/rich-text';
-import { EmployeePicker } from '../employee-picker/employee-picker';
+import { EmployeePicker } from '../../../shared/components/employee-picker/employee-picker';
 
 // Ties a login that was made before its employee record, such as the first HR login, to that record.
 @Component({

@@ -1,3 +1,29 @@
+<!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
+<div role="status">
+  @if (ownerChanged(); as result) {
+    <div class="notice done">
+      <div>
+        <p>
+          <app-rich-text [text]="t().owner.isOwner(nameOf(result.newOwner), result.newOwner.companyName, result.newOwner.employeeCode)" />
+        </p>
+        <p>
+          <app-rich-text [text]="t().employees.hasLeft(nameOf(result.oldOwner), dateText(result.oldOwner.leftOn))" />
+          @if (result.oldOwner.hasLogin) { {{ t().employees.loginDisabled }} }
+        </p>
+        @if (result.movedEmployees.length > 0) {
+          <p>{{ t().employees.haveNewManager }}</p>
+          <ul>
+            @for (person of result.movedEmployees; track person.employeeId) {
+              <li><bdi>{{ person.nameEn }}</bdi>{{ t().comma }}<bdi>{{ person.employeeCode }}</bdi></li>
+            }
+          </ul>
+        }
+      </div>
+      <button type="button" class="link" (click)="ownerChanged.set(null)">{{ t().common.close }}</button>
+    </div>
+  }
+</div>
+
 <div class="page-head">
   <h1>{{ t().companies.title }}</h1>
   @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
@@ -57,13 +83,20 @@
             </td>
             @if (canEdit()) {
               <td class="actions">
-                <button type="button" class="link" [attr.aria-label]="t().list.editOf(nameOf(company))"
-                        (click)="editing.set(company)">{{ t().list.edit }}</button>
-                <button type="button" class="link" [disabled]="busyId() === company.companyId"
-                        [attr.aria-label]="company.isActive ? t().list.deactivateOf(nameOf(company)) : t().list.activateOf(nameOf(company))"
-                        (click)="setActive(company, !company.isActive)">
-                  {{ company.isActive ? t().list.deactivate : t().list.activate }}
-                </button>
+                <app-row-menu [name]="nameOf(company)">
+                  <button type="button" [attr.aria-label]="t().list.editOf(nameOf(company))"
+                          (click)="editing.set(company)">{{ t().list.edit }}</button>
+                  <!-- Nobody works in an inactive company, so it has no owner. -->
+                  @if (company.isActive) {
+                    <button type="button" [attr.aria-label]="t().owner.changeOf(nameOf(company))"
+                            (click)="changingOwner.set(company)">{{ t().owner.change }}</button>
+                  }
+                  <button type="button" [disabled]="busyId() === company.companyId"
+                          [attr.aria-label]="company.isActive ? t().list.deactivateOf(nameOf(company)) : t().list.activateOf(nameOf(company))"
+                          (click)="setActive(company, !company.isActive)">
+                    {{ company.isActive ? t().list.deactivate : t().list.activate }}
+                  </button>
+                </app-row-menu>
               </td>
             }
           </tr>
@@ -77,4 +110,8 @@
 
 @if (editing(); as row) {
   <app-company-form [company]="row === 'new' ? null : row" (saved)="onSaved()" (closed)="editing.set(null)" />
+}
+
+@if (changingOwner(); as company) {
+  <app-change-owner [company]="company" (changed)="onOwnerChanged($event)" (closed)="changingOwner.set(null)" />
 }

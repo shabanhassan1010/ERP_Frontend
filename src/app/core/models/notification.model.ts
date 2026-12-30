@@ -2,7 +2,7 @@
 export interface UserNotification {
   id: number;
   // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT, MANAGER_CHANGED,
-  // TRANSFERRED or LOGIN_STILL_DISABLED today.
+  // TRANSFERRED, COMPANY_OWNER or LOGIN_STILL_DISABLED today.
   // A later one still shows its title and body.
   type: string;
   title: string;
