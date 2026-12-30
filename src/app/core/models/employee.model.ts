@@ -19,6 +19,7 @@ export interface Employee {
   managerName: string | null;
   hasLogin: boolean;
   isActive: boolean;
+  leftOn: string | null; // the last working day. null = works here now
 }
 
 // Somebody that a person with a given job title and department can report to.
@@ -55,21 +56,60 @@ export interface CreatedEmployee {
   movedEmployees: EmployeeName[];
 }
 
+// Somebody who needs a manager, because the person above them changes position or leaves.
+export interface ReportToMove extends EmployeeName {
+  possibleManagers: PossibleManager[];
+}
+
+export interface ReportChoice {
+  employeeId: number;
+  managerEmployeeId: number;
+}
+
 // What will happen when an employee gets a job title in another position. Nothing is saved yet.
 export interface PositionChange {
   newPositionLevel: PositionLevel;
   possibleManagers: PossibleManager[]; // who the person can report to. Never empty
-  reports: (EmployeeName & { possibleManagers: PossibleManager[] })[]; // the people under them today
+  reports: ReportToMove[]; // the people under them today
   waitingEmployees: EmployeeName[]; // they move to this person by themselves
 }
 
 export interface ChangePositionRequest {
   jobTitleId: number;
   managerEmployeeId: number;
-  reports: { employeeId: number; managerEmployeeId: number }[];
+  reports: ReportChoice[];
 }
 
 export interface ChangedPosition {
+  employee: Employee;
+  movedEmployees: EmployeeName[]; // everybody else who has another manager now
+}
+
+// What will happen when an employee leaves the company. Nothing is saved yet.
+export interface Leaving {
+  reports: ReportToMove[];
+}
+
+export interface DeactivateEmployeeRequest {
+  leftOn: string; // the last working day: today or before
+  reports: ReportChoice[];
+}
+
+// What will happen when an employee comes back. Nothing is saved yet.
+export interface Returning {
+  leftOn: string | null;
+  positionLevel: PositionLevel;
+  possibleManagers: PossibleManager[];
+  waitingEmployees: EmployeeName[]; // they move to this person by themselves
+}
+
+export interface ActivateEmployeeRequest {
+  returnedOn: string; // from the last working day to today
+  managerEmployeeId: number;
+}
+
+// The answer of both.
+export interface EmployeeStatus {
   employee: Employee;
   movedEmployees: EmployeeName[]; // everybody else who has another manager now
 }
@@ -82,6 +122,7 @@ export interface EmployeeFilters extends ListFilters {
 
 export const DEFAULT_EMPLOYEE_FILTERS: EmployeeFilters = {
   ...DEFAULT_LIST_FILTERS,
+  isActive: 'true', // the people who work here now. HR looks for somebody who left with the status filter
   companyId: '',
   departmentId: '',
   hasLogin: '',

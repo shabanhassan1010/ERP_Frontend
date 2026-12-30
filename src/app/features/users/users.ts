@@ -38,6 +38,8 @@ export class Users implements OnInit {
 
   // /users?newLoginFor=20: the bell opens the form "Create login" for this employee.
   newLoginFor = input<string>();
+  // /users?loginOf=20: the bell shows the login of this employee, who came back and can't sign in yet.
+  loginOf = input<string>();
 
   readonly roleNames = roleNames; // for the template
 
@@ -69,6 +71,10 @@ export class Users implements OnInit {
     effect(() => {
       const id = Number(this.newLoginFor());
       if (id) untracked(() => this.openFormFor(id));
+    });
+    effect(() => {
+      const id = Number(this.loginOf());
+      if (id) untracked(() => this.showLoginOf(id));
     });
   }
 
@@ -123,21 +129,37 @@ export class Users implements OnInit {
 
   // Every admin gets the message "needs a login", so another one may have been faster.
   private openFormFor(employeeId: number): void {
-    // Out of the address again: a reload must not open the form, and a second click must.
-    const forget = () => this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
-
     this.employeeService
       .getOne(employeeId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (employee) => {
-          forget();
+          this.emptyAddress();
           if (employee.hasLogin) this.toast.info(`${employee.nameEn} already has a login.`);
           else if (!employee.isActive) this.toast.info(`${employee.nameEn} is no longer active, so they don't need a login.`);
           else if (!this.dialogIsOpen()) this.openForm('employee', employee); // never over an open dialog
         },
-        error: forget, // errorInterceptor shows the reason
+        error: () => this.emptyAddress(), // errorInterceptor shows the reason
       });
+  }
+
+  // Only that login in the list, with "Enable" in its row. The server searches by the code.
+  private showLoginOf(employeeId: number): void {
+    this.employeeService
+      .getOne(employeeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (employee) => {
+          this.emptyAddress();
+          this.patchFilters({ search: employee.employeeCode, isActive: '' });
+        },
+        error: () => this.emptyAddress(), // errorInterceptor shows the reason
+      });
+  }
+
+  // After a link of the bell: a reload must not open it again, and a second click must.
+  private emptyAddress(): void {
+    this.router.navigate([], { relativeTo: this.route, replaceUrl: true });
   }
 
   onCreated(user: User): void {

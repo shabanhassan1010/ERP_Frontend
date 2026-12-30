@@ -27,6 +27,12 @@ export class AuthService {
     return session ? readToken(session.accessToken).role : [];
   });
 
+  // null for a login without an employee. HR uses it to know their own row.
+  employeeId = computed(() => {
+    const session = this.session();
+    return session ? readToken(session.accessToken).employeeId : null;
+  });
+
   // Who is signed in and which pages they may open. Empty until authGuard has loaded it.
   private myAccess = signal<MyAccess | null>(null);
   access = this.myAccess.asReadonly();

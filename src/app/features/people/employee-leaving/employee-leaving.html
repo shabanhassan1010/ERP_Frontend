@@ -1,0 +1,49 @@
+<app-modal heading="Deactivate employee" (dismissed)="close()">
+  <!-- novalidate: our own message, and not the one of the browser -->
+  <form class="form" novalidate (submit)="submit($event)">
+    <app-form-error [message]="errorMessage()" />
+
+    <div>
+      <p><strong><bdi>{{ employee().nameEn }}</bdi></strong>, {{ employee().employeeCode }}</p>
+      <p class="muted">
+        <bdi>{{ employee().jobTitleName }}</bdi> in <bdi>{{ employee().departmentName }}</bdi>,
+        <bdi>{{ employee().companyName }}</bdi>
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="leftOn">Last working day</label>
+      <input id="leftOn" class="input" type="date" [min]="employee().hireDate ?? ''" [max]="today" [value]="leftOn()"
+             [disabled]="submitting()" [class.invalid]="dateError()"
+             [attr.aria-describedby]="dateError() ? 'leftOn-error' : null"
+             (change)="leftOn.set($any($event.target).value); touched = true">
+      @if (dateError()) { <span id="leftOn-error" class="field-error">{{ dateError() }}</span> }
+    </div>
+
+    @if (loading()) {
+      <p class="row muted" role="status"><span class="spinner"></span> Checking who this affects…</p>
+    } @else if (canRetry()) {
+      <div><button type="button" class="btn btn-small" (click)="retry()">Try again</button></div>
+    }
+
+    @if (plan(); as leaving) {
+      <app-report-choices [employee]="employee()" [reports]="leaving.reports" [choices]="choices()"
+                          [disabled]="submitting()" [showMissing]="submitted()"
+                          (choicesChange)="choices.set($event); touched = true" />
+
+      <p class="notice">
+        @if (employee().hasLogin) {
+          <bdi>{{ employee().nameEn }}</bdi> is signed out at once and can't sign in from now on.
+        }
+        Nothing is deleted. The record and the employee code stay.
+      </p>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-danger" [disabled]="submitting() || !plan()">
+        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Deactivate }
+      </button>
+    </div>
+  </form>
+</app-modal>

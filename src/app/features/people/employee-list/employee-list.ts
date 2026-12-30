@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_DEPARTMENT_FILTERS, Department } from '../../../core/models/department.model';
-import { ChangedPosition, CreatedEmployee, DEFAULT_EMPLOYEE_FILTERS, Employee, EmployeeFilters } from '../../../core/models/employee.model';
+import { DEFAULT_EMPLOYEE_FILTERS, Employee, EmployeeFilters, EmployeeStatus } from '../../../core/models/employee.model';
 import { DEFAULT_LIST_FILTERS } from '../../../core/models/paged-result.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
@@ -14,11 +14,17 @@ import { ListFiltersBar } from '../../../shared/components/list-filters/list-fil
 import { Pager } from '../../../shared/components/pager/pager';
 import { ChangePosition } from '../change-position/change-position';
 import { EmployeeForm } from '../employee-form/employee-form';
+import { EmployeeLeaving } from '../employee-leaving/employee-leaving';
+import { EmployeeReturning } from '../employee-returning/employee-returning';
 
-// No "Deactivate" and no transfer here: the backend has no endpoint for them yet (HR-04, HR-05).
+// What a dialog has just done. A new employee, another position, leaving and coming back
+// all answer with the employee and the people who have another manager now.
+type Done = EmployeeStatus & { what: 'added' | 'moved' | 'left' | 'back' };
+
+// No transfer here: the backend has no endpoint for it yet (HR-04).
 @Component({
   selector: 'app-employee-list',
-  imports: [ChangePosition, DatePipe, EmployeeForm, ListFiltersBar, Pager],
+  imports: [ChangePosition, DatePipe, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Pager],
   templateUrl: './employee-list.html',
   styleUrl: './employee-list.css',
 })
@@ -27,7 +33,10 @@ export class EmployeeList implements OnInit {
   private companyService = inject(CompanyService);
   private departmentService = inject(DepartmentService);
 
-  canEdit = inject(AuthService).canEditOrganisation;
+  private auth = inject(AuthService);
+
+  canEdit = this.auth.canEditOrganisation;
+  myEmployeeId = this.auth.employeeId; // nobody deactivates themselves
 
   filters = signal<EmployeeFilters>({ ...DEFAULT_EMPLOYEE_FILTERS });
   items = signal<Employee[]>([]);
@@ -35,16 +44,15 @@ export class EmployeeList implements OnInit {
   loading = signal(true);
   errorMessage = signal('');
 
-  // The form dialog: 'new', the row to edit, or null = closed.
+  // The dialogs. null = closed.
   editing = signal<Employee | 'new' | null>(null);
+  moving = signal<Employee | null>(null); // to another position
+  leaving = signal<Employee | null>(null);
+  returning = signal<Employee | null>(null);
 
-  // The last added employee. It stays until HR closes it, because a toast is gone before
+  // The message about the last change. It stays until HR closes it, because a toast is gone before
   // somebody has read the new code and the names of the people who moved.
-  added = signal<CreatedEmployee | null>(null);
-
-  // The dialog "Change position", and what it did. This message stays too.
-  moving = signal<Employee | null>(null);
-  changed = signal<ChangedPosition | null>(null);
+  done = signal<Done | null>(null);
 
   // For the dropdowns of the filters. Inactive ones too: their people can still be looked up.
   companies = signal<Company[]>([]);
@@ -55,7 +63,7 @@ export class EmployeeList implements OnInit {
 
   hasActiveFilters = computed(() => {
     const { search, isActive, companyId, departmentId } = this.filters();
-    return !!(search || isActive || companyId || departmentId);
+    return !!(search || isActive !== DEFAULT_EMPLOYEE_FILTERS.isActive || companyId || departmentId);
   });
 
   private request?: Subscription;
@@ -134,17 +142,12 @@ export class EmployeeList implements OnInit {
   }
 
   // The whole list again, not only one row: the people who moved have another manager now.
-  onCreated(created: CreatedEmployee): void {
-    this.changed.set(null); // one message at a time
-    this.added.set(created);
-    this.onSaved();
-  }
-
-  onChanged(changed: ChangedPosition): void {
-    this.added.set(null);
-    this.changed.set(changed);
+  onDone(what: Done['what'], result: EmployeeStatus): void {
+    this.done.set({ what, ...result });
     this.moving.set(null);
-    this.load();
+    this.leaving.set(null);
+    this.returning.set(null);
+    this.onSaved();
   }
 
   onSaved(): void {

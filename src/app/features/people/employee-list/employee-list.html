@@ -1,14 +1,33 @@
 <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
 <div role="status">
-  @if (added(); as result) {
+  @if (done(); as result) {
     <div class="notice done">
       <div>
         <p>
-          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong> was added. The employee code is
-          <strong>{{ result.employee.employeeCode }}</strong>.
+          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong>
+          @switch (result.what) {
+            @case ('added') {
+              was added. The employee code is <strong>{{ result.employee.employeeCode }}</strong>.
+            }
+            @case ('moved') {
+              is now <bdi>{{ result.employee.jobTitleName }}</bdi> and reports to <bdi>{{ result.employee.managerName }}</bdi>.
+            }
+            @case ('left') {
+              is no longer active. The last working day was {{ result.employee.leftOn | date: 'd MMM y' }}.
+              @if (result.employee.hasLogin) { The login is disabled. }
+            }
+            @case ('back') {
+              is active again and reports to <bdi>{{ result.employee.managerName }}</bdi>.
+              @if (result.employee.hasLogin) { The login stays disabled until the system admin enables it. }
+            }
+          }
         </p>
         @if (result.movedEmployees.length > 0) {
-          <p>These people now report to <bdi>{{ result.employee.nameEn }}</bdi>:</p>
+          @if (result.what === 'added' || result.what === 'back') {
+            <p>These people now report to <bdi>{{ result.employee.nameEn }}</bdi>:</p>
+          } @else {
+            <p>These people have a new manager:</p>
+          }
           <ul>
             @for (person of result.movedEmployees; track person.employeeId) {
               <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
@@ -16,26 +35,7 @@
           </ul>
         }
       </div>
-      <button type="button" class="link" (click)="added.set(null)">Close</button>
-    </div>
-  }
-  @if (changed(); as result) {
-    <div class="notice done">
-      <div>
-        <p>
-          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong> is now <bdi>{{ result.employee.jobTitleName }}</bdi>
-          and reports to <bdi>{{ result.employee.managerName }}</bdi>.
-        </p>
-        @if (result.movedEmployees.length > 0) {
-          <p>These people have a new manager:</p>
-          <ul>
-            @for (person of result.movedEmployees; track person.employeeId) {
-              <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
-            }
-          </ul>
-        }
-      </div>
-      <button type="button" class="link" (click)="changed.set(null)">Close</button>
+      <button type="button" class="link" (click)="done.set(null)">Close</button>
     </div>
   }
 </div>
@@ -113,7 +113,7 @@
           <th>Reports to</th>
           <th>Email</th>
           <th>Hired</th>
-                    <th>Status</th>
+          <th>Status</th>
           @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
         </tr>
       </thead>
@@ -137,8 +137,13 @@
             <td>{{ employee.email || '—' }}</td>
             <td class="nowrap">{{ (employee.hireDate | date: 'd MMM y') || '—' }}</td>
             <td>
-              @if (employee.isActive) { Active } @else { Inactive }
-              @if (employee.isActive && !employee.hasLogin) { <span class="second nowrap">No login yet</span> }
+              @if (employee.isActive) {
+                Active
+                @if (!employee.hasLogin) { <span class="second nowrap">No login yet</span> }
+              } @else {
+                Inactive
+                @if (employee.leftOn) { <span class="second nowrap">Left {{ employee.leftOn | date: 'd MMM y' }}</span> }
+              }
             </td>
             @if (canEdit()) {
               <td class="actions">
@@ -149,6 +154,18 @@
                 }
                 <button type="button" class="link" [attr.aria-label]="'Edit ' + employee.nameEn"
                         (click)="editing.set(employee)">Edit</button>
+                <!-- On its own line: the table is wide already. Not for an owner and not on their own row. -->
+                @if (employee.positionLevel !== 'Owner' && employee.employeeId !== myEmployeeId()) {
+                  <div>
+                    @if (employee.isActive) {
+                      <button type="button" class="link" [attr.aria-label]="'Deactivate ' + employee.nameEn"
+                              (click)="leaving.set(employee)">Deactivate</button>
+                    } @else {
+                      <button type="button" class="link" [attr.aria-label]="'Activate ' + employee.nameEn"
+                              (click)="returning.set(employee)">Activate</button>
+                    }
+                  </div>
+                }
               </td>
             }
           </tr>
@@ -161,10 +178,20 @@
 }
 
 @if (editing(); as row) {
-  <app-employee-form [employee]="row === 'new' ? null : row" (created)="onCreated($event)" (saved)="onSaved()"
+  <app-employee-form [employee]="row === 'new' ? null : row" (created)="onDone('added', $event)" (saved)="onSaved()"
                      (closed)="editing.set(null)" />
 }
 
 @if (moving(); as employee) {
-  <app-change-position [employee]="employee" (changed)="onChanged($event)" (closed)="moving.set(null)" />
+  <app-change-position [employee]="employee" (changed)="onDone('moved', $event)" (closed)="moving.set(null)" />
+}
+
+@if (leaving(); as employee) {
+  <app-employee-leaving [employee]="employee" (left)="onDone('left', $event)" (outdated)="load()"
+                        (closed)="leaving.set(null)" />
+}
+
+@if (returning(); as employee) {
+  <app-employee-returning [employee]="employee" (returned)="onDone('back', $event)" (outdated)="load()"
+                          (closed)="returning.set(null)" />
 }
