@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { errorText } from '../../../core/http-error';
+import { dateText, texts } from '../../../core/i18n/language';
 import { Dashboard } from '../../../core/models/dashboard.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { DashboardService } from '../../../core/services/dashboard.service';
@@ -14,7 +14,7 @@ import { PeoplePart } from '../people-part/people-part';
 // Draws every part that the server sent, and nothing else. There is no check of a role or a position here.
 @Component({
   selector: 'app-dashboard-page',
-  imports: [CompanyNumbersPart, DatePipe, Figures, PeoplePart, RouterLink],
+  imports: [CompanyNumbersPart, Figures, PeoplePart, RouterLink],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
@@ -22,6 +22,8 @@ export class DashboardPage implements OnInit {
   private dashboardService = inject(DashboardService);
   private auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
+
+  readonly t = texts;
 
   dashboard = signal<Dashboard | null>(null);
   loading = signal(false);
@@ -37,14 +39,21 @@ export class DashboardPage implements OnInit {
   logins = computed<Figure[] | null>(() => {
     const logins = this.dashboard()?.logins;
     if (!logins) return null;
+    const t = texts().dashboard;
     return [
-      { label: 'Active', value: logins.active },
-      { label: 'Locked', value: logins.locked, attention: true },
-      { label: 'Disabled', value: logins.disabled },
-      { label: 'First password not changed', value: logins.firstPasswordNotChanged },
-      { label: 'Employees without a login', value: logins.employeesWithoutLogin, attention: true },
+      { label: t.active, value: logins.active },
+      { label: t.locked, value: logins.locked, attention: true },
+      { label: t.disabled, value: logins.disabled },
+      { label: t.firstPassword, value: logins.firstPasswordNotChanged },
+      { label: t.withoutLogin, value: logins.employeesWithoutLogin, attention: true },
     ];
   });
+
+  // "1 to 30 December 2026", or only the day on the first of the month.
+  period({ from, to }: Dashboard): string {
+    const day = dateText(to, 'd MMMM y');
+    return from === to ? day : texts().dashboard.fromTo(dateText(from, 'd'), day);
+  }
 
   ngOnInit(): void {
     this.load();

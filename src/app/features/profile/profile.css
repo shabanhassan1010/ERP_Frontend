@@ -1,10 +1,7 @@
-h1 {
-  text-align: left; /* an Arabic name reads from the right, but starts where every page title starts */
-}
-
 dl {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  column-gap: 0;
   max-width: 620px;
   margin: 18px 0 0;
 }

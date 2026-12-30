@@ -11,28 +11,72 @@
 @font-face { font-family: Mada; font-weight: 200 900; font-display: swap; src: url('/fonts/mada-arabic-wght-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF; }
 
 /* ---------- tokens ---------- */
+/* Never write a colour in a component when it lies on the page: the dark mode only changes the tokens. */
 :root {
-  --green: #1d4d3f;        /* header, main buttons, links */
-  --green-dark: #153a2f;   /* hover, and the open page in the menu */
+  color-scheme: light;     /* what the browser draws itself: scrollbars, check boxes, the calendar of a date */
+
+  --green: #1d4d3f;        /* the metal: header, menu and tabs. White text on it */
+  --green-dark: #153a2f;   /* on the metal: hover, and the open page in the menu */
+  --green-ink: #1d4d3f;    /* green ON the page: links, focus, bars */
   --green-pale: #edf3ef;   /* the row under the mouse */
+  --button: #1d4d3f;
+  --button-hover: #153a2f;
   --buff: #ecc983;         /* folders and new things */
   --buff-dark: #d9ab57;
   --buff-pale: #fbf1da;
+  --on-buff: #222222;      /* text on buff, also in the dark */
 
   --text: #222222;
   --text-2: #5f6663;
   --line: #dfe3e0;
   --field-line: #8d9792;
   --sheet: #ffffff;
+  --field-off: #f1f3f2;    /* a field that can't be changed */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6663' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
 
-  --late: #b3261e;         /* errors and destructive buttons only */
+  --late: #b3261e;         /* text and lines of errors */
   --late-soft: #fbeceb;
+  --late-ink: #7d1a14;     /* text on late-soft */
+  --danger: #b3261e;       /* destructive buttons and error toasts. White text on it */
+  --danger-hover: #8f1c16;
+
+  --shadow: var(--shadow);
+  --backdrop: rgb(21 58 47 / .38);
 
   --font: Mada, 'Segoe UI', sans-serif;
 
   --page-width: 1400px;
   --menu-width: 184px;     /* the side menu; on a small screen it goes under the header */
   --page-side: 32px;
+}
+
+/* The same cabinet in a dark room: the paper is dark, and the metal and the buff stay. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --green: #1b463a;
+  --green-dark: #102e26;
+  --green-ink: #8ccbb2;
+  --green-pale: #222d29;
+  --button: #2c7560;
+  --button-hover: #256350;
+  --buff: #dcb868;
+  --buff-pale: #3a3120;
+
+  --text: #e4e9e6;
+  --text-2: #a4aea9;
+  --line: #313a36;
+  --field-line: #6f7c76;
+  --sheet: #181d1b;
+  --field-off: #232a27;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a4aea9' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+
+  --late: #ff9b90;
+  --late-soft: #40211e;
+  --late-ink: #ffc9c2;
+
+  --shadow: rgb(0 0 0 / .55);
+  --backdrop: rgb(0 0 0 / .55);
 }
 
 /* ---------- base ---------- */
@@ -45,16 +89,17 @@ body {
   color: var(--text);
   font: 400 16px/1.45 var(--font);
 }
+[lang='ar'] body { font-size: 17px; }   /* Arabic letters look smaller than English ones of the same size */
 
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-weight: 650; line-height: 1.25; }
 h1 { font-size: 26px; }
 h2 { font-size: 20px; }
 h3 { font-size: 16px; }
-a { color: var(--green); }
+a { color: var(--green-ink); }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
-:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--green-ink); outline-offset: 2px; }
 
 /* ---------- page ---------- */
 .wrap {
@@ -72,7 +117,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .muted { color: var(--text-2); }
 .small { font-size: 14px; }
 .nowrap { white-space: nowrap; }
-.attention { display: inline-block; padding: 1px 8px; border-radius: 5px; background: var(--buff); color: var(--text); }   /* somebody has to act: "No manager" */
+.attention { display: inline-block; padding: 1px 8px; border-radius: 5px; background: var(--buff); color: var(--on-buff); }   /* somebody has to act: "No manager" */
 
 /* ---------- buttons ---------- */
 .btn {
@@ -81,18 +126,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border: 1px solid var(--field-line); background: var(--sheet); color: var(--text);
   font: 600 16px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.btn:hover:not(:disabled) { border-color: var(--green); background: var(--green-pale); }
+.btn:hover:not(:disabled) { border-color: var(--green-ink); background: var(--green-pale); }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn-main { border-color: var(--green); background: var(--green); color: #fff; }
-.btn-main:hover:not(:disabled) { background: var(--green-dark); }
-.btn-danger { background: var(--late); border-color: var(--late); color: #fff; }
-.btn-danger:hover:not(:disabled) { background: #8f1c16; border-color: #8f1c16; }
+.btn-main { border-color: var(--button); background: var(--button); color: #fff; }
+.btn-main:hover:not(:disabled) { border-color: var(--button-hover); background: var(--button-hover); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
 .btn-quiet { border-color: transparent; background: none; }
 .btn-small { min-height: 32px; padding: 0 12px; font-size: 15px; }
 
 /* A button that reads as a link: in a table row, or next to a label. */
 .link {
-  padding: 4px 0; border: 0; background: none; color: var(--green);
+  padding: 4px 0; border: 0; background: none; color: var(--green-ink);
   font: 500 15px/1.4 var(--font); cursor: pointer; white-space: nowrap;
 }
 .link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
@@ -110,14 +155,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .input::placeholder { color: var(--text-2); opacity: 1; }
 select.input {
   appearance: none; padding-inline-end: 34px; text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6663' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-image: var(--select-arrow);
   background-repeat: no-repeat; background-position: right 12px center;
 }
+[dir='rtl'] select.input { background-position-x: left 12px; }
+[dir='rtl'] .input[dir='auto']:placeholder-shown { direction: rtl; }   /* an empty search box has no text to take its direction from */
+[dir='rtl'] .input[dir='ltr'] { text-align: right; }   /* a code or an email reads from the left, but stands under its Arabic label */
 .input.filter { width: auto; max-width: 100%; }   /* a dropdown in the row above a list */
 textarea.input { min-height: 110px; resize: vertical; }
-.input:focus { outline: 2px solid var(--green); outline-offset: -1px; border-color: var(--green); }
+.input:focus { outline: 2px solid var(--green-ink); outline-offset: -1px; border-color: var(--green-ink); }
 .input.invalid { border-color: var(--late); }
-.input:disabled { background-color: #f1f3f2; color: var(--text-2); }
+.input:disabled { background-color: var(--field-off); color: var(--text-2); }
 .field-error { color: var(--late); font-size: 15px; font-weight: 500; }
 .field-hint { color: var(--text-2); font-size: 15px; }
 
@@ -134,7 +182,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table-wrap { position: relative; margin-inline: -10px; overflow-x: auto; container: table / inline-size; }   /* the lines reach a little past the text */
 .table-wrap[aria-busy='true'] { opacity: .55; }
 .table { width: 100%; border-collapse: collapse; }
-.table th, .table td { padding: 9px 20px 9px 0; border-bottom: 1px solid var(--line); text-align: start; }
+.table th, .table td { padding-block: 9px; padding-inline: 0 20px; border-bottom: 1px solid var(--line); text-align: start; }
 .table th { white-space: nowrap; font-weight: 500; font-size: 15px; color: var(--text-2); }
 .table td { vertical-align: top; }
 .table th:first-child, .table td:first-child { padding-inline-start: 10px; }
@@ -147,15 +195,16 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table .actions { text-align: end; white-space: nowrap; }
 
 /* When a table is still wider than the page, the other columns slide under the buttons and the buttons stay in sight.
-   The fade at their left is white on white, so it only shows then. */
+   The fade beside them has the colour of the page, so it only shows then. */
 .table .actions, .table th:last-child:has(.visually-hidden) { position: sticky; inset-inline-end: 0; z-index: 1; background: var(--sheet); }
 .table tbody tr:hover .actions { background: var(--green-pale); }
 .table .actions { padding-inline-start: 12px; }
 .table .actions::before {
   content: ''; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 16px;
-  background: linear-gradient(to left, var(--sheet), transparent); pointer-events: none;
+  --fade: var(--sheet); background: linear-gradient(to left, var(--fade), transparent); pointer-events: none;
 }
-.table tbody tr:hover .actions::before { background: linear-gradient(to left, var(--green-pale), transparent); }
+.table tbody tr:hover .actions::before { --fade: var(--green-pale); }
+[dir='rtl'] .table .actions::before { background: linear-gradient(to right, var(--fade), transparent); }
 .table .link { padding: 0; font-size: inherit; line-height: inherit; }
 .table .link + .link { min-width: 82px; margin-inline-start: 16px; text-align: start; }   /* so Edit stays in one line above Activate and Deactivate */
 @container table (max-width: 600px) {
@@ -165,7 +214,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 /* The list that "Actions" opens (<app-row-menu>). */
 .row-menu {
   inset: auto; min-width: 176px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--sheet); color: var(--text); box-shadow: 0 6px 24px rgb(21 58 47 / .22);
+  background: var(--sheet); color: var(--text); box-shadow: 0 6px 24px var(--shadow);
 }
 .row-menu button {
   display: block; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 5px;
@@ -176,15 +225,14 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table .off td { color: var(--text-2); }
 .table .off .main { font-weight: 400; }
 
-/* English from the left and Arabic from the right, like the two sides of a letterhead. */
+/* English at one side and Arabic at the other, like a letterhead (<app-names>). */
 .names { display: flex; justify-content: space-between; gap: 4px 28px; max-width: 460px; }
-.names [lang='ar'] { text-align: right; }
-.table [lang='ar'] { font-size: 17px; }   /* Arabic letters look smaller than English ones of the same size */
+.table [lang='ar'] { font-size: 17px; }
 
 /* ---------- messages and states ---------- */
 .notice { padding: 12px 16px; border-radius: 6px; background: var(--buff-pale); }
 .notice ul { margin-top: 4px; padding-inline-start: 20px; list-style: disc; }
-.notice-error { background: var(--late-soft); color: #7d1a14; }
+.notice-error { background: var(--late-soft); color: var(--late-ink); }
 
 /* A message that stays until the person closes it, such as "the login is ready". */
 .done { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px; }
@@ -201,6 +249,10 @@ textarea.input { min-height: 110px; resize: vertical; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* A name in the other language reads from its own side, but stands where the rest of the page starts. */
+.table [dir='auto'], .input[dir='auto'], h1[dir='auto'], h2[dir='auto'], h3[dir='auto'] { text-align: left; }
+[dir='rtl'] :is(.table [dir='auto'], .input[dir='auto'], h1[dir='auto'], h2[dir='auto'], h3[dir='auto']) { text-align: right; }
+
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 700px) {
@@ -208,7 +260,6 @@ textarea.input { min-height: 110px; resize: vertical; }
   .page-head:has(.btn + .btn) .spacer { flex-basis: 100%; }   /* two buttons go under the title */
   .page-head h1, .page-head .count { font-size: 23px; }
   .names { flex-direction: column; }
-  .names [lang='ar'] { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }

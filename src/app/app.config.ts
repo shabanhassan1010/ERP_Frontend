@@ -1,10 +1,12 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding, withNavigationErrorHandler } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { errorInterceptor } from './core/interceptors/error-interceptor';
+import { texts } from './core/i18n/language';
+import { PageTitle } from './core/i18n/page-title';
 import { AuthService } from './core/services/auth.service';
 import { ToastService } from './core/services/toast.service';
 
@@ -22,11 +24,12 @@ export const appConfig: ApplicationConfig = {
     // withComponentInputBinding: the :id in a route arrives as the component's id input.
     // withNavigationErrorHandler: the code of a page is a file from the web server. When it can't be
     // loaded, a click on the menu would do nothing at all.
+    { provide: TitleStrategy, useExisting: PageTitle },
     provideRouter(
       routes,
       withComponentInputBinding(),
       withNavigationErrorHandler(() =>
-        inject(ToastService).error("Couldn't open this page. Check your connection, then reload the page."),
+        inject(ToastService).error(texts().errors.pageNotLoaded),
       ),
     ),
   ],

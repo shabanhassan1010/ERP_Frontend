@@ -1,20 +1,20 @@
 <div class="field">
   @if (managers().length === 1) {
-    <span class="field-label">Reports to</span>
-    <p><bdi>{{ managers()[0].nameEn }}</bdi>, {{ managers()[0].employeeCode }} ({{ managers()[0].positionLevel }})</p>
+    <span class="field-label">{{ t().common.reportsTo }}</span>
+    <p>{{ personText(managers()[0]) }} ({{ t().positions[managers()[0].positionLevel] }})</p>
   } @else {
-    <label for="managerId">Reports to</label>
+    <label for="managerId">{{ t().common.reportsTo }}</label>
     <select id="managerId" class="input" [disabled]="disabled()" [class.invalid]="showMissing() && !managerId()"
             (change)="managerId.set($any($event.target).value)">
-      <option value="">Choose a person</option>
+      <option value="">{{ t().form.choosePerson }}</option>
       @for (manager of managers(); track manager.employeeId) {
         <option [value]="manager.employeeId" [selected]="managerId() === '' + manager.employeeId">
-          {{ manager.nameEn }}, {{ manager.employeeCode }} ({{ manager.positionLevel }})
+          {{ personText(manager) }} ({{ t().positions[manager.positionLevel] }})
         </option>
       }
     </select>
     @if (showMissing() && !managerId()) {
-      <span class="field-error">Choose who this person reports to.</span>
+      <span class="field-error">{{ t().employees.managerMissing }}</span>
     }
   }
 </div>

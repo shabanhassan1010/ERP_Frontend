@@ -1,27 +1,24 @@
 <h2 dir="auto">{{ title() }}</h2>
 
 @if (companies().length === 0) {
-  <p class="muted">There are no active companies yet.</p>
+  <p class="muted">{{ t().dashboard.noCompanies }}</p>
 } @else {
   <app-figures [items]="figures()" />
 
   @if (withoutHireDate(); as count) {
-    <p class="muted hire-date">
-      Joined is counted from the hire date.
-      {{ count === 1 ? '1 person has none' : count + ' people have none' }}, so this number can be too low.
-    </p>
+    <p class="muted hire-date">{{ t().dashboard.noHireDate(count) }}</p>
   }
 
   <div class="table-wrap">
     <table class="table" [attr.aria-label]="title()">
       <thead>
         <tr>
-          <th>Department</th>
-          <th>Manager</th>
-          <th class="number supervisors">Supervisors</th>
-          <th>People</th>
-          <th class="number">Joined</th>
-          <th class="number">Left</th>
+          <th>{{ t().common.department }}</th>
+          <th>{{ t().dashboard.manager }}</th>
+          <th class="number supervisors">{{ t().dashboard.supervisors }}</th>
+          <th>{{ t().dashboard.people }}</th>
+          <th class="number">{{ t().dashboard.joined }}</th>
+          <th class="number">{{ t().dashboard.left }}</th>
         </tr>
       </thead>
       @for (company of companies(); track company.companyId) {
@@ -44,7 +41,7 @@
                 @if (department.managerName) {
                   <span dir="auto">{{ department.managerName }}</span>
                 } @else {
-                  <span class="attention">No manager</span>
+                  <span class="attention">{{ t().dashboard.noManager }}</span>
                 }
               </td>
               <td class="number supervisors">{{ department.supervisors }}</td>
@@ -56,12 +53,12 @@
               </td>
               <td class="number">
                 {{ department.joined }}
-                @if (department.withoutHireDate; as count) { <span class="second">{{ count }} without hire date</span> }
+                @if (department.withoutHireDate; as count) { <span class="second">{{ t().dashboard.withoutHireDate(count) }}</span> }
               </td>
               <td class="number">{{ department.left }}</td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="muted">No active departments yet.</td></tr>
+            <tr><td colspan="6" class="muted">{{ t().dashboard.noDepartments }}</td></tr>
           }
         </tbody>
       }

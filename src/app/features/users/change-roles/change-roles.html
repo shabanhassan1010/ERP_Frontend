@@ -1,40 +1,40 @@
-<app-modal heading="Change roles" (dismissed)="close()">
+<app-modal [heading]="t().users.changeRoles" (dismissed)="close()">
   <form class="form" (submit)="submit($event)">
     <app-form-error [message]="errorMessage()" />
 
     <p class="muted">
-      For the login <strong>{{ user().userName }}</strong>@if (user().employeeName) {, used by <bdi>{{ user().employeeName }}</bdi>}.
-      The change works at once. They don't have to sign in again.
+      <app-rich-text [text]="t().users.forLogin(user().userName, user().employeeName)" />
+      {{ t().users.rolesText }}
     </p>
 
     <fieldset [attr.aria-describedby]="roles().length === 0 ? 'roles-error' : null">
-      <legend class="field-label">Roles</legend>
+      <legend class="field-label">{{ t().users.roles }}</legend>
 
       <label>
         <input id="systemAdmin" type="checkbox" [checked]="systemAdmin()" (change)="systemAdmin.set($any($event.target).checked)">
         <span>
-          System administrator
-          <span class="field-hint">Creates logins, changes roles and resets passwords.</span>
+          {{ t().roles.SystemAdmin }}
+          <span class="field-hint">{{ t().users.systemAdminHint }}</span>
         </span>
       </label>
 
       <label>
         <input id="hrAdmin" type="checkbox" [checked]="hrAdmin()" (change)="hrAdmin.set($any($event.target).checked)">
         <span>
-          HR administrator
-          <span class="field-hint">Sets up companies, departments and job titles, and adds employees.</span>
+          {{ t().roles.HrAdmin }}
+          <span class="field-hint">{{ t().users.hrAdminHint }}</span>
         </span>
       </label>
 
       <label class="fixed">
         <input id="employeeRole" type="checkbox" disabled [checked]="user().employeeId !== null">
         <span>
-          Employee
+          {{ t().roles.Employee }}
           <span class="field-hint">
             @if (user().employeeId !== null) {
-              Always on, because this login belongs to an employee.
+              {{ t().users.employeeRoleOn }}
             } @else {
-              Comes by itself when you link this login to an employee.
+              {{ t().users.employeeRoleOff }}
             }
           </span>
         </span>
@@ -42,13 +42,13 @@
     </fieldset>
 
     @if (roles().length === 0) {
-      <span id="roles-error" class="field-error" role="alert">Choose at least one role.</span>
+      <span id="roles-error" class="field-error" role="alert">{{ t().users.roleMissing }}</span>
     }
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting() || roles().length === 0">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Save roles }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().users.saveRoles }} }
       </button>
     </div>
   </form>

@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { texts } from '../../../core/i18n/language';
 import { CompanyNumbers } from '../../../core/models/dashboard.model';
 import { Figure, Figures } from '../figures/figures';
 
@@ -11,6 +12,8 @@ import { Figure, Figures } from '../figures/figures';
   styleUrl: './company-numbers.css',
 })
 export class CompanyNumbersPart {
+  readonly t = texts;
+
   heading = input.required<string>(); // for more than one company. One company has its own name
   companies = input.required<CompanyNumbers[]>();
 
@@ -18,12 +21,15 @@ export class CompanyNumbersPart {
   title = computed(() => (this.single() ? this.companies()[0].companyName : this.heading()));
 
   // The server counts each company. The sum over all of them is made here.
-  figures = computed<Figure[]>(() => [
-    { label: 'People', value: this.sum('employees') },
-    { label: 'Joined this month', value: this.sum('joined') },
-    { label: 'Left this month', value: this.sum('left') },
-    { label: 'Departments without a manager', value: this.sum('departmentsWithoutManager'), attention: true },
-  ]);
+  figures = computed<Figure[]>(() => {
+    const t = texts().dashboard;
+    return [
+      { label: t.people, value: this.sum('employees') },
+      { label: t.joinedThisMonth, value: this.sum('joined') },
+      { label: t.leftThisMonth, value: this.sum('left') },
+      { label: t.withoutManager, value: this.sum('departmentsWithoutManager'), attention: true },
+    ];
+  });
 
   withoutHireDate = computed(() => this.sum('withoutHireDate'));
 

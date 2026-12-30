@@ -3,6 +3,7 @@ import { Component, DestroyRef, inject, input, OnInit, signal } from '@angular/c
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { errorText } from '../../../core/http-error';
+import { texts } from '../../../core/i18n/language';
 import { DepartmentPeople } from '../../../core/models/dashboard.model';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { PeoplePart } from '../people-part/people-part';
@@ -14,6 +15,7 @@ import { PeoplePart } from '../people-part/people-part';
   templateUrl: './department-page.html',
 })
 export class DepartmentPage implements OnInit {
+  readonly t = texts;
   private dashboardService = inject(DashboardService);
   private destroyRef = inject(DestroyRef);
 

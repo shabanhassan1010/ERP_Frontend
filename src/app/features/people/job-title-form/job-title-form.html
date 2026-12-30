@@ -1,47 +1,47 @@
-<app-modal [heading]="jobTitle() ? 'Edit job title' : 'Add job title'" (dismissed)="close()">
+<app-modal [heading]="jobTitle() ? t().jobTitles.edit : t().jobTitles.add" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
     <div class="pair">
       <div class="field">
-        <label for="nameEn">English name</label>
-        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+        <label for="nameEn">{{ t().form.nameEn }}</label>
+        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
                [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
         @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">Enter a name in English, up to 100 characters.</span>
+          <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
         <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
                [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
         @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">Keep it under 100 characters.</span>
+          <span class="field-error">{{ t().form.nameArInvalid(100) }}</span>
         }
       </div>
     </div>
 
     <div class="field">
-      <label for="positionLevel">Position</label>
+      <label for="positionLevel">{{ t().common.position }}</label>
       <select id="positionLevel" class="input" formControlName="positionLevel"
               [class.invalid]="form.controls.positionLevel.touched && form.controls.positionLevel.invalid">
-        <option value="">Choose a position</option>
+        <option value="">{{ t().jobTitles.choosePosition }}</option>
         @for (level of positionLevels; track level) {
-          <option [value]="level">{{ level }}</option>
+          <option [value]="level">{{ t().positions[level] }}</option>
         }
       </select>
       @if (form.controls.positionLevel.touched && form.controls.positionLevel.invalid) {
-        <span class="field-error">Choose the position.</span>
+        <span class="field-error">{{ t().jobTitles.positionMissing }}</span>
       } @else {
-        <span class="field-hint">This decides who people with this title report to. You can't change it once someone has the title.</span>
+        <span class="field-hint">{{ t().jobTitles.positionHint }}</span>
       }
     </div>
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { {{ jobTitle() ? 'Save changes' : 'Add job title' }} }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ jobTitle() ? t().common.saveChanges : t().jobTitles.add }} }
       </button>
     </div>
   </form>

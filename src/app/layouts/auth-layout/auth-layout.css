@@ -1,4 +1,4 @@
-/* The drawing at the left, the form at the right. */
+/* The drawing at the left and the form at the right. In Arabic the other way around. */
 .page {
   display: grid;
   grid-template-columns: 11fr 9fr;
@@ -11,6 +11,11 @@
   width: 100%;
   height: 100vh;
   background: var(--green);
+  direction: ltr; /* the words stand on the tabs, and the drawing does not turn around */
+}
+
+:host-context([data-theme='dark']) .cabinet {
+  filter: brightness(.82);
 }
 
 .cabinet text {
@@ -19,7 +24,7 @@
 }
 
 .cabinet .name {
-  fill: var(--text);
+  fill: #222;
   font-weight: 750;
   font-size: 27px;
 }
@@ -27,11 +32,19 @@
 .drawer { fill: #2b6453; }
 .handle { fill: var(--green-dark); }
 
+app-display-options {
+  --display-hover: var(--green-pale);
+
+  justify-self: end;
+  color: var(--green-ink);
+}
+
 main {
   display: grid;
+  grid-template-rows: auto 1fr;
   align-items: center;
   justify-items: center;
-  padding: 48px 40px;
+  padding: 20px 32px 68px;
 }
 
 /* The outlet is an empty element before the page. It would take a row of the grid. */
@@ -53,6 +66,7 @@ router-outlet {
 
   main {
     align-items: start;
-    padding: 32px 20px;
+    gap: 12px;
+    padding: 12px 20px 32px;
   }
 }

@@ -110,3 +110,19 @@ main {
     max-width: 14ch;
   }
 }
+
+/* On a phone the header stays two rows. The name is on the profile page. */
+@media (max-width: 480px) {
+  .person {
+    display: none;
+  }
+
+  .menu {
+    flex-basis: calc(100% + 16px);
+    margin-inline: -8px;
+  }
+
+  .menu a {
+    padding-inline: 8px;
+  }
+}

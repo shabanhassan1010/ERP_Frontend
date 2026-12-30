@@ -1,52 +1,52 @@
-<app-modal [heading]="branch() ? 'Edit branch' : 'Add branch'" (dismissed)="close()">
+<app-modal [heading]="branch() ? t().branches.edit : t().branches.add" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
     @if (branch(); as current) {
       <!-- It never moves to another company, so there is nothing to choose. -->
-      <p><span class="muted">Company:</span>&ngsp;<span dir="auto">{{ current.companyName }}</span></p>
+      <p><span class="muted">{{ t().common.company }}:</span>&ngsp;<span dir="auto">{{ current.companyName }}</span></p>
     } @else {
       <div class="field">
-        <label for="companyId">Company</label>
+        <label for="companyId">{{ t().common.company }}</label>
         <select id="companyId" class="input" formControlName="companyId"
                 [class.invalid]="form.controls.companyId.touched && form.controls.companyId.invalid">
-          <option value="">Choose a company</option>
+          <option value="">{{ t().form.chooseCompany }}</option>
           @for (company of companies(); track company.companyId) {
-            <option [value]="company.companyId">{{ company.nameEn }}</option>
+            <option [value]="company.companyId">{{ nameOf(company) }}</option>
           }
         </select>
         @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
-          <span class="field-error">Choose the company.</span>
+          <span class="field-error">{{ t().form.companyMissing }}</span>
         } @else {
-          <span class="field-hint">You can't change this later.</span>
+          <span class="field-hint">{{ t().form.cantChangeLater }}</span>
         }
       </div>
     }
 
     <div class="pair">
       <div class="field">
-        <label for="nameEn">English name</label>
-        <input id="nameEn" class="input" formControlName="nameEn" autocomplete="off"
+        <label for="nameEn">{{ t().form.nameEn }}</label>
+        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
                [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
         @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">Enter a name in English, up to 150 characters.</span>
+          <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
         }
       </div>
 
       <div class="field">
-        <label for="nameAr">Arabic name <span class="optional">(optional)</span></label>
+        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
         <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
                [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
         @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">Keep it under 150 characters.</span>
+          <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
         }
       </div>
     </div>
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> Saving… } @else { {{ branch() ? 'Save changes' : 'Add branch' }} }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ branch() ? t().common.saveChanges : t().branches.add }} }
       </button>
     </div>
   </form>

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../core/http-error';
+import { nameOf, serverText, texts } from '../../core/i18n/language';
 import { roleNames } from '../../core/models/auth.model';
 import { Employee } from '../../core/models/employee.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../core/models/paged-result.model';
@@ -14,6 +15,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { UserService } from '../../core/services/user.service';
 import { ListFiltersBar } from '../../shared/components/list-filters/list-filters';
 import { Pager } from '../../shared/components/pager/pager';
+import { RichText } from '../../shared/components/rich-text/rich-text';
 import { RowMenu } from '../../shared/components/row-menu/row-menu';
 import { ChangeRoles } from './change-roles/change-roles';
 import { LinkEmployee } from './link-employee/link-employee';
@@ -23,7 +25,7 @@ import { ResetPassword } from './reset-password/reset-password';
 // The list of logins, and everything that an admin does with one. A login is never deleted, only disabled.
 @Component({
   selector: 'app-users',
-  imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword, RowMenu],
+  imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword, RichText, RowMenu],
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
@@ -42,7 +44,9 @@ export class Users implements OnInit {
   // /users?loginOf=20: the bell shows the login of this employee, who came back and can't sign in yet.
   loginOf = input<string>();
 
-  readonly roleNames = roleNames; // for the template
+  // For the template.
+  readonly t = texts;
+  readonly roleNames = roleNames;
 
   filters = signal<ListFilters>({ ...DEFAULT_LIST_FILTERS });
   items = signal<User[]>([]);
@@ -136,8 +140,8 @@ export class Users implements OnInit {
       .subscribe({
         next: (employee) => {
           this.emptyAddress();
-          if (employee.hasLogin) this.toast.info(`${employee.nameEn} already has a login.`);
-          else if (!employee.isActive) this.toast.info(`${employee.nameEn} is no longer active, so they don't need a login.`);
+          if (employee.hasLogin) this.toast.info(texts().users.hasLogin(nameOf(employee)));
+          else if (!employee.isActive) this.toast.info(texts().users.notActive(nameOf(employee)));
           else if (!this.dialogIsOpen()) this.openForm('employee', employee); // never over an open dialog
         },
         error: () => this.emptyAddress(), // errorInterceptor shows the reason
@@ -200,11 +204,12 @@ export class Users implements OnInit {
 
   async setEnabled(user: User, isEnabled: boolean): Promise<void> {
     if (!isEnabled) {
+      const t = texts().users;
       const sure = await this.confirm.ask({
-        title: `Disable the login of ${user.employeeName ?? user.userName}?`,
-        message: "They are signed out at once and can't sign in until you enable the login again. Nothing is deleted.",
-        confirmText: 'Disable login',
-        cancelText: 'Keep it on',
+        title: t.disableTitle(user.employeeName ?? user.userName),
+        message: t.disableText,
+        confirmText: t.disableConfirm,
+        cancelText: t.keepOn,
         danger: true,
       });
       if (!sure) return;
@@ -215,7 +220,7 @@ export class Users implements OnInit {
       next: (response) => {
         // Only this row changes, so it stays in its place and the admin sees the new status.
         this.items.update((items) => items.map((item) => (item.id === user.id ? response.data : item)));
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.busyId.set(null);
       },
       error: () => this.busyId.set(null), // errorInterceptor shows the reason

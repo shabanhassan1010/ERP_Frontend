@@ -1,10 +1,10 @@
-import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
 import { catchError, EMPTY, filter, fromEvent, merge, Subject, Subscription, switchMap, timer } from 'rxjs';
 import { errorText } from '../../core/http-error';
+import { dateText, serverText, texts } from '../../core/i18n/language';
 import { UserNotification } from '../../core/models/notification.model';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
@@ -19,7 +19,6 @@ const PAGE_SIZE = 20;
 // first password is changed) and stops at sign-out, together with the layout.
 @Component({
   selector: 'app-notification-bell',
-  imports: [DatePipe],
   templateUrl: './notification-bell.html',
   styleUrl: './notification-bell.css',
   host: {
@@ -35,9 +34,12 @@ export class NotificationBell {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private bell = viewChild.required<ElementRef<HTMLButtonElement>>('bell');
 
+  readonly t = texts;
+  readonly serverText = serverText;
+
   unread = signal(0);
   badge = computed(() => (this.unread() > 99 ? '99+' : String(this.unread())));
-  label = computed(() => (this.unread() ? `Notifications, ${this.unread()} not read` : 'Notifications'));
+  label = computed(() => texts().bell.label(this.unread()));
 
   isOpen = signal(false);
   items = signal<UserNotification[]>([]);
@@ -83,14 +85,16 @@ export class NotificationBell {
   }
 
   // "Today, 2:30 PM" is quicker to read than a date. The year shows only when it is another one.
-  timeFormat(createdAt: string): string {
+  timeText(createdAt: string): string {
+    const t = texts().bell;
     const date = new Date(createdAt);
     const today = new Date();
     const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
 
-    if (date.toDateString() === today.toDateString()) return "'Today,' h:mm a";
-    if (date.toDateString() === yesterday.toDateString()) return "'Yesterday,' h:mm a";
-    return date.getFullYear() === today.getFullYear() ? 'd MMM, h:mm a' : 'd MMM y, h:mm a';
+    if (date.toDateString() === today.toDateString()) return `${t.today} ${dateText(createdAt, 'h:mm a')}`;
+    if (date.toDateString() === yesterday.toDateString()) return `${t.yesterday} ${dateText(createdAt, 'h:mm a')}`;
+    const day = date.getFullYear() === today.getFullYear() ? 'd MMM' : 'd MMM y';
+    return `${dateText(createdAt, day)}${t.comma} ${dateText(createdAt, 'h:mm a')}`;
   }
 
   toggle(): void {

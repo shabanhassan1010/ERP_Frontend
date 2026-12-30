@@ -2,13 +2,16 @@ import { Component, input, inject, model, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, texts } from '../../../core/i18n/language';
 import { DEFAULT_EMPLOYEE_FILTERS, Employee } from '../../../core/models/employee.model';
 import { EmployeeService } from '../../../core/services/employee.service';
+import { RichText } from '../../../shared/components/rich-text/rich-text';
 
 // Choose one active employee who has no login yet. A search and not a dropdown: at the first setup
 // everybody in the company is in this list, and a dropdown can hold only 100.
 @Component({
   selector: 'app-employee-picker',
+  imports: [RichText],
   templateUrl: './employee-picker.html',
   styleUrl: './employee-picker.css',
 })
@@ -17,6 +20,9 @@ export class EmployeePicker implements OnInit {
   missing = input(false); // the form was sent without a choice
 
   private employeeService = inject(EmployeeService);
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   search = signal('');
   employees = signal<Employee[]>([]);

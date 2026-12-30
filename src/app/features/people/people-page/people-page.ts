@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { texts } from '../../../core/i18n/language';
 
 // The tabs. The title is in each list. Each tab is its own address, so a reload or a shared link opens the same list.
 // The order is the order of the first setup: an employee needs a company, a department and a job title.
@@ -10,11 +11,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './people-page.css',
 })
 export class PeoplePage {
+  readonly t = texts;
   readonly tabs = [
-    { path: 'companies', label: 'Companies' },
-    { path: 'branches', label: 'Branches' },
-    { path: 'departments', label: 'Departments' },
-    { path: 'job-titles', label: 'Job titles' },
-    { path: 'employees', label: 'Employees' },
-  ];
+    { path: 'companies', title: 'companies' },
+    { path: 'branches', title: 'branches' },
+    { path: 'departments', title: 'departments' },
+    { path: 'job-titles', title: 'jobTitles' },
+    { path: 'employees', title: 'employees' },
+  ] as const;
 }

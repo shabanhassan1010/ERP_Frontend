@@ -8,13 +8,13 @@
   @if (unread()) { <span class="badge" aria-hidden="true">{{ badge() }}</span> }
 </button>
 
-<section id="notifications" class="panel" aria-label="Notifications" [hidden]="!isOpen()">
+<section id="notifications" class="panel" [attr.aria-label]="t().bell.title" [hidden]="!isOpen()">
   @if (isOpen()) {
     <div class="row head">
-      <h2>Notifications</h2>
+      <h2>{{ t().bell.title }}</h2>
       <span class="spacer"></span>
       @if (unread()) {
-        <button type="button" class="link" (click)="markAllRead()">Mark all as read</button>
+        <button type="button" class="link" (click)="markAllRead()">{{ t().bell.markAllRead }}</button>
       }
     </div>
 
@@ -24,30 +24,30 @@
           @for (item of items(); track item.id) {
             <li>
               <button type="button" class="message" [class.unread]="!item.readAt" (click)="open(item)">
-                <!-- No dir="auto": the server writes English sentences, and a name in Arabic at the start would turn them around. -->
-                <span class="title">{{ item.title }}</span>
-                @if (item.body) { <span class="text">{{ item.body }}</span> }
+                <!-- No dir="auto": a sentence that starts with a name in the other language would turn around. -->
+                <span class="title">{{ serverText(item.title) }}</span>
+                @if (item.body) { <span class="text">{{ serverText(item.body) }}</span> }
                 <span class="time">
-                  {{ item.createdAt | date: timeFormat(item.createdAt) }}
-                  @if (!item.readAt) { <span class="visually-hidden">, not read</span> }
+                  {{ timeText(item.createdAt) }}
+                  @if (!item.readAt) { <span class="visually-hidden">{{ t().bell.notRead }}</span> }
                 </span>
               </button>
             </li>
           }
         </ul>
       } @else if (!loading() && !errorMessage()) {
-        <p class="empty">No notifications yet.</p>
+        <p class="empty">{{ t().bell.empty }}</p>
       }
 
       @if (errorMessage()) {
         <div class="notice notice-error" role="alert">
-          <p>Couldn't load your notifications. {{ errorMessage() }}</p>
-          <button type="button" class="btn btn-small" (click)="load()">Try again</button>
+          <p>{{ t().bell.loadFailed(errorMessage()) }}</p>
+          <button type="button" class="btn btn-small" (click)="load()">{{ t().common.tryAgain }}</button>
         </div>
       } @else if (loading()) {
-        <p class="empty"><span class="spinner"></span> <span class="visually-hidden">Loading notifications…</span></p>
+        <p class="empty"><span class="spinner"></span> <span class="visually-hidden">{{ t().bell.loading }}</span></p>
       } @else if (hasMore()) {
-        <button type="button" class="link older" (click)="load()">Show older</button>
+        <button type="button" class="link older" (click)="load()">{{ t().bell.older }}</button>
       }
     </div>
   }

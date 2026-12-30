@@ -1,35 +1,35 @@
-<h1>Sign in to ERP</h1>
+<h1>{{ t().signIn.title }}</h1>
 
 <form [formGroup]="form" (ngSubmit)="submit()">
   <app-form-error [message]="errorMessage()" />
 
   <div class="field">
-    <label for="userNameOrEmail">User name or email</label>
-    <input id="userNameOrEmail" class="input" formControlName="userNameOrEmail" autocomplete="username"
+    <label for="userNameOrEmail">{{ t().signIn.userNameOrEmail }}</label>
+    <input id="userNameOrEmail" class="input" dir="ltr" formControlName="userNameOrEmail" autocomplete="username"
            [class.invalid]="form.controls.userNameOrEmail.touched && form.controls.userNameOrEmail.invalid">
     @if (form.controls.userNameOrEmail.touched && form.controls.userNameOrEmail.invalid) {
-      <span class="field-error">Enter your user name or email.</span>
+      <span class="field-error">{{ t().signIn.userNameMissing }}</span>
     }
   </div>
 
   <div class="field">
     <div class="row">
-      <label for="password" class="field-label">Password</label>
+      <label for="password" class="field-label">{{ t().signIn.password }}</label>
       <span class="spacer"></span>
       <button type="button" class="link" [attr.aria-pressed]="showPassword()"
               (click)="showPassword.set(!showPassword())">
-        {{ showPassword() ? 'Hide password' : 'Show password' }}
+        {{ showPassword() ? t().common.hidePassword : t().common.showPassword }}
       </button>
     </div>
-    <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'"
+    <input id="password" class="input" dir="ltr" [type]="showPassword() ? 'text' : 'password'"
            formControlName="password" autocomplete="current-password"
            [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
     @if (form.controls.password.touched && form.controls.password.invalid) {
-      <span class="field-error">Enter your password.</span>
+      <span class="field-error">{{ t().signIn.passwordMissing }}</span>
     }
   </div>
 
   <button type="submit" class="btn btn-main" [disabled]="submitting()">
-    @if (submitting()) { <span class="spinner"></span> Signing in… } @else { Sign in }
+    @if (submitting()) { <span class="spinner"></span> {{ t().signIn.submitting }} } @else { {{ t().signIn.submit }} }
   </button>
 </form>

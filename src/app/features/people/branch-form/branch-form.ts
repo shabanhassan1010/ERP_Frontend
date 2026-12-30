@@ -1,6 +1,7 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { errorText } from '../../../core/http-error';
+import { nameOf, serverText, texts } from '../../../core/i18n/language';
 import { Branch } from '../../../core/models/branch.model';
 import { Company } from '../../../core/models/company.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
@@ -27,6 +28,9 @@ export class BranchForm implements OnInit {
   private companyService = inject(CompanyService);
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   submitting = signal(false);
   errorMessage = signal('');
@@ -74,7 +78,7 @@ export class BranchForm implements OnInit {
 
     save.subscribe({
       next: (response) => {
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.saved.emit();
       },
       error: (error) => {

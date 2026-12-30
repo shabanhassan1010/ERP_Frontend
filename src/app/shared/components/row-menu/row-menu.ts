@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { texts } from '../../../core/i18n/language';
 
 let nextId = 1;
 
@@ -8,8 +9,8 @@ let nextId = 1;
 @Component({
   selector: 'app-row-menu',
   template: `
-    <button #opener type="button" class="btn btn-small" [attr.popovertarget]="id" [attr.aria-label]="'Actions for ' + name()">
-      Actions
+    <button #opener type="button" class="btn btn-small" [attr.popovertarget]="id" [attr.aria-label]="t().common.actionsFor(name())">
+      {{ t().common.actions }}
       <svg width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
       </svg>
@@ -20,6 +21,7 @@ let nextId = 1;
   `,
 })
 export class RowMenu {
+  readonly t = texts;
   name = input.required<string>(); // whose row it is, for a screen reader
 
   readonly id = `row-menu-${nextId++}`;
@@ -50,7 +52,10 @@ export class RowMenu {
     const page = document.documentElement; // without the scrollbar
     const style = this.list().nativeElement.style;
     const above = page.clientHeight - button.bottom < 180;
-    style.right = `${page.clientWidth - button.right}px`;
+    // The end of the row: the right side in English, the left side in Arabic.
+    const rtl = page.dir === 'rtl';
+    style.right = rtl ? 'auto' : `${page.clientWidth - button.right}px`;
+    style.left = rtl ? `${button.left}px` : 'auto';
     style.top = above ? 'auto' : `${button.bottom + 4}px`;
     style.bottom = above ? `${page.clientHeight - button.top + 4}px` : 'auto';
   }

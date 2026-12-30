@@ -1,36 +1,33 @@
 <div class="wrap content">
   <div class="page-head">
-    <h1>Dashboard</h1>
+    <h1>{{ t().dashboard.title }}</h1>
     <span class="spacer"></span>
     @if (dashboard(); as d) {
       @if (!isEmpty()) {
         <!-- "This month" ends today, by the clock of the server. -->
-        <span class="muted">
-          @if (d.from !== d.to) { {{ d.from | date: 'd' }} to }
-          {{ d.to | date: 'd MMMM y' }}
-        </span>
+        <span class="muted">{{ period(d) }}</span>
       }
     }
   </div>
 
   @if (errorMessage()) {
     <div class="state" role="alert">
-      <h2>Couldn't load your dashboard</h2>
+      <h2>{{ t().dashboard.loadFailed }}</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="load()">Try again</button>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (loading()) {
-    <div class="state muted"><span class="spinner"></span> <span>Loading your dashboard…</span></div>
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().dashboard.loading }}</span></div>
   } @else if (isEmpty()) {
     <div class="state">
-      <h2>Nothing to show here</h2>
-      <p>The dashboard is for people who manage others, HR and system administrators. If your job has changed, ask HR to check your job title.</p>
-      <a class="btn" routerLink="/profile">Go to your profile</a>
+      <h2>{{ t().dashboard.empty }}</h2>
+      <p>{{ t().dashboard.emptyText }}</p>
+      <a class="btn" routerLink="/profile">{{ t().common.toProfile }}</a>
     </div>
   } @else if (dashboard(); as d) {
     <!-- The person's own people first, then what they look after for everybody. -->
     @if (d.myCompanies; as companies) {
-      <section><app-company-numbers heading="Your companies" [companies]="companies" /></section>
+      <section><app-company-numbers [heading]="t().dashboard.yourCompanies" [companies]="companies" /></section>
     }
     @if (d.myDepartment; as department) {
       <section>
@@ -41,18 +38,18 @@
     }
     @if (d.myTeam; as team) {
       <section>
-        <h2 class="alone">Your team</h2>
+        <h2 class="alone">{{ t().dashboard.yourTeam }}</h2>
         <app-people-part [part]="team" />
       </section>
     }
     @if (d.companies; as companies) {
-      <section><app-company-numbers heading="All companies" [companies]="companies" /></section>
+      <section><app-company-numbers [heading]="t().dashboard.allCompanies" [companies]="companies" /></section>
     }
     @if (logins(); as figures) {
       <section>
         <div class="row alone">
-          <h2>Logins</h2>
-          @if (canOpenLogins()) { <a routerLink="/users">Open logins</a> }
+          <h2>{{ t().dashboard.logins }}</h2>
+          @if (canOpenLogins()) { <a routerLink="/users">{{ t().dashboard.openLogins }}</a> }
         </div>
         <app-figures [items]="figures" />
       </section>

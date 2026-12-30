@@ -1,30 +1,30 @@
 <div class="page-head">
-  <h1>Departments</h1>
+  <h1>{{ t().departments.title }}</h1>
   @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
   <span class="spacer"></span>
   @if (canEdit()) {
-    <button type="button" class="btn btn-main" (click)="editing.set('new')">Add department</button>
+    <button type="button" class="btn btn-main" (click)="editing.set('new')">{{ t().departments.add }}</button>
   } @else {
-    <span class="muted">Only HR can make changes here.</span>
+    <span class="muted">{{ t().list.onlyHr }}</span>
   }
 </div>
 
-<app-list-filters searchLabel="Search by code or name" [filters]="filters()" (filtersChange)="patchFilters($event)">
-  <select class="input filter" aria-label="Company" [value]="filters().companyId"
+<app-list-filters [searchLabel]="t().list.searchCodeOrName" [filters]="filters()" (filtersChange)="patchFilters($event)">
+  <select class="input filter" [attr.aria-label]="t().common.company" [value]="filters().companyId"
           (change)="chooseCompany($any($event.target).value)">
-    <option value="">All companies</option>
+    <option value="">{{ t().list.allCompanies }}</option>
     @for (company of companies(); track company.companyId) {
-      <option [value]="company.companyId">{{ company.nameEn }}</option>
+      <option [value]="company.companyId">{{ nameOf(company) }}</option>
     }
   </select>
 
   <!-- Only after a company is chosen: two companies can both have a branch called Cairo. -->
   @if (filters().companyId) {
-    <select class="input filter" aria-label="Branch" [value]="filters().branchId"
+    <select class="input filter" [attr.aria-label]="t().common.branch" [value]="filters().branchId"
             (change)="patchFilters({ branchId: $any($event.target).value })">
-      <option value="">All branches</option>
+      <option value="">{{ t().list.allBranches }}</option>
       @for (branch of branches(); track branch.branchId) {
-        <option [value]="branch.branchId">{{ branch.nameEn }}</option>
+        <option [value]="branch.branchId">{{ nameOf(branch) }}</option>
       }
     </select>
   }
@@ -33,43 +33,43 @@
 <!-- Not together with the error of the list: that one has the same reason and the same button. -->
 @if (filterError() && !errorMessage()) {
   <div class="notice notice-error row" role="alert">
-    <span>Couldn't load the filter choices. {{ filterError() }}</span>
+    <span>{{ t().list.filtersFailed(filterError()) }}</span>
     <span class="spacer"></span>
-    <button type="button" class="btn btn-small" (click)="loadFilterChoices()">Try again</button>
+    <button type="button" class="btn btn-small" (click)="loadFilterChoices()">{{ t().common.tryAgain }}</button>
   </div>
 }
 
 <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
 @if (errorMessage()) {
   <div class="state" role="alert">
-    <h2>Couldn't load the departments</h2>
+    <h2>{{ t().departments.loadFailed }}</h2>
     <p>{{ errorMessage() }}</p>
-    <button type="button" class="btn" (click)="load(); loadFilterChoices()">Try again</button>
+    <button type="button" class="btn" (click)="load(); loadFilterChoices()">{{ t().common.tryAgain }}</button>
   </div>
 } @else if (loading() && items().length === 0) {
-  <div class="state muted"><span class="spinner"></span> <span>Loading departments…</span></div>
+  <div class="state muted"><span class="spinner"></span> <span>{{ t().departments.loading }}</span></div>
 } @else if (items().length === 0) {
   <div class="state">
     @if (hasActiveFilters()) {
-      <h2>No departments found</h2>
-      <p>Check the spelling, or clear the filters to see everything.</p>
-      <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
+      <h2>{{ t().departments.notFound }}</h2>
+      <p>{{ t().list.checkSpelling }}</p>
+      <button type="button" class="btn" (click)="clearFilters()">{{ t().list.clearFilters }}</button>
     } @else {
-      <h2>No departments yet</h2>
-      @if (canEdit()) { <p>Every department belongs to a company. You can also tie it to one of the branches.</p> }
+      <h2>{{ t().departments.empty }}</h2>
+      @if (canEdit()) { <p>{{ t().departments.emptyText }}</p> }
     }
   </div>
 } @else {
   <div class="table-wrap" [attr.aria-busy]="loading()">
-    <table class="table" aria-label="Departments">
+    <table class="table" [attr.aria-label]="t().departments.title">
       <thead>
         <tr>
-          <th>Code</th>
-          <th>Name</th>
-          <th>Company</th>
-          <th>Branch</th>
-          <th>Status</th>
-          @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
+          <th>{{ t().common.code }}</th>
+          <th>{{ t().common.name }}</th>
+          <th>{{ t().common.company }}</th>
+          <th>{{ t().common.branch }}</th>
+          <th>{{ t().common.status }}</th>
+          @if (canEdit()) { <th><span class="visually-hidden">{{ t().common.actions }}</span></th> }
         </tr>
       </thead>
       <tbody>
@@ -77,24 +77,21 @@
           <tr [class.off]="!department.isActive">
             <td class="code">{{ department.code }}</td>
             <td>
-              <div class="names">
-                <span class="main" dir="auto">{{ department.nameEn }}</span>
-                @if (department.nameAr) { <span lang="ar" dir="rtl">{{ department.nameAr }}</span> }
-              </div>
+              <app-names [of]="department" />
             </td>
-            <td dir="auto">{{ department.companyName }}</td>
-            <td dir="auto">{{ department.branchName || '—' }}</td>
+            <td><bdi>{{ department.companyName }}</bdi></td>
+            <td><bdi>{{ department.branchName || t().none }}</bdi></td>
             <td>
-              @if (department.isActive) { Active } @else { Inactive }
+              {{ department.isActive ? t().common.active : t().common.inactive }}
             </td>
             @if (canEdit()) {
               <td class="actions">
-                <button type="button" class="link" [attr.aria-label]="'Edit ' + department.nameEn"
-                        (click)="editing.set(department)">Edit</button>
+                <button type="button" class="link" [attr.aria-label]="t().list.editOf(nameOf(department))"
+                        (click)="editing.set(department)">{{ t().list.edit }}</button>
                 <button type="button" class="link" [disabled]="busyId() === department.departmentId"
-                        [attr.aria-label]="(department.isActive ? 'Deactivate ' : 'Activate ') + department.nameEn"
+                        [attr.aria-label]="department.isActive ? t().list.deactivateOf(nameOf(department)) : t().list.activateOf(nameOf(department))"
                         (click)="setActive(department, !department.isActive)">
-                  {{ department.isActive ? 'Deactivate' : 'Activate' }}
+                  {{ department.isActive ? t().list.deactivate : t().list.activate }}
                 </button>
               </td>
             }

@@ -1,14 +1,15 @@
 <header class="top">
   <div class="wrap bar">
     <a class="brand" routerLink="/">ERP</a>
-    <nav class="menu" aria-label="Main menu">
+    <nav class="menu" [attr.aria-label]="t().menu.label">
       @for (item of menu(); track item.page) {
-        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().menu[item.page] }}</a>
       }
     </nav>
+    <app-display-options />
     <app-notification-bell />
     <span class="person" dir="auto">{{ displayName() }}</span>
-    <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+    <button type="button" class="sign-out" (click)="signOut()">{{ t().common.signOut }}</button>
   </div>
 </header>
 

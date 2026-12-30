@@ -1,18 +1,17 @@
-<app-modal heading="Link to employee" (dismissed)="close()">
+<app-modal [heading]="t().users.link" (dismissed)="close()">
   <form class="form" (submit)="submit($event)">
     <app-form-error [message]="errorMessage()" />
 
     <p class="muted">
-      Who uses the login <strong>{{ user().userName }}</strong>?
-      They keep the access they have and get the employee pages too. You can't undo this here.
+      <app-rich-text [text]="t().users.linkText(user().userName)" />
     </p>
 
     <app-employee-picker [(chosen)]="employee" [missing]="submitted()" />
 
     <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> Linking… } @else { Link to employee }
+        @if (submitting()) { <span class="spinner"></span> {{ t().users.linking }} } @else { {{ t().users.link }} }
       </button>
     </div>
   </form>

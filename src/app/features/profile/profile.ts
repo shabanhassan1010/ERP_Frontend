@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { texts } from '../../core/i18n/language';
 import { roleNames } from '../../core/models/auth.model';
 import { MyProfile } from '../../core/models/profile.model';
 import { AuthService } from '../../core/services/auth.service';
@@ -15,6 +16,7 @@ import { ProfileService } from '../../core/services/profile.service';
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
+  readonly t = texts;
   private auth = inject(AuthService);
   private profileService = inject(ProfileService);
 

@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, serverText, texts } from '../../../core/i18n/language';
 import { Branch } from '../../../core/models/branch.model';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_DEPARTMENT_FILTERS, Department, DepartmentFilters } from '../../../core/models/department.model';
@@ -12,12 +13,13 @@ import { ConfirmService } from '../../../core/services/confirm.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
+import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
 import { DepartmentForm } from '../department-form/department-form';
 
 @Component({
   selector: 'app-department-list',
-  imports: [DepartmentForm, ListFiltersBar, Pager],
+  imports: [DepartmentForm, ListFiltersBar, Names, Pager],
   templateUrl: './department-list.html',
 })
 export class DepartmentList implements OnInit {
@@ -28,6 +30,9 @@ export class DepartmentList implements OnInit {
   private toast = inject(ToastService);
 
   canEdit = inject(AuthService).canEditOrganisation;
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
 
   filters = signal<DepartmentFilters>({ ...DEFAULT_DEPARTMENT_FILTERS });
   items = signal<Department[]>([]);
@@ -135,10 +140,10 @@ export class DepartmentList implements OnInit {
   async setActive(department: Department, isActive: boolean): Promise<void> {
     if (!isActive) {
       const sure = await this.confirm.ask({
-        title: `Deactivate ${department.nameEn}?`,
-        message: "New work can't go to this department any more. Nothing is deleted, and you can activate it again later.",
-        confirmText: 'Deactivate',
-        cancelText: 'Keep active',
+        title: texts().list.deactivateTitle(nameOf(department)),
+        message: texts().departments.deactivateText,
+        confirmText: texts().list.deactivate,
+        cancelText: texts().list.keepActive,
         danger: true,
       });
       if (!sure) return;
@@ -151,7 +156,7 @@ export class DepartmentList implements OnInit {
         this.items.update((items) =>
           items.map((item) => (item.departmentId === department.departmentId ? response.data : item)),
         );
-        this.toast.success(response.message);
+        this.toast.success(serverText(response.message));
         this.busyId.set(null);
       },
       error: () => this.busyId.set(null), // errorInterceptor shows the reason

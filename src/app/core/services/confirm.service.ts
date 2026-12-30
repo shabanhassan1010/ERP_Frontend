@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { texts } from '../i18n/language';
 
 export interface ConfirmOptions {
   title: string;
@@ -23,11 +24,12 @@ export class ConfirmService {
 
   // Before a form in a dialog closes with typed data in it.
   askToDiscard(): Promise<boolean> {
+    const t = texts().discard;
     return this.ask({
-      title: 'Discard your changes?',
-      message: "You haven't saved what you typed, and it will be lost.",
-      confirmText: 'Discard',
-      cancelText: 'Keep editing',
+      title: t.title,
+      message: t.message,
+      confirmText: t.confirm,
+      cancelText: t.keep,
       danger: true,
     });
   }

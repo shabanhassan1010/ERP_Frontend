@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { texts } from '../../core/i18n/language';
 import { ToastService } from '../../core/services/toast.service';
 
 // This component only DISPLAYS the toasts. It holds no state of its own —
@@ -13,6 +14,7 @@ import { ToastService } from '../../core/services/toast.service';
   styleUrl: './toast.css',
 })
 export class Toast {
+  readonly t = texts;
   private toastService = inject(ToastService);
 
   // Exposed to the template. It is the read-only signal from the service,

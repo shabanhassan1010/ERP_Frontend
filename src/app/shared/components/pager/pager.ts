@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { texts } from '../../../core/i18n/language';
 
 // The footer under every list. It only displays numbers and reports clicks;
 // the list page owns the filters and loads the data.
@@ -8,6 +9,8 @@ import { Component, computed, input, output } from '@angular/core';
   styleUrl: './pager.css',
 })
 export class Pager {
+  readonly t = texts;
+
   pageNumber = input.required<number>();
   pageSize = input.required<number>();
   totalCount = input.required<number>();

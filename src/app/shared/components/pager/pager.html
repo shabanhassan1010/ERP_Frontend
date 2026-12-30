@@ -1,10 +1,10 @@
 <!-- A list that fits on the smallest page has nothing to turn or to choose. -->
 @if (totalCount() > pageSizes[0]) {
   <div class="row pager">
-    <span class="muted">{{ firstRowNumber() }} to {{ lastRowNumber() }} of {{ totalCount() }}</span>
-    <select class="input" aria-label="Rows per page" (change)="pageSizeChange.emit(+$any($event.target).value)">
+    <span class="muted">{{ t().pager.rows(firstRowNumber(), lastRowNumber(), totalCount()) }}</span>
+    <select class="input" [attr.aria-label]="t().pager.rowsPerPage" (change)="pageSizeChange.emit(+$any($event.target).value)">
       @for (size of pageSizes; track size) {
-        <option [value]="size" [selected]="size === pageSize()">{{ size }} per page</option>
+        <option [value]="size" [selected]="size === pageSize()">{{ t().pager.perPage(size) }}</option>
       }
     </select>
 
@@ -12,10 +12,10 @@
 
     @if (lastPage() > 1) {
       <button type="button" class="btn btn-small" [disabled]="pageNumber() <= 1"
-              (click)="pageChange.emit(pageNumber() - 1)">Previous</button>
-      <span>Page {{ pageNumber() }} of {{ lastPage() }}</span>
+              (click)="pageChange.emit(pageNumber() - 1)">{{ t().pager.previous }}</button>
+      <span>{{ t().pager.page(pageNumber(), lastPage()) }}</span>
       <button type="button" class="btn btn-small" [disabled]="pageNumber() >= lastPage()"
-              (click)="pageChange.emit(pageNumber() + 1)">Next</button>
+              (click)="pageChange.emit(pageNumber() + 1)">{{ t().pager.next }}</button>
     }
   </div>
 }

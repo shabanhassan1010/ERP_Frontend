@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, filter, map, merge, Observable, of, switchMap, tap } from 'rxjs';
 import { errorText } from '../../../core/http-error';
+import { nameOf, personText, serverText, texts } from '../../../core/i18n/language';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_DEPARTMENT_FILTERS, Department } from '../../../core/models/department.model';
 import { CreatedEmployee, Employee, PossibleManager } from '../../../core/models/employee.model';
@@ -36,6 +37,10 @@ export class EmployeeForm implements OnInit {
   private jobTitleService = inject(JobTitleService);
   private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
+
+  readonly t = texts;
+  readonly nameOf = nameOf;
+  readonly personText = personText;
 
   submitting = signal(false);
   errorMessage = signal('');
@@ -217,7 +222,7 @@ export class EmployeeForm implements OnInit {
     if (employee) {
       this.employeeService.update(employee.employeeId, fields).subscribe({
         next: (response) => {
-          this.toast.success(response.message);
+          this.toast.success(serverText(response.message));
           this.saved.emit();
         },
         error: (error) => this.showError(error),

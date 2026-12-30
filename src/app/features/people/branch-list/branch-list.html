@@ -1,20 +1,20 @@
 <div class="page-head">
-  <h1>Branches</h1>
+  <h1>{{ t().branches.title }}</h1>
   @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
   <span class="spacer"></span>
   @if (canEdit()) {
-    <button type="button" class="btn btn-main" (click)="editing.set('new')">Add branch</button>
+    <button type="button" class="btn btn-main" (click)="editing.set('new')">{{ t().branches.add }}</button>
   } @else {
-    <span class="muted">Only HR can make changes here.</span>
+    <span class="muted">{{ t().list.onlyHr }}</span>
   }
 </div>
 
-<app-list-filters searchLabel="Search by name" [filters]="filters()" (filtersChange)="patchFilters($event)">
-  <select class="input filter" aria-label="Company" [value]="filters().companyId"
+<app-list-filters [searchLabel]="t().list.searchName" [filters]="filters()" (filtersChange)="patchFilters($event)">
+  <select class="input filter" [attr.aria-label]="t().common.company" [value]="filters().companyId"
           (change)="patchFilters({ companyId: $any($event.target).value })">
-    <option value="">All companies</option>
+    <option value="">{{ t().list.allCompanies }}</option>
     @for (company of companies(); track company.companyId) {
-      <option [value]="company.companyId">{{ company.nameEn }}</option>
+      <option [value]="company.companyId">{{ nameOf(company) }}</option>
     }
   </select>
 </app-list-filters>
@@ -22,64 +22,61 @@
 <!-- Not together with the error of the list: that one has the same reason and the same button. -->
 @if (filterError() && !errorMessage()) {
   <div class="notice notice-error row" role="alert">
-    <span>Couldn't load the filter choices. {{ filterError() }}</span>
+    <span>{{ t().list.filtersFailed(filterError()) }}</span>
     <span class="spacer"></span>
-    <button type="button" class="btn btn-small" (click)="loadFilterChoices()">Try again</button>
+    <button type="button" class="btn btn-small" (click)="loadFilterChoices()">{{ t().common.tryAgain }}</button>
   </div>
 }
 
 <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
 @if (errorMessage()) {
   <div class="state" role="alert">
-    <h2>Couldn't load the branches</h2>
+    <h2>{{ t().branches.loadFailed }}</h2>
     <p>{{ errorMessage() }}</p>
-    <button type="button" class="btn" (click)="load(); loadFilterChoices()">Try again</button>
+    <button type="button" class="btn" (click)="load(); loadFilterChoices()">{{ t().common.tryAgain }}</button>
   </div>
 } @else if (loading() && items().length === 0) {
-  <div class="state muted"><span class="spinner"></span> <span>Loading branches…</span></div>
+  <div class="state muted"><span class="spinner"></span> <span>{{ t().branches.loading }}</span></div>
 } @else if (items().length === 0) {
   <div class="state">
     @if (hasActiveFilters()) {
-      <h2>No branches found</h2>
-      <p>Check the spelling, or clear the filters to see everything.</p>
-      <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
+      <h2>{{ t().branches.notFound }}</h2>
+      <p>{{ t().list.checkSpelling }}</p>
+      <button type="button" class="btn" (click)="clearFilters()">{{ t().list.clearFilters }}</button>
     } @else {
-      <h2>No branches yet</h2>
-      @if (canEdit()) { <p>A branch is one of the places a company works from, such as Cairo or Alexandria.</p> }
+      <h2>{{ t().branches.empty }}</h2>
+      @if (canEdit()) { <p>{{ t().branches.emptyText }}</p> }
     }
   </div>
 } @else {
   <div class="table-wrap" [attr.aria-busy]="loading()">
-    <table class="table" aria-label="Branches">
+    <table class="table" [attr.aria-label]="t().branches.title">
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Company</th>
-          <th>Status</th>
-          @if (canEdit()) { <th><span class="visually-hidden">Actions</span></th> }
+          <th>{{ t().common.name }}</th>
+          <th>{{ t().common.company }}</th>
+          <th>{{ t().common.status }}</th>
+          @if (canEdit()) { <th><span class="visually-hidden">{{ t().common.actions }}</span></th> }
         </tr>
       </thead>
       <tbody>
         @for (branch of items(); track branch.branchId) {
           <tr [class.off]="!branch.isActive">
             <td>
-              <div class="names">
-                <span class="main" dir="auto">{{ branch.nameEn }}</span>
-                @if (branch.nameAr) { <span lang="ar" dir="rtl">{{ branch.nameAr }}</span> }
-              </div>
+              <app-names [of]="branch" />
             </td>
-            <td dir="auto">{{ branch.companyName }}</td>
+            <td><bdi>{{ branch.companyName }}</bdi></td>
             <td>
-              @if (branch.isActive) { Active } @else { Inactive }
+              {{ branch.isActive ? t().common.active : t().common.inactive }}
             </td>
             @if (canEdit()) {
               <td class="actions">
-                <button type="button" class="link" [attr.aria-label]="'Edit ' + branch.nameEn"
-                        (click)="editing.set(branch)">Edit</button>
+                <button type="button" class="link" [attr.aria-label]="t().list.editOf(nameOf(branch))"
+                        (click)="editing.set(branch)">{{ t().list.edit }}</button>
                 <button type="button" class="link" [disabled]="busyId() === branch.branchId"
-                        [attr.aria-label]="(branch.isActive ? 'Deactivate ' : 'Activate ') + branch.nameEn"
+                        [attr.aria-label]="branch.isActive ? t().list.deactivateOf(nameOf(branch)) : t().list.activateOf(nameOf(branch))"
                         (click)="setActive(branch, !branch.isActive)">
-                  {{ branch.isActive ? 'Deactivate' : 'Activate' }}
+                  {{ branch.isActive ? t().list.deactivate : t().list.activate }}
                 </button>
               </td>
             }

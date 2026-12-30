@@ -3,9 +3,9 @@
 <div class="columns">
   @if (rows().length) {
     <div class="table-wrap">
-      <table class="table" aria-label="People, each one under their manager">
+      <table class="table" [attr.aria-label]="t().dashboard.peopleTable">
         <thead>
-          <tr><th>Name</th><th>Job title</th></tr>
+          <tr><th>{{ t().common.name }}</th><th>{{ t().common.jobTitle }}</th></tr>
         </thead>
         <tbody>
           @for (person of rows(); track person.employeeId) {
@@ -15,15 +15,15 @@
                   <span class="main" dir="auto">{{ person.nameEn }}</span>
                   <span class="second">{{ person.employeeCode }}</span>
                   @if (person.managerName && person.depth) {
-                    <span class="visually-hidden">Reports to {{ person.managerName }}</span>
+                    <span class="visually-hidden">{{ t().dashboard.reportsTo(person.managerName) }}</span>
                   } @else if (person.managerName && showTopManager()) {
-                    <span class="second">Reports to <bdi>{{ person.managerName }}</bdi></span>
+                    <span class="second">{{ t().dashboard.reportsTo(person.managerName) }}</span>
                   }
                 </div>
               </td>
               <td>
                 <span dir="auto">{{ person.jobTitleName }}</span>
-                @if (person.positionLevel !== 'Employee') { <span class="second">{{ person.positionLevel }}</span> }
+                @if (person.positionLevel !== 'Employee') { <span class="second">{{ t().positions[person.positionLevel] }}</span> }
               </td>
             </tr>
           }
@@ -31,7 +31,7 @@
       </table>
     </div>
   } @else {
-    <p class="muted">Nobody works here at the moment.</p>
+    <p class="muted">{{ t().dashboard.nobody }}</p>
   }
 
   <div class="changes">
@@ -42,7 +42,7 @@
           @for (person of change.people; track $index) {
             <li>
               <span><bdi>{{ person.nameEn }}</bdi> <span class="code">{{ person.employeeCode }}</span></span>
-              <span class="nowrap">{{ person.date | date: 'd MMM' }}</span>
+              <span class="nowrap">{{ dateText(person.date, 'd MMM') }}</span>
             </li>
           } @empty {
             <li class="muted">{{ change.none }}</li>
