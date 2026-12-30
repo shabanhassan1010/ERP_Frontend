@@ -1,8 +1,8 @@
 // One message in the bell. Not called Notification: the browser already has a class with that name.
 export interface UserNotification {
   id: number;
-  // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT, MANAGER_CHANGED
-  // or LOGIN_STILL_DISABLED today.
+  // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT, MANAGER_CHANGED,
+  // TRANSFERRED or LOGIN_STILL_DISABLED today.
   // A later one still shows its title and body.
   type: string;
   title: string;

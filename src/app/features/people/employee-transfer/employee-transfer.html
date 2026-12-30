@@ -1,0 +1,104 @@
+<app-modal [heading]="t().employees.transferTitle" (dismissed)="close()">
+  <!-- novalidate: our own message, and not the one of the browser -->
+  <form class="form" novalidate (submit)="submit($event)">
+    <app-form-error [message]="errorMessage()" />
+
+    <div>
+      <p><strong><bdi>{{ nameOf(employee()) }}</bdi></strong>{{ t().comma }}<bdi>{{ employee().employeeCode }}</bdi></p>
+      <p class="muted">
+        {{ t().employees.worksAt(employee().jobTitleName, employee().departmentName, employee().companyName) }}
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="toCompanyId">{{ t().common.company }}</label>
+      <select id="toCompanyId" class="input" [disabled]="submitting()" (change)="chooseCompany($any($event.target).value)">
+        <option value="">{{ t().form.chooseCompany }}</option>
+        @for (company of companies(); track company.companyId) {
+          <option [value]="company.companyId" [selected]="companyId() === '' + company.companyId">{{ nameOf(company) }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="toDepartmentId">{{ t().employees.newDepartment }}</label>
+      <select id="toDepartmentId" class="input" [disabled]="submitting()" aria-describedby="department-hint"
+              (change)="chooseDepartment($any($event.target).value)">
+        <option value="">{{ loadingDepartments() ? t().common.loading : t().employees.chooseDepartment }}</option>
+        @for (department of departments(); track department.departmentId) {
+          <option [value]="department.departmentId" [selected]="departmentId() === '' + department.departmentId">{{ nameOf(department) }}</option>
+        }
+      </select>
+      <span id="department-hint" class="field-hint">
+        @if (!companyId()) {
+          {{ t().employees.chooseCompanyFirst }}
+        } @else if (!loadingDepartments() && departments().length === 0) {
+          {{ t().employees.noOtherDepartment }}
+        } @else {
+          {{ t().employees.newCodeHint }}
+        }
+      </span>
+    </div>
+
+    <div class="field">
+      <label for="toJobTitleId">{{ t().common.jobTitle }}</label>
+      <select id="toJobTitleId" class="input" [disabled]="submitting()" [class.invalid]="planError()"
+              [attr.aria-describedby]="planError() ? 'plan-error' : null"
+              (change)="chooseJobTitle($any($event.target).value)">
+        <option value="">{{ t().employees.chooseJobTitle }}</option>
+        @for (title of jobTitles(); track title.jobTitleId) {
+          <option [value]="title.jobTitleId" [selected]="jobTitleId() === '' + title.jobTitleId">
+            {{ nameOf(title) }} ({{ t().positions[title.positionLevel] }})
+          </option>
+        }
+      </select>
+      @if (planError()) { <span id="plan-error" class="field-error" role="alert">{{ planError() }}</span> }
+    </div>
+
+    <div class="field">
+      <label for="transferredOn">{{ t().employees.transferDay }}</label>
+      <input id="transferredOn" class="input" type="date" [min]="employee().hireDate ?? ''" [max]="today" [value]="transferredOn()"
+             [disabled]="submitting()" [class.invalid]="dateError()"
+             [attr.aria-describedby]="dateError() ? 'transferredOn-error' : null"
+             (change)="transferredOn.set($any($event.target).value); touched = true">
+      @if (dateError()) { <span id="transferredOn-error" class="field-error">{{ dateError() }}</span> }
+    </div>
+
+    @if (loadingPlan()) {
+      <p class="row muted" role="status"><span class="spinner"></span> {{ t().employees.checking }}</p>
+    }
+
+    @if (plan(); as change) {
+      <app-manager-field [managers]="change.possibleManagers" [(managerId)]="managerId"
+                         [disabled]="submitting()" [showMissing]="submitted()" />
+
+      @if (change.reports.length > 0) {
+        <div>
+          <app-report-choices [employee]="employee()" [reports]="change.reports" [(choices)]="choices"
+                              [disabled]="submitting()" [showMissing]="submitted()" />
+          <p class="field-hint">{{ t().employees.stayBehind(employee().departmentName) }}</p>
+        </div>
+      }
+
+      @if (change.waitingEmployees.length > 0) {
+        <div class="notice">
+          <p>{{ t().employees.willReportTo(nameOf(employee())) }}</p>
+          <ul>
+            @for (person of change.waitingEmployees; track person.employeeId) {
+              <li><bdi>{{ person.nameEn }}</bdi>{{ t().comma }}<bdi>{{ person.employeeCode }}</bdi></li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (employee().hasLogin) { <p class="field-hint">{{ t().employees.loginStays }}</p> }
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || !plan()">
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().employees.transfer }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

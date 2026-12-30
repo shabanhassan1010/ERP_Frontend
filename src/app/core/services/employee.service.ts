@@ -19,6 +19,7 @@ import {
   PositionChange,
   PossibleManager,
   Returning,
+  TransferEmployeeRequest,
   UpdateEmployeeRequest,
 } from '../models/employee.model';
 import { PagedResult } from '../models/paged-result.model';
@@ -73,6 +74,23 @@ export class EmployeeService {
   changePosition(id: number, request: ChangePositionRequest): Observable<ChangedPosition> {
     return this.http
       .put<ApiResponse<ChangedPosition>>(API.employees.position(id), request, shownOnPage())
+      .pipe(map((response) => response.data));
+  }
+
+  // What would happen in this department, with this job title? It saves nothing. 422 when a rule forbids it.
+  getTransfer(id: number, departmentId: number, jobTitleId: number): Observable<PositionChange> {
+    return this.http
+      .get<ApiResponse<PositionChange>>(API.employees.transfer(id), {
+        params: listParams({ departmentId, jobTitleId }),
+        ...shownOnPage(),
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  // The same record and login, with a new code.
+  transfer(id: number, request: TransferEmployeeRequest): Observable<EmployeeStatus> {
+    return this.http
+      .post<ApiResponse<EmployeeStatus>>(API.employees.transfer(id), request, shownOnPage())
       .pipe(map((response) => response.data));
   }
 

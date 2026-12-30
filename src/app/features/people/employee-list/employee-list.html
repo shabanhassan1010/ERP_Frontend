@@ -11,6 +11,11 @@
             @case ('moved') {
               <app-rich-text [text]="t().employees.moved(nameOf(result.employee), result.employee.jobTitleName, result.employee.managerName)" />
             }
+            @case ('transferred') {
+              <app-rich-text [text]="t().employees.transferred(nameOf(result.employee), result.employee.employeeCode, result.employee.departmentName, result.employee.companyName)" />
+              @if (result.employee.managerName) { {{ t().employees.reportsToNow(result.employee.managerName) }} }
+              @if (result.employee.oldCodes[0]; as code) { {{ t().employees.oldCodeFinds(code) }} }
+            }
             @case ('left') {
               <app-rich-text [text]="t().employees.hasLeft(nameOf(result.employee), dateText(result.employee.leftOn))" />
               @if (result.employee.hasLogin) { {{ t().employees.loginDisabled }} }
@@ -117,7 +122,10 @@
       <tbody>
         @for (employee of items(); track employee.employeeId) {
           <tr [class.off]="!employee.isActive">
-            <td class="code">{{ employee.employeeCode }}</td>
+            <td class="code">
+              {{ employee.employeeCode }}
+              @for (code of employee.oldCodes; track code) { <span class="second nowrap">{{ t().employees.oldCode(code) }}</span> }
+            </td>
             <td>
               <app-names [of]="employee" below />
               @if (employee.email) { <span class="second">{{ employee.email }}</span> }
@@ -150,6 +158,8 @@
                     @if (employee.isActive) {
                       <button type="button" [attr.aria-label]="t().employees.changePositionOf(nameOf(employee))"
                               (click)="moving.set(employee)">{{ t().employees.changePosition }}</button>
+                      <button type="button" [attr.aria-label]="t().employees.transferOf(nameOf(employee))"
+                              (click)="transferring.set(employee)">{{ t().employees.transfer }}</button>
                     }
                     @if (!employee.isActive) {
                       <button type="button" [attr.aria-label]="t().list.activateOf(nameOf(employee))"
@@ -173,11 +183,17 @@
 
 @if (editing(); as row) {
   <app-employee-form [employee]="row === 'new' ? null : row" (created)="onDone('added', $event)" (saved)="onSaved()"
-                     (closed)="editing.set(null)" />
+                     (outdated)="load()" (closed)="editing.set(null)" />
 }
 
 @if (moving(); as employee) {
-  <app-change-position [employee]="employee" (changed)="onDone('moved', $event)" (closed)="moving.set(null)" />
+  <app-change-position [employee]="employee" (changed)="onDone('moved', $event)" (outdated)="load()"
+                       (closed)="moving.set(null)" />
+}
+
+@if (transferring(); as employee) {
+  <app-employee-transfer [employee]="employee" (transferred)="onDone('transferred', $event)" (outdated)="load()"
+                         (closed)="transferring.set(null)" />
 }
 
 @if (leaving(); as employee) {

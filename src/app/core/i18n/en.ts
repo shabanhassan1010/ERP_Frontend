@@ -177,6 +177,10 @@ export const en = {
     withoutManager: 'Departments without a manager',
     nobodyJoined: 'Nobody joined.',
     nobodyLeft: 'Nobody left.',
+    movedInThisMonth: 'Moved in from another department',
+    movedOutThisMonth: 'Moved to another department',
+    movedIn: (count: number) => `${count} moved in`,
+    movedOut: (count: number) => `${count} moved out`,
 
     noCompanies: 'There are no active companies yet.',
     noHireDate: (count: number) =>
@@ -330,6 +334,10 @@ export const en = {
     changePosition: 'Change position',
     changePositionOf: (name: string) => `Change position of ${n(name)}`,
 
+    transfer: 'Transfer',
+    transferOf: (name: string) => `Transfer ${n(name)}`,
+    oldCode: (code: string) => `Was ${n(code)}`,
+
     // The message above the list after a change.
     added: (name: string, code: string) => `${bold(n(name))} was added. The employee code is ${bold(n(code))}.`,
     moved: (name: string, title: string, manager: string | null) =>
@@ -339,6 +347,10 @@ export const en = {
     loginDisabled: 'The login is disabled.',
     isBack: (name: string, manager: string | null) => `${bold(n(name))} is active again and reports to ${n(manager)}.`,
     loginStaysDisabled: 'The login stays disabled until the system admin enables it.',
+    transferred: (name: string, code: string, department: string, company: string) =>
+      `${bold(n(name))} now works in ${n(department)}, ${n(company)}. The new employee code is ${bold(n(code))}.`,
+    oldCodeFinds: (code: string) => `The old code ${n(code)} still works in the search.`,
+    reportsToNow: (manager: string) => `Reports to ${n(manager)}.`,
     nowReportTo: (name: string) => `These people now report to ${n(name)}:`,
     haveNewManager: 'These people have a new manager:',
 
@@ -373,6 +385,17 @@ export const en = {
     chooseForEach: 'Choose for each person',
     noChange: '(no change)',
     personMissing: 'Choose a person.',
+
+    transferTitle: 'Transfer employee',
+    newDepartment: 'New department',
+    noOtherDepartment: 'This company has no other active department.',
+    newCodeHint: 'The new department gives a new employee code. The old one is kept.',
+    transferDay: 'Day of the transfer',
+    transferDayMissing: 'Enter the day of the transfer.',
+    transferDayInFuture: "The day of the transfer can't be in the future.",
+    transferDayBeforeHire: "The day of the transfer can't be before the hire date.",
+    stayBehind: (department: string) => `They stay in ${n(department)}.`,
+    loginStays: 'The login, the password and the login roles stay the same.',
 
     leavingTitle: 'Deactivate employee',
     lastDay: 'Last working day',

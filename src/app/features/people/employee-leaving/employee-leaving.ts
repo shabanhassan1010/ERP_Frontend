@@ -100,6 +100,7 @@ export class EmployeeLeaving implements OnInit {
         this.submitting.set(false);
         // Somebody changed the people meanwhile, so the lists on the screen are old.
         if ([400, 409, 422].includes(error.status)) this.loadPlan();
+        if (error.status === 409) this.outdated.emit(); // such as: just moved to another department
       },
     });
   }

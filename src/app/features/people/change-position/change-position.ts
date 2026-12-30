@@ -23,6 +23,7 @@ import { firstEmptyList, pickManagers, ReportChoices, toRequest } from '../repor
 export class ChangePosition implements OnInit {
   employee = input.required<Employee>();
   changed = output<ChangedPosition>(); // the list shows who moved
+  outdated = output<void>(); // somebody was faster, such as with a transfer, so the list is old
   closed = output<void>();
 
   private employeeService = inject(EmployeeService);
@@ -128,6 +129,7 @@ export class ChangePosition implements OnInit {
         this.submitting.set(false);
         // Somebody changed the people meanwhile, so the lists on the screen are old.
         if ([400, 409, 422].includes(error.status)) this.loadPlan();
+        if (error.status === 409) this.outdated.emit();
       },
     });
   }

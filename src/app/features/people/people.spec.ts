@@ -25,7 +25,7 @@ const ownerTitle = { ...jobTitle, jobTitleId: 1, nameEn: 'Company owner', positi
 const employee = {
   employeeId: 20, employeeCode: 'ALX-IT-002', nameEn: 'Nada', nameAr: 'ندى', email: 'nada@company.com', hireDate: '2026-12-01',
   companyId: 2, companyName: 'Alexandria', departmentId: 7, departmentName: 'IT', jobTitleId: 3, jobTitleName: 'Accountant',
-  positionLevel: 'Employee', managerEmployeeId: 11, managerName: 'Omar', hasLogin: false, isActive: true, leftOn: null,
+  positionLevel: 'Employee', managerEmployeeId: 11, managerName: 'Omar', hasLogin: false, isActive: true, leftOn: null, oldCodes: [] as string[],
 };
 const omar = { employeeId: 11, employeeCode: 'ALX-IT-001', nameEn: 'Omar', positionLevel: 'Supervisor' };
 const sara = { ...omar, employeeId: 12, employeeCode: 'ALX-IT-003', nameEn: 'Sara' };
@@ -424,6 +424,7 @@ describe('people and departments', () => {
     }));
     expect(root().querySelector('dialog .notice-error')!.textContent).toContain('have changed');
     expect([chosen('managerId'), chosen('report-31'), chosen('report-34')]).toEqual(['13', '11', '']);
+    answer(next('GET', API.employees.all), page([employee])); // the list was old too
   });
 
   it('says why a job title is refused, and forgets it with another one', async () => {
@@ -497,6 +498,7 @@ describe('people and departments', () => {
     answer(next('GET', API.employees.leaving(20)), { data: { reports: [report(31, 'Ali', omar, sara)] } });
     expect(dialog()!.querySelector('.notice-error')!.textContent).toContain('have changed');
     expect(chosen('report-31')).toBe('');
+    answer(next('GET', API.employees.all), page([employee]));
   });
 
   it('shows why somebody can not leave, and tries again only after a failure', async () => {
@@ -551,6 +553,94 @@ describe('people and departments', () => {
     answer(next('GET', API.employees.all), page([gone]));
     expect(dialog()!.querySelector('.notice-error')!.textContent).toContain(message);
     expect(button('Activate')!.disabled).toBe(true);
+  });
+
+  const sales = { ...department, departmentId: 8, code: 'SAL', nameEn: 'Sales' };
+  const cairo = { ...company, companyId: 3, code: 'CAI', nameEn: 'Cairo', nameAr: null };
+  // The dialog "Transfer" of Nada, with the dropdowns loaded.
+  const openTransfer = async (row: object = employee) => {
+    await openEmployees(row, { ...employee, employeeId: 1, nameEn: 'Boss', positionLevel: 'Owner' }, { ...gone, employeeId: 2, nameEn: 'Gone' });
+    press('Transfer Nada');
+    answer(next('GET', API.companies.all), page([company, cairo]));
+    answer(next('GET', API.jobTitles.all), page([jobTitle, supervisorTitle, ownerTitle]));
+    const departments = next('GET', API.departments.all);
+    expect(departments.request.params.get('companyId')).toBe('2');
+    answer(departments, page([department, sales]));
+  };
+  const options = (id: string) => [...root().querySelectorAll<HTMLOptionElement>(`#${id} option`)].map((o) => o.value);
+
+  it('offers a transfer to other departments, and not for an owner or somebody who left', async () => {
+    await openTransfer();
+    expect(button('Transfer Boss')).toBeUndefined();
+    expect(button('Transfer Gone')).toBeUndefined();
+    expect(options('toDepartmentId')).toEqual(['', '8']); // not the one of today
+    expect(options('toJobTitleId')).toEqual(['', '3', '4']); // no owner
+    expect([chosen('toCompanyId'), chosen('toJobTitleId')]).toEqual(['2', '3']); // as today
+    expect(button('Transfer')!.disabled).toBe(true);
+  });
+
+  it('moves somebody, with a manager for who stays behind, and shows the new code', async () => {
+    await openTransfer();
+    type('toDepartmentId', '8');
+    const preview = next('GET', API.employees.transfer(20));
+    expect(preview.request.params.toString()).toBe('departmentId=8&jobTitleId=3');
+    answer(preview, plan({ reports: [report(31, 'Ali', omar, sara)], waitingEmployees: [karim] }));
+    expect(dialog()!.textContent).toContain('They stay in IT.');
+    expect(dialog()!.querySelector('.notice')!.textContent).toContain('Karim');
+    submit(); // nobody chosen for Ali
+    expect(document.activeElement!.id).toBe('report-31');
+
+    type('report-31', '12');
+    submit();
+    const save = next('POST', API.employees.transfer(20));
+    expect(save.request.body).toEqual({
+      departmentId: 8, jobTitleId: 3, transferredOn: '2026-12-30', managerEmployeeId: 13,
+      reports: [{ employeeId: 31, managerEmployeeId: 12 }],
+    });
+    const moved = { ...employee, employeeCode: 'ALX-SAL-001', oldCodes: ['ALX-IT-002'], departmentName: 'Sales', managerName: 'Yasser' };
+    answer(save, { data: { employee: moved, movedEmployees: [karim] } });
+    answer(next('GET', API.employees.all), page([moved]));
+    expect(dialog()).toBeNull();
+    for (const text of ['ALX-SAL-001', 'Sales', 'Yasser', 'ALX-IT-002', 'Karim']) expect(status()).toContain(text);
+    expect(root().querySelector('tbody .code')!.textContent).toContain('Was ALX-IT-002');
+  });
+
+  it('forgets the department with another company, and checks the day', async () => {
+    await openTransfer();
+    type('toDepartmentId', '8');
+    answer(next('GET', API.employees.transfer(20)), plan());
+    type('toCompanyId', '3');
+    expect(button('Transfer')!.disabled).toBe(true);
+    answer(next('GET', API.departments.all), page([{ ...sales, departmentId: 9, companyId: 3 }]));
+    expect(chosen('toDepartmentId')).toBe('');
+
+    type('toDepartmentId', '9');
+    answer(next('GET', API.employees.transfer(20)), plan());
+    const day = root().querySelector<HTMLInputElement>('#transferredOn')!;
+    for (const [value, reason] of [['', 'Enter the day'], ['2026-12-31', 'future'], ['2026-11-30', 'hire date']]) {
+      day.value = value;
+      day.dispatchEvent(new Event('change'));
+      submit(); // nothing is sent
+      expect(root().querySelector('#transferredOn-error')!.textContent).toContain(reason);
+    }
+  });
+
+  it('says who has the place, and shows where the person is now when somebody was faster', async () => {
+    await openTransfer();
+    type('toDepartmentId', '8');
+    answer(next('GET', API.employees.transfer(20)), { message: 'The department still has a manager: Yasser.' }, 422);
+    expect(root().querySelector('#plan-error')!.textContent).toContain('Yasser');
+    type('toJobTitleId', '4');
+    expect(root().querySelector('#plan-error')).toBeNull();
+    answer(next('GET', API.employees.transfer(20)), plan());
+    submit();
+    const message = 'This employee has just moved to another department. Open the form again.';
+    answer(next('POST', API.employees.transfer(20)), { message }, 409);
+    answer(next('GET', API.employees.transfer(20)), plan());
+    answer(next('GET', API.employees.all), page([{ ...employee, departmentId: 9, departmentName: 'Stores', employeeCode: 'ALX-STO-001' }]));
+    expect(dialog()!.querySelector('.notice-error')!.textContent).toContain(message);
+    expect(dialog()!.textContent).toContain('ALX-STO-001');
+    expect(options('toDepartmentId')).toEqual(['', '7', '8']);
   });
 
   it('has no Deactivate for the owner and on their own row', async () => {

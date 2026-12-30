@@ -39,12 +39,16 @@ export interface DepartmentNumbers extends PeopleNumbers {
   departmentName: string;
   managerName: string | null; // the owner's name in the department where the owner sits. null = nobody
   supervisors: number;
+  movedIn: number; // from another department, this month
+  movedOut: number;
 }
 
 export interface People {
   people: TeamMember[]; // who works here now
   joined: PersonChange[]; // this month, the newest first
   left: PersonChange[];
+  movedIn?: PersonChange[]; // from another department, this month. Only in a department, not in a team
+  movedOut?: PersonChange[];
 }
 
 export interface TeamMember extends EmployeeName {
