@@ -653,6 +653,108 @@ describe('people and departments', () => {
     expect(button('Deactivate Mona')).toBeDefined();
   });
 
+  const boss = { ...omar, employeeId: 1, employeeCode: 'ALX-EX-001', nameEn: 'Boss', positionLevel: 'Owner' };
+  const ownerPlan = (more: object = {}) => ({
+    data: {
+      oldOwner: boss, newOwner: { ...omar, employeeId: 20, nameEn: 'Nada' }, jobTitleName: 'Company owner', departmentName: 'Management',
+      getsNewCode: true, reports: [], movedEmployees: [], ...more,
+    },
+  });
+  // The dialog "Change owner" of Alexandria, with Nada chosen. The plan is not answered yet.
+  const chooseNada = async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 30, 0, 30) });
+    await open('/people/companies');
+    answer(next('GET', API.companies.all), page([company, { ...company, companyId: 3, nameEn: 'Closed', isActive: false }]));
+    press('Change owner of Alexandria');
+    const { params } = server.match((r) => r.url === API.employees.all).map((people) => {
+      answer(people, page([{ ...employee, ...boss }, { ...employee, hasLogin: true }]));
+      return people.request;
+    })[0];
+    expect([params.get('companyId'), params.get('isActive'), params.get('hasLogin')]).toEqual(['2', 'true', null]);
+    root().querySelector<HTMLInputElement>('input[type=radio]')!.click();
+    harness.detectChanges();
+  };
+  // Press "Change owner" in the dialog, and answer the question after it.
+  const sendOwner = async (sure: boolean) => {
+    submit();
+    TestBed.inject(ConfirmService).close(sure);
+    await new Promise((done) => setTimeout(done));
+    harness.detectChanges();
+  };
+
+  it('offers another owner for an active company, without the owner of today', async () => {
+    await chooseNada();
+    expect(button('Change owner of Closed')).toBeUndefined();
+    expect(root().querySelectorAll('input[type=radio]').length).toBe(1);
+    expect(button('Change owner')!.disabled).toBe(true); // not before the plan is there
+    const preview = next('GET', API.companies.ownerChange(2));
+    expect(preview.request.params.toString()).toBe('employeeId=20');
+    answer(preview, { message: 'This company has no owner yet. Add the owner as a new employee.' }, 422);
+    expect(root().querySelector('#plan-error')!.textContent).toContain('no owner yet');
+    expect(button('Change owner')!.disabled).toBe(true);
+  });
+
+  it('shows what another owner changes, asks once more, and says what happened', async () => {
+    await chooseNada();
+    answer(next('GET', API.companies.ownerChange(2)), ownerPlan({ reports: [report(31, 'Ali', omar, sara)], movedEmployees: [karim] }));
+    for (const text of ['Company owner in Management', 'employee code changes', 'Karim', 'Boss leaves the company']) {
+      expect(dialog()!.textContent).toContain(text);
+    }
+    const confirm = TestBed.inject(ConfirmService);
+    submit(); // nobody chosen for Ali
+    expect(document.activeElement!.id).toBe('report-31');
+    expect(confirm.current()).toBeNull();
+
+    type('report-31', '12');
+    submit();
+    expect(confirm.current()!.message).toContain("Boss can't be activated again");
+    await sendOwner(false); // no request: server.verify() checks it
+    expect(dialog()).not.toBeNull();
+
+    await sendOwner(true);
+    const save = next('PUT', API.companies.owner(2));
+    expect(save.request.body).toEqual({
+      employeeId: 20, changedOn: '2026-12-30', reports: [{ employeeId: 31, managerEmployeeId: 12 }],
+    });
+    answer(save, {
+      data: {
+        newOwner: { ...employee, employeeCode: 'ALX-EX-002', positionLevel: 'Owner' },
+        oldOwner: { ...employee, ...boss, hasLogin: true, isActive: false, leftOn: '2026-12-30' },
+        movedEmployees: [karim],
+      },
+    });
+    expect(dialog()).toBeNull();
+    for (const text of ['Nada is now the owner of Alexandria', 'ALX-EX-002', 'Boss', '30 Dec 2026', 'login is disabled', 'Karim']) {
+      expect(status()).toContain(text);
+    }
+  });
+
+  it('checks the day of another owner, and asks again after a refused save', async () => {
+    await chooseNada();
+    answer(next('GET', API.companies.ownerChange(2)), ownerPlan());
+    const setDay = (value: string) => {
+      const day = root().querySelector<HTMLInputElement>('#changedOn')!;
+      day.value = value;
+      day.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+    };
+    for (const [value, reason] of [['', 'Enter the day'], ['2026-12-31', 'future'], ['2026-11-30', 'hire date']]) {
+      setDay(value);
+      submit(); // no question, and nothing is sent
+      expect(root().querySelector('#changedOn-error')!.textContent).toContain(reason);
+      expect(TestBed.inject(ConfirmService).current()).toBeNull();
+    }
+
+    setDay('2026-12-29');
+    await sendOwner(true);
+    const message = 'The people under this employee have changed. Open the form again.';
+    answer(next('PUT', API.companies.owner(2)), { message }, 409);
+    answer(next('GET', API.companies.ownerChange(2)), ownerPlan({ movedEmployees: [karim] }));
+    expect(dialog()!.querySelector('.notice-error')!.textContent).toContain(message);
+    expect(dialog()!.textContent).toContain('Karim');
+    expect(root().querySelector<HTMLInputElement>('#changedOn')!.value).toBe('2026-12-29');
+  });
+
   it('says when only the choices of a filter could not be loaded, and loads them again', async () => {
     await open('/people/employees');
     answer(next('GET', API.employees.all), page([employee]));

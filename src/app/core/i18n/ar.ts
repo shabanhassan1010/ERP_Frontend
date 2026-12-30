@@ -282,6 +282,30 @@ export const ar: Texts = {
     deactivateText: 'لن يمكنك إضافة فروع أو أقسام إليها. لن يُحذف شيء، ويمكنك تفعيلها لاحقًا.',
   },
 
+  owner: {
+    change: 'تغيير المالك',
+    changeOf: (company) => `تغيير مالك ${n(company)}`,
+    title: (company) => `تغيير مالك ${n(company)}`,
+    newOwner: 'المالك الجديد',
+    noMatch: 'لا يوجد موظف آخر في هذه الشركة يطابق هذا البحث.',
+    nobody: 'لا يوجد موظف آخر في هذه الشركة. أضف المالك الجديد كموظف أولًا.',
+    more: (shown, total) => `يظهر ${shown} من ${total}. ابحث لتجد الباقي.`,
+    takesThePlace: (name, title, department) => `ستصبح وظيفة ${n(name)}: ${n(title)} في ${n(department)}.`,
+    getsNewCode: 'هذا قسم آخر، لذلك يتغيّر كود الموظف، ويظل الكود القديم محفوظًا.',
+    codeStays: 'يظل كود الموظف كما هو.',
+    day: 'يوم التغيير',
+    dayHint: (oldOwner) => `آخر يوم عمل للمالك الحالي ${n(oldOwner)}.`,
+    dayMissing: 'اكتب يوم التغيير.',
+    dayInFuture: 'يوم التغيير لا يمكن أن يكون في المستقبل.',
+    dayBeforeHire: 'يوم التغيير لا يمكن أن يكون قبل تاريخ تعيين المالك الجديد.',
+    oldOwnerLeaves: (name) => `سيغادر ${n(name)} الشركة، وسيُغلق الحساب فورًا، ولن يمكن الدخول به من الآن.`,
+    sureTitle: (newOwner, company) => `هل تريد أن يصبح ${n(newOwner)} مالك ${n(company)}؟`,
+    sureText: (oldOwner) =>
+      `سيغادر ${n(oldOwner)} الشركة وسيُغلق الحساب. لا يمكنك التراجع عن هذا: لا يمكن تفعيل ${n(oldOwner)} مرة أخرى ما دام للشركة مالك آخر.`,
+    keep: 'إبقاء المالك',
+    isOwner: (name, company, code) => `أصبح ${bold(n(name))} مالك ${n(company)}. كود الموظف هو ${bold(n(code))}.`,
+  },
+
   branches: {
     title: 'الفروع',
     add: 'إضافة فرع',

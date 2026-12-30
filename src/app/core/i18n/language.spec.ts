@@ -129,6 +129,10 @@ describe('the messages of the server', () => {
     expect(refused({ message: 'x', errors: { nameEn: ['Enter the English name.'], code: ['Choose the company.'] } }, 400)).toBe(
       'اكتب الاسم بالإنجليزية. اختر الشركة.',
     );
+    expect(refused({ message: "The day can't be before 2026-12-01, the day Sara A. Ali started in the current department." })).toBe(
+      'اليوم لا يمكن أن يكون قبل 2026-12-01، وهو يوم بدء Sara A. Ali في القسم الحالي.',
+    );
+    expect(shown(serverText('You are the owner of Ak-Group now'))).toBe('أصبحت مالك Ak-Group');
     expect(refused({}, 403)).toBe('ليس لديك صلاحية لهذا.');
   });
 

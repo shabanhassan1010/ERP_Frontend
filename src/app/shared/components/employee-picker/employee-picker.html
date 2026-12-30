@@ -1,5 +1,5 @@
-<fieldset class="field" [attr.aria-describedby]="missing() && !chosen() ? 'picker-error' : null">
-  <legend class="field-label">{{ t().common.employee }}</legend>
+<fieldset class="field" [disabled]="disabled()" [attr.aria-describedby]="missing() && !chosen() ? 'picker-error' : null">
+  <legend class="field-label">{{ words().legend }}</legend>
 
   <!-- Enter searches nothing new here, and must not send the form around it. -->
   <input class="input" type="search" maxlength="150" dir="auto" autocomplete="off"
@@ -16,9 +16,9 @@
     } @else if (employees().length === 0) {
       <p class="muted" role="status">
         @if (search().trim()) {
-          {{ t().users.pickerNoMatch }}
+          {{ words().noMatch }}
         } @else {
-          {{ t().users.pickerNobody }}
+          {{ words().nobody }}
         }
       </p>
     } @else {
@@ -45,7 +45,7 @@
   }
   @if (totalCount() > employees().length && employees().length > 0) {
     <span class="field-hint">
-      {{ t().users.pickerMore(employees().length, totalCount()) }}
+      {{ words().more(employees().length, totalCount()) }}
     </span>
   }
 </fieldset>

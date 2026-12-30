@@ -1,14 +1,14 @@
-import { Component, input, inject, model, OnInit, signal } from '@angular/core';
+import { Component, computed, input, inject, model, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
 import { nameOf, texts } from '../../../core/i18n/language';
 import { DEFAULT_EMPLOYEE_FILTERS, Employee } from '../../../core/models/employee.model';
 import { EmployeeService } from '../../../core/services/employee.service';
-import { RichText } from '../../../shared/components/rich-text/rich-text';
+import { RichText } from '../rich-text/rich-text';
 
-// Choose one active employee who has no login yet. A search and not a dropdown: at the first setup
-// everybody in the company is in this list, and a dropdown can hold only 100.
+// Choose one active employee: somebody without a login, or with [companyId] somebody who can become the owner
+// of that company. A search and not a dropdown: a whole company can be in this list, and a dropdown holds only 100.
 @Component({
   selector: 'app-employee-picker',
   imports: [RichText],
@@ -18,11 +18,20 @@ import { RichText } from '../../../shared/components/rich-text/rich-text';
 export class EmployeePicker implements OnInit {
   chosen = model<Employee | null>(null);
   missing = input(false); // the form was sent without a choice
+  disabled = input(false);
+  companyId = input<number | null>(null); // null = everybody without a login
 
   private employeeService = inject(EmployeeService);
 
   readonly t = texts;
   readonly nameOf = nameOf;
+
+  words = computed(() => {
+    const { users, owner, common } = texts();
+    return this.companyId() === null
+      ? { legend: common.employee, noMatch: users.pickerNoMatch, nobody: users.pickerNobody, more: users.pickerMore }
+      : { legend: owner.newOwner, noMatch: owner.noMatch, nobody: owner.nobody, more: owner.more };
+  });
 
   search = signal('');
   employees = signal<Employee[]>([]);
@@ -63,12 +72,16 @@ export class EmployeePicker implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
+    const companyId = this.companyId();
+    const who = companyId === null ? { hasLogin: 'false' as const } : { companyId: companyId.toString() };
     this.request = this.employeeService
-      .getPage({ ...DEFAULT_EMPLOYEE_FILTERS, isActive: 'true', hasLogin: 'false', search: this.search() })
+      .getPage({ ...DEFAULT_EMPLOYEE_FILTERS, isActive: 'true', ...who, search: this.search() })
       .subscribe({
         next: (page) => {
-          this.employees.set(page.items);
-          this.totalCount.set(page.totalCount);
+          // The owner of today can't become the owner.
+          const items = companyId === null ? page.items : page.items.filter(({ positionLevel }) => positionLevel !== 'Owner');
+          this.employees.set(items);
+          this.totalCount.set(page.totalCount - (page.items.length - items.length));
           this.loading.set(false);
           done?.();
         },
