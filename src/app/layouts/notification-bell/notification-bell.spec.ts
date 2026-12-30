@@ -58,6 +58,7 @@ describe('the bell', () => {
   });
 
   afterEach(() => {
+    server.match(API.me.access); // a new message asks for the pages again: it has its own test
     server.verify();
     vi.restoreAllMocks();
     vi.useRealTimers();
@@ -97,6 +98,18 @@ describe('the bell', () => {
     count(120);
     expect(badge()).toBe('99+');
     expect(bell().getAttribute('aria-label')).toBe('Notifications, 120 not read');
+  });
+
+  it('asks for the pages again when a new message comes, because the job title may have changed', () => {
+    count(1); // the first number is not news
+    server.expectNone(API.me.access);
+    vi.advanceTimersByTime(BELL_INTERVAL_MS);
+    count(2);
+    server.expectOne(API.me.access).flush({ data: { ...access, pages: ['profile', 'dashboard'] } });
+    expect(auth.can('dashboard')).toBe(true);
+    vi.advanceTimersByTime(BELL_INTERVAL_MS);
+    count(1); // read in another tab
+    server.expectNone(API.me.access);
   });
 
   it('stops while the tab is hidden, and asks at once when it is seen again', () => {

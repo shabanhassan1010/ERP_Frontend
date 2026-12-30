@@ -1,0 +1,61 @@
+<div class="wrap content">
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <span class="spacer"></span>
+    @if (dashboard(); as d) {
+      @if (!isEmpty()) {
+        <!-- "This month" ends today, by the clock of the server. -->
+        <span class="muted">
+          @if (d.from !== d.to) { {{ d.from | date: 'd' }} to }
+          {{ d.to | date: 'd MMMM y' }}
+        </span>
+      }
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="state" role="alert">
+      <h2>Couldn't load your dashboard</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="load()">Try again</button>
+    </div>
+  } @else if (loading()) {
+    <div class="state muted"><span class="spinner"></span> <span>Loading your dashboard…</span></div>
+  } @else if (isEmpty()) {
+    <div class="state">
+      <h2>Nothing to show here</h2>
+      <p>The dashboard is for people who manage others, HR and system administrators. If your job has changed, ask HR to check your job title.</p>
+      <a class="btn" routerLink="/profile">Go to your profile</a>
+    </div>
+  } @else if (dashboard(); as d) {
+    <!-- The person's own people first, then what they look after for everybody. -->
+    @if (d.myCompanies; as companies) {
+      <section><app-company-numbers heading="Your companies" [companies]="companies" /></section>
+    }
+    @if (d.myDepartment; as department) {
+      <section>
+        <h2><bdi>{{ department.departmentName }}</bdi></h2>
+        <p class="muted under-title"><bdi>{{ department.companyName }}</bdi></p>
+        <app-people-part [part]="department" showTopManager />
+      </section>
+    }
+    @if (d.myTeam; as team) {
+      <section>
+        <h2 class="alone">Your team</h2>
+        <app-people-part [part]="team" />
+      </section>
+    }
+    @if (d.companies; as companies) {
+      <section><app-company-numbers heading="All companies" [companies]="companies" /></section>
+    }
+    @if (logins(); as figures) {
+      <section>
+        <div class="row alone">
+          <h2>Logins</h2>
+          @if (canOpenLogins()) { <a routerLink="/users">Open logins</a> }
+        </div>
+        <app-figures [items]="figures" />
+      </section>
+    }
+  }
+</div>

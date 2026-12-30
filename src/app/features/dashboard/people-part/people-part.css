@@ -1,0 +1,45 @@
+/* The people at the left, and what changed at the right. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 32px 48px;
+  margin-top: 20px;
+}
+
+/* Each step to the right is one step down: this person reports to the last one further left. */
+.person { padding-inline-start: calc(var(--depth) * 28px); }
+
+.under { position: relative; }
+
+.under::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  inset-inline-start: calc(var(--depth) * 28px - 20px);
+  width: 12px;
+  height: 21px;
+  border: solid var(--field-line);
+  border-width: 0 0 1px 1px;
+}
+
+.changes { display: grid; gap: 28px; }
+.changes h3 { padding: 9px 0; border-bottom: 1px solid var(--line); }
+
+.changes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.code {
+  display: block;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}

@@ -47,7 +47,8 @@ export class ChangePassword {
     this.auth.changePassword(v).subscribe({
       next: () => {
         this.toast.success('Password changed.');
-        this.router.navigateByUrl('/profile');
+        // The first time it is part of signing in, so the person's first page opens. Later they came from the profile.
+        this.router.navigateByUrl(this.isFirst ? '/' : '/profile');
       },
       error: (error: HttpErrorResponse) => {
         const message = errorText(error);

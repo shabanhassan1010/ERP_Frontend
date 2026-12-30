@@ -72,6 +72,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .muted { color: var(--text-2); }
 .small { font-size: 14px; }
 .nowrap { white-space: nowrap; }
+.attention { display: inline-block; padding: 1px 8px; border-radius: 5px; background: var(--buff); color: var(--text); }   /* somebody has to act: "No manager" */
 
 /* ---------- buttons ---------- */
 .btn {

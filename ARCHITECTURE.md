@@ -4,7 +4,7 @@ Angular 21, standalone components, signals and reactive forms, for the backend `
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
 added before its endpoint exists. Today that is sign-in, the pages of each person,
-companies, branches, departments, job titles, employees, the logins of employees and HR, and the bell.
+the dashboard, companies, branches, departments, job titles, employees, the logins of employees and HR, and the bell.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -49,11 +49,12 @@ the same thing, move it to `core` or `shared`.
 |---|---|---|
 | Sign in | `features/auth/login` | `POST /auth/login` |
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
+| Dashboard (`dashboard`): the numbers of each person, and the people of one department | `features/dashboard` | `GET /dashboard`, `GET /dashboard/departments/{id}` |
 | Profile: the login roles, the position, and the link to change the password | `features/profile` | `GET /me/profile`, each time it opens. The roles are in the access token |
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
-The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: transferring
+The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. These have no endpoints yet, so they are not in the app: transferring
 an employee to another department, and a new owner of a company.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
@@ -118,6 +119,8 @@ Page opens
 - **The route** of a page that not everybody has gets `canActivate: [pageGuard('<key>')]` with the same key. It is not
   `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
   Forbidden sends people there.
+- **The first page**: `homeGuard` (`layouts/home-guard.ts`) on the address `/` opens `homePage`. Send people to `/` after sign-in, never to a
+  fixed page. Without an answer, or for a page that is not built, it opens the profile.
 - Never ask "is it an admin?" to open a page. Ask `can(page)`: the server decides who has a page.
 - Inside People HR writes and the system admin only reads. `canEditOrganisation` draws or hides the buttons.
 - When an admin changes somebody's roles, the old access token stops at once. The next request refreshes it, and nobody signs
@@ -215,7 +218,14 @@ button on their own row: they use Change password. `password-field` has the fiel
 **Disable and enable a login** (a row of `users`): disabling asks first, enabling does not. "Unlock now" on a locked login sends
 the same enable. Admins have no Disable on their own row. The answer replaces only that row, so it stays in its place.
 
+**The dashboard** (`features/dashboard`): the page draws every part that is not null, and never checks a role or a position.
+`company-numbers` is for HR and for an owner, `people-part` for a department and for a team, and `figures` is the line of numbers above
+a part. The sum over companies is made on the screen; the bars compare all departments of the part. `peopleTree()` puts everybody under
+their manager, and nobody disappears when the manager is not in the list. A new story adds its numbers as a new part.
+
 **The bell** (`layouts/notification-bell`):
+- When the number goes up it asks for `GET /me/access` again, quietly: the message can be "Your job title has changed", and then the
+  person has other pages.
 - It asks for the number every 20 seconds (`BELL_INTERVAL_MS`), and at once when the tab is seen again. Not while the tab is
   hidden. It lives in the main layout, so it stops at sign-out.
 - These requests use `inBackground()`. After a 401 the bell waits for a new access token, from something that the person
@@ -250,7 +260,7 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 - Colours, the font and the shared classes are in `src/styles.css`. Use them first. A component gets its own CSS file
   only for layout that no other page needs.
 - Green (`--green`) is for navigation, main buttons and links. Buff (`--buff`) is for something new, such as unread
-  messages and "the login is ready". Red (`--late`) is only for errors and destructive buttons.
+  messages and "the login is ready", and behind something that waits for somebody (`.attention`), such as "No manager". Red (`--late`) is only for errors and destructive buttons.
 - One font, Mada, for English and Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
 - **A list page:** `.page-head` with the title, the number of rows and one main button. Then the filters, then the table
   straight on the page. No box around it and no text that explains the page.
@@ -297,7 +307,9 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `POST /auth/refresh` | none | `LoginResponse`, and a new cookie |
 | `POST /auth/logout` | none | 204, and the cookie is deleted |
 | `POST /auth/change-password` | `{ currentPassword, newPassword, confirmPassword }` | `LoginResponse`, and a new cookie |
-| `GET /me/access` | none | `MyAccess`: `userName`, `displayName`, `roles`, `pages` |
+| `GET /me/access` | none | `MyAccess`: `userName`, `displayName`, `roles`, `pages`, `homePage` |
+| `GET /dashboard` | none | `Dashboard`: only the parts of this person, null for the others. From the contract of DB-01 (2026-12-30), not from the controller |
+| `GET /dashboard/departments/{id}` | none | `DepartmentPeople`. 404: not there, or not for this person |
 | `GET /me/profile` | none | `MyProfile`: `positionLevel`, or null for a login without an employee. It never decides who can open a page |
 | `GET /users` | in the address: `search`, `isActive`, `page`, `pageSize`. `isActive=false` gives the disabled ones, and a locked login is still active | `PagedResult<User>` |
 | `POST /users` | `{ employeeId, userName, email, password }` | `User`, with the role Employee. 422: the employee has a login or is not active |

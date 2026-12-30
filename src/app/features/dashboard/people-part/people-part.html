@@ -1,0 +1,54 @@
+<app-figures [items]="figures()" />
+
+<div class="columns">
+  @if (rows().length) {
+    <div class="table-wrap">
+      <table class="table" aria-label="People, each one under their manager">
+        <thead>
+          <tr><th>Name</th><th>Job title</th></tr>
+        </thead>
+        <tbody>
+          @for (person of rows(); track person.employeeId) {
+            <tr>
+              <td>
+                <div class="person" [class.under]="person.depth" [style.--depth]="person.depth">
+                  <span class="main" dir="auto">{{ person.nameEn }}</span>
+                  <span class="second">{{ person.employeeCode }}</span>
+                  @if (person.managerName && person.depth) {
+                    <span class="visually-hidden">Reports to {{ person.managerName }}</span>
+                  } @else if (person.managerName && showTopManager()) {
+                    <span class="second">Reports to <bdi>{{ person.managerName }}</bdi></span>
+                  }
+                </div>
+              </td>
+              <td>
+                <span dir="auto">{{ person.jobTitleName }}</span>
+                @if (person.positionLevel !== 'Employee') { <span class="second">{{ person.positionLevel }}</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">Nobody works here at the moment.</p>
+  }
+
+  <div class="changes">
+    @for (change of changes(); track change.title) {
+      <section>
+        <h3>{{ change.title }}</h3>
+        <ul>
+          @for (person of change.people; track $index) {
+            <li>
+              <span><bdi>{{ person.nameEn }}</bdi> <span class="code">{{ person.employeeCode }}</span></span>
+              <span class="nowrap">{{ person.date | date: 'd MMM' }}</span>
+            </li>
+          } @empty {
+            <li class="muted">{{ change.none }}</li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>
