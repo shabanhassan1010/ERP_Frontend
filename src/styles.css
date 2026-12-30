@@ -230,10 +230,6 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table tbody tr:hover .actions::before { --fade: var(--green-pale); }
 [dir='rtl'] .table .actions::before { background: linear-gradient(to right, var(--fade), transparent); }
 .table .link { padding: 0; font-size: inherit; line-height: inherit; }
-.table .link + .link { min-width: 82px; margin-inline-start: 16px; text-align: start; }   /* so Edit stays in one line above Activate and Deactivate */
-@container table (max-width: 600px) {
-  .table .actions .link { display: block; min-width: 0; margin-inline: auto 0; }   /* a phone: one under the other */
-}
 
 /* The list that "Actions" opens (<app-row-menu>). */
 .row-menu {
