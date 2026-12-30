@@ -94,7 +94,10 @@
 
 /* ---------- base ---------- */
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+
+/* No height: 100% on html or body: the header sticks only as long as the body goes on, so it would leave a long page. */
+html { scroll-padding-top: 72px; }   /* what the keyboard or an error scrolls to stops under the header, not behind it */
+@media (max-width: 900px) { html { scroll-padding-top: 112px; } }   /* the header has two rows there */
 
 body {
   margin: 0;
