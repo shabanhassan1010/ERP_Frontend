@@ -1,13 +1,14 @@
 import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { dateText, texts } from '../../../core/i18n/language';
 import { People } from '../../../core/models/dashboard.model';
+import { Bar, BarChart } from '../charts/bar-chart';
 import { Figure, Figures } from '../figures/figures';
 import { peopleTree } from './people-tree';
 
 // The people of a department or of a team: who is under whom, who joined and who left.
 @Component({
   selector: 'app-people-part',
-  imports: [Figures],
+  imports: [BarChart, Figures],
   templateUrl: './people-part.html',
   styleUrl: './people-part.css',
 })
@@ -27,6 +28,32 @@ export class PeoplePart {
     { label: texts().dashboard.joinedThisMonth, value: this.part().joined.length },
     { label: texts().dashboard.leftThisMonth, value: this.part().left.length },
   ]);
+
+  // A chart needs something to compare: more than one bar, and not only bars of one person.
+  charts = computed(() =>
+    [
+      { title: texts().dashboard.byJobTitle, bars: this.byJobTitle() },
+      { title: texts().dashboard.directReports, bars: this.byManager() },
+    ].filter((chart) => chart.bars.length > 1 && chart.bars.some((bar) => bar.value > 1)),
+  );
+
+  private byJobTitle(): Bar[] {
+    const count = new Map<string, number>();
+    for (const { jobTitleName } of this.part().people) count.set(jobTitleName, (count.get(jobTitleName) ?? 0) + 1);
+    return [...count].map(([label, value]) => ({ id: label, label, value }));
+  }
+
+  // Only the people who report to them directly. The table below shows every level.
+  private byManager(): Bar[] {
+    const { people } = this.part();
+    return people
+      .map((manager) => ({
+        id: manager.employeeId,
+        label: manager.nameEn,
+        value: people.filter((person) => person.managerEmployeeId === manager.employeeId).length,
+      }))
+      .filter((bar) => bar.value > 0);
+  }
 
   changes = computed(() => [
     { title: texts().dashboard.joinedThisMonth, people: this.part().joined, none: texts().dashboard.nobodyJoined },

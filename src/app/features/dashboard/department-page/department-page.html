@@ -1,3 +1,4 @@
+<div class="desk">
 <div class="wrap content">
   <p style="margin-bottom:8px"><a routerLink="/dashboard">{{ t().dashboard.back }}</a></p>
 
@@ -11,9 +12,10 @@
   } @else if (department(); as d) {
     <h1><bdi>{{ d.departmentName }}</bdi></h1>
     <p class="muted" style="margin-bottom:20px"><bdi>{{ d.companyName }}</bdi></p>
-    <app-people-part [part]="d" showTopManager />
+    <app-folder><app-people-part [part]="d" showTopManager /></app-folder>
   } @else {
     <h1>{{ t().titles.department }}</h1>
     <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>{{ t().dashboard.loadingPeople }}</span></div>
   }
+</div>
 </div>

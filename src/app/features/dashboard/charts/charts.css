@@ -1,0 +1,150 @@
+/* The three charts of the dashboard share this file, so their rows, bars and notes look the same. */
+:host { display: block; min-width: 0; }
+
+h3 { margin-bottom: 12px; }
+
+.rest { margin-top: 8px; }
+
+/* ---------- a row: the name, then its bar. The whole row can be a link or a button ---------- */
+.bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  min-height: 36px;
+  margin-inline: -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.3;
+  text-align: start;
+  text-decoration: none;
+}
+
+a.bar-row,
+button.bar-row { cursor: pointer; }
+.bar-row:hover { background: var(--green-pale); }
+a.bar-row:hover .label,
+button.bar-row:hover .label { color: var(--green-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.label { overflow-wrap: anywhere; }
+
+.note {
+  display: block;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+/* ---------- bars ---------- */
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  flex: none;
+  height: 16px;
+  background: var(--chart);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  transition: width .25s ease-out;
+  animation: grow .45s ease-out;
+  forced-color-adjust: none;
+}
+
+.value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes grow { from { width: 0; } }
+
+/* ---------- joined at one side of the line, left at the other ---------- */
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.sides .track { min-height: 26px; }
+.sides .track:first-child { flex-direction: row-reverse; border-inline-end: 1px solid var(--field-line); }
+
+.sides .out {
+  background: var(--chart-2);
+  border-radius: 0;
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+
+.head { min-height: 0; color: var(--text-2); font-size: 15px; }
+.head:hover { background: none; }
+.sides .key { padding-inline-start: 8px; }
+.sides .key:first-child { padding-inline: 0 8px; text-align: end; }
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 6px;
+  border-radius: 3px;
+  background: var(--chart);
+  forced-color-adjust: none;
+}
+
+.swatch.second { background: var(--chart-2); }
+.swatch.off { background: var(--chart-off); }
+
+/* ---------- one whole and its parts ---------- */
+.whole {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin-bottom: 10px;
+}
+
+.part {
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--chart);
+  forced-color-adjust: none;
+}
+
+.part.second { background: var(--chart-2); }
+.part.off { background: var(--chart-off); }
+.empty { flex: 1; border-radius: 4px; background: var(--chart-track); }
+
+.parts li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.parts li:last-child { border-bottom: 0; }
+.parts .name { flex: 1; }
+.parts .share { width: 5ch; color: var(--text-2); text-align: end; font-variant-numeric: tabular-nums; }
+
+/* ---------- more about one row, on hover and with the keyboard. Never the only place of a number ---------- */
+.tip {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: calc(100% - 4px);
+  z-index: 2;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--sheet);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bar-row:hover .tip,
+.bar-row:focus-visible .tip { opacity: 1; }

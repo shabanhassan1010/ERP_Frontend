@@ -8,6 +8,7 @@ import { errorInterceptor } from '../../core/interceptors/error-interceptor';
 import { TeamMember } from '../../core/models/dashboard.model';
 import { ToastService } from '../../core/services/toast.service';
 import { dashboardRoutes } from './dashboard.routes';
+import { percentText } from './charts/percent';
 import { peopleTree } from './people-part/people-tree';
 
 const nobody = { logins: null, companies: null, myCompanies: null, myDepartment: null, myTeam: null };
@@ -57,7 +58,8 @@ describe('the dashboard', () => {
   it('shows a system admin only the logins', async () => {
     await show({ logins: { active: 5, locked: 1, disabled: 2, firstPasswordNotChanged: 3, employeesWithoutLogin: 0 } });
     expect(text('h2')).toEqual(['Logins']);
-    expect(text('dd')).toEqual(['5', '1', '2', '3', '0']);
+    expect(text('dd')).toEqual(['8', '1', '0']);
+    expect(text('.parts li')).toEqual(['Active563%', 'Locked113%', 'Disabled225%', 'Chose their own password563%', 'First password not changed338%']);
     expect(text('.attention')).toEqual(['1']); // the 0 needs nobody
   });
 
@@ -80,6 +82,52 @@ describe('the dashboard', () => {
     await show({ myCompanies: [company(3)] });
     expect(text('h2')).toEqual(['Company 3']);
     expect(text('.company')).toEqual([]);
+  });
+
+  it('draws the longest bar first, and a click on a company chooses it for the whole folder', async () => {
+    await show({
+      companies: [
+        company(1, { departments: [department(10, { employees: 3 }), department(11, { employees: 9, left: 1 })] }),
+        company(2, { employees: 7, joined: 0, left: 0 }),
+      ],
+    });
+    const charts = () => text('h3');
+    expect(charts()).toEqual(['People in each company', 'Joined and left this month', 'The largest departments', 'All departments']);
+    expect(text('app-bar-chart .value')).toEqual(['7', '4', '9', '4', '3']);
+    expect(text('app-change-chart li .label')).toEqual(['Company 1']); // nothing happened in the other one
+
+    [...root().querySelectorAll<HTMLButtonElement>('button.bar-row')].find((b) => b.textContent!.includes('Company 1'))!.click();
+    harness.detectChanges();
+    expect(root().querySelector('select')!.value).toBe('1');
+    expect(text('dd')[0]).toBe('4');
+    expect(charts()).toEqual(['People in each department', 'Joined and left this month', 'All departments']);
+    expect(text('app-bar-chart .label')).toEqual(['Department 11', 'Department 10']);
+    expect(text('app-change-chart li .label')).toEqual(['Department 11']);
+
+    const select = root().querySelector('select')!;
+    select.value = '';
+    select.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    expect(text('dd')[0]).toBe('11');
+  });
+
+  it('says how many bars are only in the table', async () => {
+    await show({ companies: [company(1, { departments: Array.from({ length: 10 }, (_, i) => department(i + 1)) })] });
+    expect(text('app-bar-chart .bar-row').length).toBe(8);
+    expect(text('app-bar-chart .rest')).toEqual(['2 more in the table below']);
+    expect(text('app-change-chart p')).toEqual(['Nobody joined or left this month.']);
+  });
+
+  it('draws a chart of people only when there is something to compare', async () => {
+    const people = [person(1, 9), person(2, 1), person(3, 1), person(4, 2, { jobTitleName: 'Tester' })];
+    await show({ myTeam: { people, joined: [], left: [] } });
+    expect(text('app-bar-chart h3')).toEqual(['People by job title', 'People who report to each manager']);
+    expect(text('app-bar-chart .value')).toEqual(['3', '1', '2', '1']);
+  });
+
+  it('draws no chart when every job title has one person', async () => {
+    await show({ myTeam: { people: [person(1, 9), person(2, 9, { jobTitleName: 'Tester' })], joined: [], left: [] } });
+    expect(text('app-bar-chart')).toEqual([]);
   });
 
   it('shows both parts to somebody with two roles, their own team first', async () => {
@@ -140,5 +188,11 @@ describe('who is under whom', () => {
 
   it('loses nobody when two people are above each other', () => {
     expect(tree([person(1, 2), person(2, 1)]).map(([id]) => id).sort()).toEqual([1, 2]);
+  });
+});
+
+describe('the share of a part', () => {
+  it.each([[0, 10, '0%'], [1, 500, '<1%'], [499, 500, '99%'], [5, 5, '100%'], [0, 0, '0%']])('%i of %i is %s', (value, total, text) => {
+    expect(percentText(value, total)).toBe(text);
   });
 });

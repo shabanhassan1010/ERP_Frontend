@@ -1,11 +1,12 @@
-section {
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
+app-folder,
+app-company-numbers { display: block; }
 
-section + section { margin-top: 52px; }
+.wrap > * + app-folder,
+.wrap > * + app-company-numbers { margin-top: 32px; }
+.wrap > .page-head + * { margin-top: 0; }
 
-.alone,
-.under-title { margin-bottom: 12px; }
+/* The words next to a tab. */
+.beside { padding-block: 8px; }
 
-.row { align-items: baseline; gap: 16px; }
+/* On the desk these need paper too. */
+.state { padding: 28px; border: 0; border-radius: 10px; background: var(--sheet); }

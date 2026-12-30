@@ -1,3 +1,4 @@
+<div class="desk">
 <div class="wrap content">
   <div class="page-head">
     <h1>{{ t().dashboard.title }}</h1>
@@ -25,34 +26,32 @@
       <a class="btn" routerLink="/profile">{{ t().common.toProfile }}</a>
     </div>
   } @else if (dashboard(); as d) {
-    <!-- The person's own people first, then what they look after for everybody. -->
+    <!-- The person's own people first, then what they look after for everybody. Each part is one folder. -->
     @if (d.myCompanies; as companies) {
-      <section><app-company-numbers [heading]="t().dashboard.yourCompanies" [companies]="companies" /></section>
+      <app-company-numbers [heading]="t().dashboard.yourCompanies" [companies]="companies" />
     }
     @if (d.myDepartment; as department) {
-      <section>
-        <h2><bdi>{{ department.departmentName }}</bdi></h2>
-        <p class="muted under-title"><bdi>{{ department.companyName }}</bdi></p>
+      <app-folder [heading]="department.departmentName">
+        <span folderAction class="muted beside"><bdi>{{ department.companyName }}</bdi></span>
         <app-people-part [part]="department" showTopManager />
-      </section>
+      </app-folder>
     }
     @if (d.myTeam; as team) {
-      <section>
-        <h2 class="alone">{{ t().dashboard.yourTeam }}</h2>
-        <app-people-part [part]="team" />
-      </section>
+      <app-folder [heading]="t().dashboard.yourTeam"><app-people-part [part]="team" /></app-folder>
     }
     @if (d.companies; as companies) {
-      <section><app-company-numbers [heading]="t().dashboard.allCompanies" [companies]="companies" /></section>
+      <app-company-numbers [heading]="t().dashboard.allCompanies" [companies]="companies" />
     }
-    @if (logins(); as figures) {
-      <section>
-        <div class="row alone">
-          <h2>{{ t().dashboard.logins }}</h2>
-          @if (canOpenLogins()) { <a routerLink="/users">{{ t().dashboard.openLogins }}</a> }
+    @if (logins(); as logins) {
+      <app-folder [heading]="t().dashboard.logins">
+        @if (canOpenLogins()) { <a folderAction class="beside" routerLink="/users">{{ t().dashboard.openLogins }}</a> }
+        <app-figures [items]="logins.figures" />
+        <div class="chart-columns">
+          <app-share-chart [heading]="t().dashboard.status" [parts]="logins.status" />
+          <app-share-chart [heading]="t().dashboard.passwords" [parts]="logins.passwords" />
         </div>
-        <app-figures [items]="figures" />
-      </section>
+      </app-folder>
     }
   }
+</div>
 </div>

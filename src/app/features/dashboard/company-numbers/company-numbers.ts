@@ -1,13 +1,16 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { texts } from '../../../core/i18n/language';
 import { CompanyNumbers } from '../../../core/models/dashboard.model';
+import { Bar, BarChart } from '../charts/bar-chart';
+import { ChangeChart, ChangeRow } from '../charts/change-chart';
 import { Figure, Figures } from '../figures/figures';
+import { Folder } from '../folder/folder';
 
 // Companies with their departments. HR and an owner see the same part, about other companies.
 @Component({
   selector: 'app-company-numbers',
-  imports: [Figures, RouterLink],
+  imports: [BarChart, ChangeChart, Figures, Folder, RouterLink],
   templateUrl: './company-numbers.html',
   styleUrl: './company-numbers.css',
 })
@@ -17,32 +20,59 @@ export class CompanyNumbersPart {
   heading = input.required<string>(); // for more than one company. One company has its own name
   companies = input.required<CompanyNumbers[]>();
 
-  single = computed(() => this.companies().length === 1);
-  title = computed(() => (this.single() ? this.companies()[0].companyName : this.heading()));
+  title = computed(() => (this.companies().length === 1 ? this.companies()[0].companyName : this.heading()));
+
+  // The choice above the numbers. Everything in this folder follows it. null = all of them.
+  chosenId = signal<number | null>(null);
+  shown = computed(() => {
+    const chosen = this.companies().filter((company) => company.companyId === this.chosenId());
+    return chosen.length ? chosen : this.companies();
+  });
+  single = computed(() => this.shown().length === 1);
 
   // The server counts each company. The sum over all of them is made here.
+  people = computed(() => this.sum('employees'));
+  withoutHireDate = computed(() => this.sum('withoutHireDate'));
   figures = computed<Figure[]>(() => {
     const t = texts().dashboard;
     return [
-      { label: t.people, value: this.sum('employees') },
+      { label: t.people, value: this.people() },
       { label: t.joinedThisMonth, value: this.sum('joined') },
       { label: t.leftThisMonth, value: this.sum('left') },
       { label: t.withoutManager, value: this.sum('departmentsWithoutManager'), attention: true },
     ];
   });
 
-  withoutHireDate = computed(() => this.sum('withoutHireDate'));
-
-  // The longest bar. One measure for all companies, so any two departments can be compared.
-  private largest = computed(() =>
-    Math.max(1, ...this.companies().flatMap((company) => company.departments.map((d) => d.employees))),
+  companyBars = computed<Bar[]>(() =>
+    this.shown().map(({ companyId, companyName, employees }) => ({ id: companyId, label: companyName, value: employees })),
   );
 
-  barWidth(employees: number): number {
-    return (employees / this.largest()) * 100;
+  departmentBars = computed<Bar[]>(() =>
+    this.shown().flatMap((company) =>
+      company.departments.map((department) => ({
+        id: department.departmentId,
+        label: department.departmentName,
+        value: department.employees,
+        note: this.single() ? undefined : company.companyName, // two companies can both have an "IT"
+        link: ['/dashboard/departments', department.departmentId],
+      })),
+    ),
+  );
+
+  // One company: its departments. More than one: the companies.
+  changeRows = computed<ChangeRow[]>(() =>
+    this.single()
+      ? this.shown()[0].departments.map(({ departmentId, departmentName, joined, left }) => ({
+          id: departmentId, label: departmentName, joined, left, link: ['/dashboard/departments', departmentId],
+        }))
+      : this.shown().map(({ companyId, companyName, joined, left }) => ({ id: companyId, label: companyName, joined, left })),
+  );
+
+  choose(id: number | string): void {
+    this.chosenId.set(Number(id) || null);
   }
 
   private sum(key: 'employees' | 'joined' | 'left' | 'withoutHireDate' | 'departmentsWithoutManager'): number {
-    return this.companies().reduce((total, company) => total + company[key], 0);
+    return this.shown().reduce((total, company) => total + company[key], 0);
   }
 }

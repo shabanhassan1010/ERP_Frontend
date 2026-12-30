@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
   align-items: start;
   gap: 32px 48px;
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 /* Each step inwards is one step down: this person reports to the last one further out. */

@@ -1,7 +1,7 @@
 dl {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 40px;
+  gap: 16px 0;
   margin: 0;
 }
 
@@ -9,7 +9,12 @@ dl {
 div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-start;
+  padding-inline: 28px;
+  border-inline-start: 1px solid var(--line);
 }
+
+div:first-child { padding-inline-start: 0; border: 0; }
 
 dt { color: var(--text-2); }
 
@@ -20,4 +25,13 @@ dd {
   line-height: 1.25;
 }
 
+/* The first number is the size of the whole part. */
+div:first-child dd { font-size: 52px; line-height: 1; }
+
 .attention { margin-inline-start: -8px; }
+
+@media (max-width: 700px) {
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  div { justify-content: flex-end; padding: 0; border: 0; }
+  div:first-child dd { font-size: 40px; }
+}
