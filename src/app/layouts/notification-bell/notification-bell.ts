@@ -46,6 +46,7 @@ export class NotificationBell {
   errorMessage = signal('');
   hasMore = computed(() => this.items().length < this.totalCount());
 
+  private hasCount = false;
   private askNow = new Subject<void>();
   private request?: Subscription;
 
@@ -72,6 +73,10 @@ export class NotificationBell {
       )
       .subscribe((count) => {
         const changed = count !== this.unread();
+        // A new message can be "Your job title has changed", and then the person has other pages now.
+        // The first number is not news: the pages were loaded a moment ago.
+        if (this.hasCount && count > this.unread()) this.auth.loadAccess(true).subscribe({ error: () => {} });
+        this.hasCount = true;
         this.unread.set(count);
         if (changed && this.isOpen()) this.loadNewest();
       });

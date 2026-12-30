@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { pageGuard } from './core/guards/page-guard';
 import { authGuard, signedInGuard } from './core/guards/auth-guard';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
+import { homeGuard } from './layouts/home-guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
 
 // Only pages whose endpoints are finished in the backend are here.
@@ -32,7 +33,13 @@ export const routes: Routes = [
     component: MainLayout,
     canActivate: [authGuard],
     children: [
-      { path: '', redirectTo: 'profile', pathMatch: 'full' },
+      // The first page: the server chooses it for each person. A redirectTo would run before authGuard has asked.
+      { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+      {
+        path: 'dashboard',
+        canActivate: [pageGuard('dashboard')],
+        loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+      },
       {
         path: 'profile',
         title: 'Profile - ERP',

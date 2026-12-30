@@ -11,7 +11,7 @@ const ROLE_NAMES: Record<UserRole, string> = {
 export const roleNames = (roles: UserRole[]): string => roles.map((role) => ROLE_NAMES[role] ?? role).join(', ');
 
 // The fixed page names of the backend (PageKeys.cs). Copy a new one from there, never invent one.
-export type PageKey = 'profile' | 'tickets' | 'people' | 'users' | 'work-domains';
+export type PageKey = 'profile' | 'dashboard' | 'tickets' | 'people' | 'users' | 'work-domains';
 
 // The answer of GET /me/access: who is signed in, and which pages they may open.
 // `pages` can have a page that has no screen yet. The menu shows only the built ones.
@@ -20,6 +20,7 @@ export interface MyAccess {
   displayName: string; // the employee's name, or the user name when there is no employee
   roles: UserRole[];
   pages: PageKey[];
+  homePage: PageKey; // the first page after sign-in: the dashboard, or the profile for a regular employee
 }
 
 export interface LoginRequest {

@@ -1,0 +1,49 @@
+h2 { margin-bottom: 12px; text-align: left; }
+
+.hire-date { margin-top: 12px; }
+.table-wrap { margin-top: 20px; }
+
+.table .number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A company starts a new group of rows, with its totals in the same columns. */
+.table .company th,
+.table .company td {
+  padding-top: 26px;
+  border-bottom-color: var(--green);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.table .company th { white-space: normal; text-align: left; }
+.table .company:hover { background: none; }
+
+.people {
+  display: grid;
+  grid-template-columns: 3ch minmax(80px, 200px);
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--green);
+}
+
+@media (max-width: 700px) {
+  .people { display: block; }
+  .track { display: none; }
+
+  /* A phone: the names wrap, so the numbers stay in sight. */
+  .table th,
+  .table td { padding-inline-end: 12px; }
+  .table .main { white-space: normal; }
+  .supervisors,
+  .table .second { display: none; }
+}

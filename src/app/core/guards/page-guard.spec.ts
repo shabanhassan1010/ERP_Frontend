@@ -6,6 +6,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { API } from '../api/api-endpoints';
 import { authInterceptor } from '../interceptors/auth-interceptor';
+import { homeGuard } from '../../layouts/home-guard';
 import { MainLayout } from '../../layouts/main-layout/main-layout';
 import { AuthService } from '../services/auth.service';
 import { authGuard } from './auth-guard';
@@ -21,8 +22,8 @@ const session = (userId: string, mustChangePassword = false) => ({
     mustChangePassword,
   },
 });
-const access = (displayName: string, pages: string[]) => ({
-  data: { userName: 'user', displayName, roles: [], pages },
+const access = (displayName: string, pages: string[], homePage = 'profile') => ({
+  data: { userName: 'user', displayName, roles: [], pages, homePage },
 });
 
 // The real guards and the real main layout, with a small list of routes.
@@ -41,6 +42,8 @@ describe('pages of each person', () => {
             component: MainLayout,
             canActivate: [authGuard],
             children: [
+              { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+              { path: 'dashboard', component: Page, canActivate: [pageGuard('dashboard')] },
               { path: 'profile', component: Page },
               { path: 'users', component: Page, canActivate: [pageGuard('users')] },
             ],
@@ -99,6 +102,29 @@ describe('pages of each person', () => {
     await open('/profile', access('Nada Ali', ['profile', 'tickets', 'a-later-page']));
     expect(menu()).toEqual(['Profile']);
     expect(header().textContent).toContain('Nada Ali');
+  });
+
+  it('opens the first page that the server chose, after a sign-in or a reload of /', async () => {
+    signIn();
+    await open('/', access('Yasser', ['profile', 'dashboard'], 'dashboard'));
+    expect(router.url).toBe('/dashboard');
+    expect(menu()).toEqual(['Dashboard', 'Profile']);
+  });
+
+  it.each(['profile', 'a-later-page'])('opens the profile when the first page is %s', async (homePage) => {
+    signIn();
+    await open('/', access('Nada', ['profile'], homePage));
+    expect(router.url).toBe('/profile');
+  });
+
+  it('opens the profile when the server fails', async () => {
+    signIn();
+    const navigation = harness.navigateByUrl('/');
+    // Twice: for "/", and then for the profile, because the first try brought nothing.
+    for (let tries = 0; tries < 2; tries++)
+      await vi.waitFor(() => server.expectOne(API.me.access).flush(null, { status: 500, statusText: 'Error' }));
+    await navigation;
+    expect(router.url).toBe('/profile');
   });
 
   it('asks once, not on every page', async () => {

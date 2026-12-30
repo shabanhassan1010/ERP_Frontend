@@ -1,0 +1,70 @@
+<h2 dir="auto">{{ title() }}</h2>
+
+@if (companies().length === 0) {
+  <p class="muted">There are no active companies yet.</p>
+} @else {
+  <app-figures [items]="figures()" />
+
+  @if (withoutHireDate(); as count) {
+    <p class="muted hire-date">
+      Joined is counted from the hire date.
+      {{ count === 1 ? '1 person has none' : count + ' people have none' }}, so this number can be too low.
+    </p>
+  }
+
+  <div class="table-wrap">
+    <table class="table" [attr.aria-label]="title()">
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Manager</th>
+          <th class="number supervisors">Supervisors</th>
+          <th>People</th>
+          <th class="number">Joined</th>
+          <th class="number">Left</th>
+        </tr>
+      </thead>
+      @for (company of companies(); track company.companyId) {
+        <tbody>
+          @if (!single()) {
+            <tr class="company">
+              <th scope="rowgroup" colspan="2" dir="auto">{{ company.companyName }}</th>
+              <td class="supervisors"></td>
+              <td>{{ company.employees }}</td>
+              <td class="number">{{ company.joined }}</td>
+              <td class="number">{{ company.left }}</td>
+            </tr>
+          }
+          @for (department of company.departments; track department.departmentId) {
+            <tr>
+              <td>
+                <a class="main" dir="auto" [routerLink]="['/dashboard/departments', department.departmentId]">{{ department.departmentName }}</a>
+              </td>
+              <td>
+                @if (department.managerName) {
+                  <span dir="auto">{{ department.managerName }}</span>
+                } @else {
+                  <span class="attention">No manager</span>
+                }
+              </td>
+              <td class="number supervisors">{{ department.supervisors }}</td>
+              <td>
+                <span class="people">
+                  <span>{{ department.employees }}</span>
+                  <span class="track" aria-hidden="true"><span class="bar" [style.width.%]="barWidth(department.employees)"></span></span>
+                </span>
+              </td>
+              <td class="number">
+                {{ department.joined }}
+                @if (department.withoutHireDate; as count) { <span class="second">{{ count }} without hire date</span> }
+              </td>
+              <td class="number">{{ department.left }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="muted">No active departments yet.</td></tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+}

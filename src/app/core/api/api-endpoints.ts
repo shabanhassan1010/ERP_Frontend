@@ -18,6 +18,10 @@ export const API = {
     readNotification:      (id: number) => `${base}/me/notifications/${id}/read`,
     readAllNotifications:  `${base}/me/notifications/read-all`,
   },
+  dashboard: {
+    mine:       `${base}/dashboard`,
+    department: (id: number) => `${base}/dashboard/departments/${id}`,
+  },
   users: {
     all:      `${base}/users`,
     hrAdmin:  `${base}/users/hr-admin`,

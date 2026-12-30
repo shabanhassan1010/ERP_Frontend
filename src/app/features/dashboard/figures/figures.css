@@ -1,0 +1,23 @@
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+  margin: 0;
+}
+
+/* The number is above its label on the screen. A screen reader hears the label first. */
+div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+dt { color: var(--text-2); }
+
+dd {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.attention { margin-inline-start: -8px; }
