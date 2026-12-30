@@ -6,10 +6,13 @@ import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
 import {
+  ChangedPosition,
+  ChangePositionRequest,
   CreatedEmployee,
   CreateEmployeeRequest,
   Employee,
   EmployeeFilters,
+  PositionChange,
   PossibleManager,
   UpdateEmployeeRequest,
 } from '../models/employee.model';
@@ -49,5 +52,22 @@ export class EmployeeService {
 
   update(id: number, request: UpdateEmployeeRequest): Observable<ApiResponse<Employee>> {
     return this.http.put<ApiResponse<Employee>>(API.employees.one(id), request, shownOnPage());
+  }
+
+  // What would happen with this job title? It saves nothing. 422 when a rule forbids the change.
+  getPositionChange(id: number, jobTitleId: number): Observable<PositionChange> {
+    return this.http
+      .get<ApiResponse<PositionChange>>(API.employees.positionChange(id), {
+        params: listParams({ jobTitleId }),
+        ...shownOnPage(),
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  // Only the data: the list writes its own message, with the people who moved.
+  changePosition(id: number, request: ChangePositionRequest): Observable<ChangedPosition> {
+    return this.http
+      .put<ApiResponse<ChangedPosition>>(API.employees.position(id), request, shownOnPage())
+      .pipe(map((response) => response.data));
   }
 }

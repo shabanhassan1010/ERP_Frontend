@@ -43,10 +43,35 @@ export interface CreateEmployeeRequest {
 // No departmentId: an edit does not move a person to another department.
 export type UpdateEmployeeRequest = Omit<CreateEmployeeRequest, 'departmentId'>;
 
+export interface EmployeeName {
+  employeeId: number;
+  employeeCode: string;
+  nameEn: string;
+}
+
 export interface CreatedEmployee {
   employee: Employee;
   // The people who report to the new employee from now on. Empty most of the time.
-  movedEmployees: { employeeId: number; employeeCode: string; nameEn: string }[];
+  movedEmployees: EmployeeName[];
+}
+
+// What will happen when an employee gets a job title in another position. Nothing is saved yet.
+export interface PositionChange {
+  newPositionLevel: PositionLevel;
+  possibleManagers: PossibleManager[]; // who the person can report to. Never empty
+  reports: (EmployeeName & { possibleManagers: PossibleManager[] })[]; // the people under them today
+  waitingEmployees: EmployeeName[]; // they move to this person by themselves
+}
+
+export interface ChangePositionRequest {
+  jobTitleId: number;
+  managerEmployeeId: number;
+  reports: { employeeId: number; managerEmployeeId: number }[];
+}
+
+export interface ChangedPosition {
+  employee: Employee;
+  movedEmployees: EmployeeName[]; // everybody else who has another manager now
 }
 
 export interface EmployeeFilters extends ListFilters {

@@ -3,3 +3,8 @@
   padding-inline-start: 20px;
   list-style: disc;
 }
+
+/* Edit is the last one and every row has it, so it lines up without a fixed width. */
+.actions .link + .link {
+  min-width: 0;
+}

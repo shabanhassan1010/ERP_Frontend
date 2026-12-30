@@ -1,0 +1,136 @@
+<app-modal heading="Change position" (dismissed)="close()">
+  <form class="form" (submit)="submit($event)">
+    <app-form-error [message]="errorMessage()" />
+
+    <div>
+      <p><strong><bdi>{{ employee().nameEn }}</bdi></strong>, {{ employee().employeeCode }}</p>
+      <p class="muted">
+        Now <bdi>{{ employee().jobTitleName }}</bdi> ({{ employee().positionLevel }}) in <bdi>{{ employee().departmentName }}</bdi>,
+        reports to <bdi>{{ employee().managerName }}</bdi>.
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="newJobTitleId">New job title</label>
+      <select id="newJobTitleId" class="input" [disabled]="submitting()" [class.invalid]="planError()"
+              [attr.aria-describedby]="planError() ? 'plan-error' : 'title-hint'"
+              (change)="chooseJobTitle($any($event.target).value)">
+        <option value="">{{ loadingTitles() ? 'Loading…' : 'Choose a job title' }}</option>
+        @for (title of jobTitles(); track title.jobTitleId) {
+          <option [value]="title.jobTitleId">{{ title.nameEn }} ({{ title.positionLevel }})</option>
+        }
+      </select>
+      @if (planError()) {
+        <span id="plan-error" class="field-error" role="alert">{{ planError() }}</span>
+      } @else {
+        <span id="title-hint" class="field-hint">
+          For another {{ employee().positionLevel }} title, use Edit.
+        </span>
+      }
+    </div>
+
+    @if (loadingPlan()) {
+      <p class="row muted" role="status"><span class="spinner"></span> Checking who this affects…</p>
+    }
+
+    @if (plan(); as change) {
+      <div class="field">
+        @if (change.possibleManagers.length === 1) {
+          <span class="field-label">Reports to</span>
+          <p>
+            <bdi>{{ change.possibleManagers[0].nameEn }}</bdi>, {{ change.possibleManagers[0].employeeCode }}
+            ({{ change.possibleManagers[0].positionLevel }})
+          </p>
+        } @else {
+          <label for="managerId">Reports to</label>
+          <select id="managerId" class="input" [disabled]="submitting()" [class.invalid]="submitted() && !managerId()"
+                  (change)="managerId.set($any($event.target).value)">
+            <option value="">Choose a person</option>
+            @for (manager of change.possibleManagers; track manager.employeeId) {
+              <option [value]="manager.employeeId" [selected]="managerId() === '' + manager.employeeId">
+                {{ manager.nameEn }}, {{ manager.employeeCode }} ({{ manager.positionLevel }})
+              </option>
+            }
+          </select>
+          @if (submitted() && !managerId()) {
+            <span class="field-error">Choose who this person reports to.</span>
+          }
+        }
+      </div>
+
+      @if (change.reports.length > 0) {
+        <fieldset>
+          <legend class="field-label">
+            People who report to <bdi>{{ employee().nameEn }}</bdi> today
+          </legend>
+          <p class="field-hint">From now on they report to:</p>
+
+          @if (sharedManagers().length > 0) {
+            <div class="report">
+              <label for="shared">Everyone below</label>
+              <select id="shared" class="input" [disabled]="submitting()" (change)="chooseForAll($any($event.target).value)">
+                <option value="">Choose for each person</option>
+                @for (manager of sharedManagers(); track manager.employeeId) {
+                  <option [value]="manager.employeeId" [selected]="sharedChoice() === '' + manager.employeeId">
+                    {{ manager.nameEn }}, {{ manager.employeeCode }}
+                  </option>
+                }
+              </select>
+            </div>
+          }
+
+          @for (report of change.reports; track report.employeeId) {
+            <div class="report">
+              @if (report.possibleManagers.length === 1) {
+                <span><bdi>{{ report.nameEn }}</bdi> <span class="code">{{ report.employeeCode }}</span></span>
+                <span>
+                  <bdi>{{ report.possibleManagers[0].nameEn }}</bdi>
+                  @if (report.possibleManagers[0].employeeId === employee().employeeId) { (no change) }
+                </span>
+              } @else {
+                <label [attr.for]="'report-' + report.employeeId">
+                  <bdi>{{ report.nameEn }}</bdi> <span class="code">{{ report.employeeCode }}</span>
+                </label>
+                <div class="field">
+                  <select class="input" [id]="'report-' + report.employeeId" [disabled]="submitting()"
+                          [class.invalid]="submitted() && !choices()[report.employeeId]"
+                          (change)="chooseFor(report.employeeId, $any($event.target).value)">
+                    <option value="">Choose a person</option>
+                    @for (manager of report.possibleManagers; track manager.employeeId) {
+                      <option [value]="manager.employeeId" [selected]="choices()[report.employeeId] === '' + manager.employeeId">
+                        {{ manager.nameEn }}, {{ manager.employeeCode }}
+                      </option>
+                    }
+                  </select>
+                  @if (submitted() && !choices()[report.employeeId]) {
+                    <span class="field-error">Choose a person.</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </fieldset>
+      }
+
+      @if (change.waitingEmployees.length > 0) {
+        <div class="notice">
+          <p>These people will report to <bdi>{{ employee().nameEn }}</bdi>:</p>
+          <ul class="waiting">
+            @for (person of change.waitingEmployees; track person.employeeId) {
+              <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <p class="field-hint">The employee code and the login roles stay the same.</p>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || !plan()">
+        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Change position }
+      </button>
+    </div>
+  </form>
+</app-modal>

@@ -20,6 +20,7 @@ const company = { companyId: 2, code: 'ALX', nameEn: 'Alexandria', nameAr: 'ال
 const department = { departmentId: 7, companyId: 2, companyName: 'Alexandria', branchId: 5, branchName: 'Old port', code: 'IT', nameEn: 'IT', nameAr: null, isActive: true };
 const jobTitle = { jobTitleId: 3, nameEn: 'Accountant', nameAr: null, positionLevel: 'Employee', isActive: true };
 const supervisorTitle = { ...jobTitle, jobTitleId: 4, nameEn: 'IT supervisor', positionLevel: 'Supervisor' };
+const managerTitle = { ...jobTitle, jobTitleId: 5, nameEn: 'IT manager', positionLevel: 'Manager' };
 const ownerTitle = { ...jobTitle, jobTitleId: 1, nameEn: 'Company owner', positionLevel: 'Owner' };
 const employee = {
   employeeId: 20, employeeCode: 'ALX-IT-002', nameEn: 'Nada', nameAr: 'ندى', email: 'nada@company.com', hireDate: '2026-12-01',
@@ -28,6 +29,7 @@ const employee = {
 };
 const omar = { employeeId: 11, employeeCode: 'ALX-IT-001', nameEn: 'Omar', positionLevel: 'Supervisor' };
 const sara = { ...omar, employeeId: 12, employeeCode: 'ALX-IT-003', nameEn: 'Sara' };
+const yasser = { ...omar, employeeId: 13, employeeCode: 'ALX-IT-004', nameEn: 'Yasser', positionLevel: 'Manager' };
 
 describe('people and departments', () => {
   let server: HttpTestingController;
@@ -224,7 +226,7 @@ describe('people and departments', () => {
     answer(next('GET', API.employees.all), page([]));
     answer(next('GET', API.companies.all), page([company]));
     press('Add employee');
-    answer(next('GET', API.jobTitles.all), page([jobTitle, supervisorTitle, ownerTitle]));
+    answer(next('GET', API.jobTitles.all), page([jobTitle, supervisorTitle, managerTitle, ownerTitle]));
     answer(next('GET', API.companies.all), page([company, { ...company, companyId: 3, nameEn: 'Giza' }]));
     type('nameEn', 'Nada');
     type('companyId', '2');
@@ -330,6 +332,114 @@ describe('people and departments', () => {
     answer(next('GET', API.employees.all), page([employee]));
   });
 
+  it('shows who the manager is when the department already has one, and keeps the form', async () => {
+    await openNewEmployee();
+    type('jobTitleId', '5');
+    answer(next('GET', API.employees.possibleManagers), managers({ ...omar, positionLevel: 'Owner' }));
+    submit();
+    const message = 'The department still has a manager: Yasser. The place must be free first.';
+    answer(next('POST', API.employees.all), { success: false, message }, 422);
+    expect(root().querySelector('dialog .notice-error')!.textContent).toContain(message);
+    expect(root().querySelector<HTMLInputElement>('#nameEn')!.value).toBe('Nada');
+  });
+
+  // The dialog "Change position" of Nada, with the job titles loaded.
+  const openChangePosition = async () => {
+    await open('/people/employees');
+    answer(next('GET', API.employees.all), page([employee, { ...employee, employeeId: 1, nameEn: 'Boss', positionLevel: 'Owner' }, { ...employee, employeeId: 2, nameEn: 'Gone', isActive: false }]));
+    answer(next('GET', API.companies.all), page([company]));
+    press('Change position of Nada');
+    answer(next('GET', API.jobTitles.all), page([jobTitle, supervisorTitle, managerTitle, ownerTitle]));
+  };
+  const plan = (more: object = {}) => ({
+    data: { newPositionLevel: 'Supervisor', possibleManagers: [yasser], reports: [], waitingEmployees: [], ...more },
+  });
+  const report = (employeeId: number, nameEn: string, ...possibleManagers: object[]) => ({
+    employeeId, nameEn, employeeCode: `ALX-IT-0${employeeId}`, possibleManagers,
+  });
+  const chosen = (id: string) => root().querySelector<HTMLSelectElement>('#' + id)!.value;
+
+  it('offers only job titles in another position, and not for an owner or somebody who left', async () => {
+    await openChangePosition();
+    expect(button('Change position of Boss')).toBeUndefined();
+    expect(button('Change position of Gone')).toBeUndefined();
+    expect([...root().querySelectorAll<HTMLOptionElement>('#newJobTitleId option')].map((o) => o.value)).toEqual(['', '4', '5']);
+    expect(button('Change position')!.disabled).toBe(true);
+  });
+
+  it('shows what will happen, saves it, and then says who moved', async () => {
+    await openChangePosition();
+    type('newJobTitleId', '4');
+    const preview = next('GET', API.employees.positionChange(20));
+    expect(preview.request.params.toString()).toBe('jobTitleId=4');
+    const karim = { employeeId: 30, employeeCode: 'ALX-IT-009', nameEn: 'Karim' };
+    answer(preview, plan({ waitingEmployees: [karim] }));
+    expect(root().querySelector('dialog')!.textContent).toContain('Yasser');
+    expect(root().querySelector('dialog .notice')!.textContent).toContain('Karim');
+
+    submit();
+    const save = next('PUT', API.employees.position(20));
+    expect(save.request.body).toEqual({ jobTitleId: 4, managerEmployeeId: 13, reports: [] });
+    answer(save, { data: { employee: { ...employee, jobTitleName: 'IT supervisor', managerName: 'Yasser' }, movedEmployees: [karim] } });
+    answer(next('GET', API.employees.all), page([employee]));
+    expect(root().querySelector('dialog')).toBeNull();
+    const status = root().querySelector('[role=status]')!.textContent;
+    expect(status).toContain('IT supervisor');
+    expect(status).toContain('Karim');
+  });
+
+  it('makes HR choose for each person, or one for everybody', async () => {
+    await openChangePosition();
+    type('newJobTitleId', '5');
+    answer(next('GET', API.employees.positionChange(20)), plan({
+      possibleManagers: [yasser, omar],
+      reports: [report(31, 'Ali', omar, sara), report(32, 'Mona', sara, omar), report(33, 'Hany', yasser)],
+    }));
+    submit(); // nobody chosen: nothing is sent
+    expect(root().querySelectorAll('.field-error').length).toBe(3);
+    expect(document.activeElement!.id).toBe('managerId'); // the first empty list
+
+    type('managerId', '13');
+    type('shared', '12');
+    expect([chosen('report-31'), chosen('report-32')]).toEqual(['12', '12']);
+    type('report-31', '11');
+    expect(chosen('shared')).toBe('');
+    submit();
+    const save = next('PUT', API.employees.position(20));
+    expect(save.request.body).toEqual({
+      jobTitleId: 5,
+      managerEmployeeId: 13,
+      reports: [
+        { employeeId: 31, managerEmployeeId: 11 },
+        { employeeId: 32, managerEmployeeId: 12 },
+        { employeeId: 33, managerEmployeeId: 13 },
+      ],
+    });
+
+    // Somebody was faster: the message stays, the lists are new, and a choice that still fits stays.
+    answer(save, { message: 'The people under this employee have changed. Open the form again.' }, 409);
+    answer(next('GET', API.employees.positionChange(20)), plan({
+      possibleManagers: [yasser, omar],
+      reports: [report(31, 'Ali', omar, sara), report(34, 'Laila', omar, sara)],
+    }));
+    expect(root().querySelector('dialog .notice-error')!.textContent).toContain('have changed');
+    expect([chosen('managerId'), chosen('report-31'), chosen('report-34')]).toEqual(['13', '11', '']);
+  });
+
+  it('says why a job title is refused, and forgets it with another one', async () => {
+    await openChangePosition();
+    type('newJobTitleId', '5');
+    answer(next('GET', API.employees.positionChange(20)), { message: 'The department still has a manager: Yasser.' }, 422);
+    expect(root().querySelector('dialog .field-error')!.textContent).toContain('Yasser');
+    expect(button('Change position')!.disabled).toBe(true);
+    expect(TestBed.inject(ToastService).toasts()).toEqual([]);
+
+    type('newJobTitleId', '4');
+    expect(root().querySelector('dialog .field-error')).toBeNull();
+    answer(next('GET', API.employees.positionChange(20)), plan());
+    expect(button('Change position')!.disabled).toBe(false);
+  });
+
   it('says when only the choices of a filter could not be loaded, and loads them again', async () => {
     await open('/people/employees');
     answer(next('GET', API.employees.all), page([employee]));
@@ -350,5 +460,6 @@ describe('people and departments', () => {
     expect(root().querySelector('tbody')!.textContent).toContain('1 Dec 2026');
     expect(button('Add employee')).toBeUndefined();
     expect(button('Edit Nada')).toBeUndefined();
+    expect(button('Change position of Nada')).toBeUndefined();
   });
 });

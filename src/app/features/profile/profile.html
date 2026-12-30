@@ -4,8 +4,12 @@
   <dl>
     <dt>User name</dt>
     <dd>{{ userName() }}</dd>
-    <dt>Role</dt>
+    <dt>Login roles</dt>
     <dd>{{ roleNames() || 'None yet. Ask your system administrator.' }}</dd>
+    @if (profile()?.positionLevel; as position) {
+      <dt>Position</dt>
+      <dd>{{ position }}</dd>
+    }
     <dt>Password</dt>
     <dd><a routerLink="/auth/change-password">Change password</a></dd>
   </dl>

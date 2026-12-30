@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
 import { Company } from '../../../core/models/company.model';
 import { DEFAULT_DEPARTMENT_FILTERS, Department } from '../../../core/models/department.model';
-import { CreatedEmployee, DEFAULT_EMPLOYEE_FILTERS, Employee, EmployeeFilters } from '../../../core/models/employee.model';
+import { ChangedPosition, CreatedEmployee, DEFAULT_EMPLOYEE_FILTERS, Employee, EmployeeFilters } from '../../../core/models/employee.model';
 import { DEFAULT_LIST_FILTERS } from '../../../core/models/paged-result.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
@@ -12,12 +12,13 @@ import { DepartmentService } from '../../../core/services/department.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Pager } from '../../../shared/components/pager/pager';
+import { ChangePosition } from '../change-position/change-position';
 import { EmployeeForm } from '../employee-form/employee-form';
 
 // No "Deactivate" and no transfer here: the backend has no endpoint for them yet (HR-04, HR-05).
 @Component({
   selector: 'app-employee-list',
-  imports: [DatePipe, EmployeeForm, ListFiltersBar, Pager],
+  imports: [ChangePosition, DatePipe, EmployeeForm, ListFiltersBar, Pager],
   templateUrl: './employee-list.html',
   styleUrl: './employee-list.css',
 })
@@ -40,6 +41,10 @@ export class EmployeeList implements OnInit {
   // The last added employee. It stays until HR closes it, because a toast is gone before
   // somebody has read the new code and the names of the people who moved.
   added = signal<CreatedEmployee | null>(null);
+
+  // The dialog "Change position", and what it did. This message stays too.
+  moving = signal<Employee | null>(null);
+  changed = signal<ChangedPosition | null>(null);
 
   // For the dropdowns of the filters. Inactive ones too: their people can still be looked up.
   companies = signal<Company[]>([]);
@@ -130,8 +135,16 @@ export class EmployeeList implements OnInit {
 
   // The whole list again, not only one row: the people who moved have another manager now.
   onCreated(created: CreatedEmployee): void {
+    this.changed.set(null); // one message at a time
     this.added.set(created);
     this.onSaved();
+  }
+
+  onChanged(changed: ChangedPosition): void {
+    this.added.set(null);
+    this.changed.set(changed);
+    this.moving.set(null);
+    this.load();
   }
 
   onSaved(): void {

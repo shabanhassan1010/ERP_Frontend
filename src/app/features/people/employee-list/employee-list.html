@@ -19,6 +19,25 @@
       <button type="button" class="link" (click)="added.set(null)">Close</button>
     </div>
   }
+  @if (changed(); as result) {
+    <div class="notice done">
+      <div>
+        <p>
+          <strong><bdi>{{ result.employee.nameEn }}</bdi></strong> is now <bdi>{{ result.employee.jobTitleName }}</bdi>
+          and reports to <bdi>{{ result.employee.managerName }}</bdi>.
+        </p>
+        @if (result.movedEmployees.length > 0) {
+          <p>These people have a new manager:</p>
+          <ul>
+            @for (person of result.movedEmployees; track person.employeeId) {
+              <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
+            }
+          </ul>
+        }
+      </div>
+      <button type="button" class="link" (click)="changed.set(null)">Close</button>
+    </div>
+  }
 </div>
 
 <div class="page-head">
@@ -123,6 +142,11 @@
             </td>
             @if (canEdit()) {
               <td class="actions">
+                <!-- Not for an owner or somebody who left: the server refuses both. -->
+                @if (employee.isActive && employee.positionLevel !== 'Owner') {
+                  <button type="button" class="link" [attr.aria-label]="'Change position of ' + employee.nameEn"
+                          (click)="moving.set(employee)">Change position</button>
+                }
                 <button type="button" class="link" [attr.aria-label]="'Edit ' + employee.nameEn"
                         (click)="editing.set(employee)">Edit</button>
               </td>
@@ -139,4 +163,8 @@
 @if (editing(); as row) {
   <app-employee-form [employee]="row === 'new' ? null : row" (created)="onCreated($event)" (saved)="onSaved()"
                      (closed)="editing.set(null)" />
+}
+
+@if (moving(); as employee) {
+  <app-change-position [employee]="employee" (changed)="onChanged($event)" (closed)="moving.set(null)" />
 }
