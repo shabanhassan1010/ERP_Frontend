@@ -1,7 +1,14 @@
-h2 { margin-bottom: 12px; }
+select { margin-bottom: 8px; }
 
-.hire-date { margin-top: 12px; }
-.table-wrap { margin-top: 20px; }
+.hire-date { margin-top: 14px; }
+.all { margin: 36px 0 4px; }
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  min-width: 0;
+}
 
 .table .number {
   text-align: end;
@@ -21,29 +28,10 @@ h2 { margin-bottom: 12px; }
 .table .company th { white-space: normal; }
 .table .company:hover { background: none; }
 
-.people {
-  display: grid;
-  grid-template-columns: 3ch minmax(80px, 200px);
-  align-items: center;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.bar {
-  display: block;
-  height: 10px;
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
-  background: var(--green-ink);
-}
-
 @media (max-width: 700px) {
-  .people { display: block; }
-  .track { display: none; }
-
   /* A phone: the names wrap, so the numbers stay in sight. */
   .table th,
-  .table td { padding-inline-end: 12px; }
+  .table td { padding-inline-end: 8px; }
   .table .main { white-space: normal; }
   .supervisors,
   .table .second { display: none; }

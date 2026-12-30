@@ -1,5 +1,13 @@
 <app-figures [items]="figures()" />
 
+@if (charts().length) {
+  <div class="chart-columns">
+    @for (chart of charts(); track chart.title) {
+      <app-bar-chart [heading]="chart.title" [bars]="chart.bars" [total]="part().people.length" />
+    }
+  </div>
+}
+
 <div class="columns">
   @if (rows().length) {
     <div class="table-wrap">

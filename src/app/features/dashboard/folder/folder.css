@@ -1,0 +1,34 @@
+:host { display: block; }
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h2 {
+  min-width: 0;
+  padding: 9px 22px 8px;
+  border-radius: 10px 10px 0 0;
+  background: var(--buff);
+  color: var(--on-buff);
+  font-size: 18px;
+}
+
+.paper {
+  padding: 24px 28px 28px;
+  border-radius: 10px;
+  background: var(--sheet);
+}
+
+/* The tab and the edge of the folder behind the paper are one piece. */
+.with-tab {
+  border-top: 5px solid var(--buff);
+  border-start-start-radius: 0;
+}
+
+@media (max-width: 700px) {
+  .top { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .paper { padding: 18px 16px 20px; }
+}

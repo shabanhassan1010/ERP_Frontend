@@ -6,13 +6,15 @@ import { errorText } from '../../../core/http-error';
 import { texts } from '../../../core/i18n/language';
 import { DepartmentPeople } from '../../../core/models/dashboard.model';
 import { DashboardService } from '../../../core/services/dashboard.service';
+import { Folder } from '../folder/folder';
 import { PeoplePart } from '../people-part/people-part';
 
 // The people of one department, opened from the dashboard. An owner has no other way to see them.
 @Component({
   selector: 'app-department-page',
-  imports: [PeoplePart, RouterLink],
+  imports: [Folder, PeoplePart, RouterLink],
   templateUrl: './department-page.html',
+  styles: '.state { padding: 28px; border: 0; border-radius: 10px; background: var(--sheet); }',
 })
 export class DepartmentPage implements OnInit {
   readonly t = texts;

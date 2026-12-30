@@ -221,9 +221,18 @@ button on their own row: they use Change password. `password-field` has the fiel
 the same enable. Admins have no Disable on their own row. The answer replaces only that row, so it stays in its place.
 
 **The dashboard** (`features/dashboard`): the page draws every part that is not null, and never checks a role or a position.
-`company-numbers` is for HR and for an owner, `people-part` for a department and for a team, and `figures` is the line of numbers above
-a part. The sum over companies is made on the screen; the bars compare all departments of the part. `peopleTree()` puts everybody under
-their manager, and nobody disappears when the manager is not in the list. A new story adds its numbers as a new part.
+Each part is one `<app-folder>`: the name on a buff tab, white paper under it, on the `.desk`. Only the dashboard looks like this.
+`company-numbers` is for HR and for an owner, `people-part` for a department and for a team, and `figures` is the line of numbers on top.
+The sum over companies is made on the screen. The choice of a company changes everything in its folder: the numbers, the charts and
+the table. `peopleTree()` puts everybody under their manager, and nobody disappears when the manager is not in the list. A new story
+adds its numbers as a new part.
+
+**Charts** (`features/dashboard/charts`) are plain HTML and CSS, without a library, so they follow the language, the direction and the dark mode:
+- `bar-chart` compares sizes, the longest first. `change-chart` shows joined and left at two sides of a line. `share-chart` is one whole and its parts.
+- Every number is written next to its bar. The box on hover only adds the share, so nobody needs a mouse to read a chart.
+- At most 8 bars; the table below has all of them. A chart that has nothing to compare is not drawn.
+- Colours only from `--chart`, `--chart-2` and `--chart-off`. The first two were tested together for people who don't see all colours, in both modes.
+- The backend sends only today's numbers and this month, so there is no chart over months. That needs a new endpoint.
 
 **The bell** (`layouts/notification-bell`):
 - When the number goes up it asks for `GET /me/access` again, quietly: the message can be "Your job title has changed", and then the

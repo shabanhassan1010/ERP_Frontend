@@ -1,67 +1,85 @@
-<h2 dir="auto">{{ title() }}</h2>
-
-@if (companies().length === 0) {
-  <p class="muted">{{ t().dashboard.noCompanies }}</p>
-} @else {
-  <app-figures [items]="figures()" />
-
-  @if (withoutHireDate(); as count) {
-    <p class="muted hire-date">{{ t().dashboard.noHireDate(count) }}</p>
+<app-folder [heading]="title()">
+  @if (companies().length > 1) {
+    <select folderAction class="input filter" [attr.aria-label]="t().dashboard.chooseCompany" #choice (change)="choose(choice.value)">
+      <option value="" [selected]="!chosenId()">{{ heading() }}</option>
+      @for (company of companies(); track company.companyId) {
+        <option [value]="company.companyId" [selected]="company.companyId === chosenId()">{{ company.companyName }}</option>
+      }
+    </select>
   }
 
-  <div class="table-wrap">
-    <table class="table" [attr.aria-label]="title()">
-      <thead>
-        <tr>
-          <th>{{ t().common.department }}</th>
-          <th>{{ t().dashboard.manager }}</th>
-          <th class="number supervisors">{{ t().dashboard.supervisors }}</th>
-          <th>{{ t().dashboard.people }}</th>
-          <th class="number">{{ t().dashboard.joined }}</th>
-          <th class="number">{{ t().dashboard.left }}</th>
-        </tr>
-      </thead>
-      @for (company of companies(); track company.companyId) {
-        <tbody>
-          @if (!single()) {
-            <tr class="company">
-              <th scope="rowgroup" colspan="2" dir="auto">{{ company.companyName }}</th>
-              <td class="supervisors"></td>
-              <td>{{ company.employees }}</td>
-              <td class="number">{{ company.joined }}</td>
-              <td class="number">{{ company.left }}</td>
-            </tr>
-          }
-          @for (department of company.departments; track department.departmentId) {
-            <tr>
-              <td>
-                <a class="main" dir="auto" [routerLink]="['/dashboard/departments', department.departmentId]">{{ department.departmentName }}</a>
-              </td>
-              <td>
-                @if (department.managerName) {
-                  <span dir="auto">{{ department.managerName }}</span>
-                } @else {
-                  <span class="attention">{{ t().dashboard.noManager }}</span>
-                }
-              </td>
-              <td class="number supervisors">{{ department.supervisors }}</td>
-              <td>
-                <span class="people">
-                  <span>{{ department.employees }}</span>
-                  <span class="track" aria-hidden="true"><span class="bar" [style.width.%]="barWidth(department.employees)"></span></span>
-                </span>
-              </td>
-              <td class="number">
-                {{ department.joined }}
-                @if (department.withoutHireDate; as count) { <span class="second">{{ t().dashboard.withoutHireDate(count) }}</span> }
-              </td>
-              <td class="number">{{ department.left }}</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="6" class="muted">{{ t().dashboard.noDepartments }}</td></tr>
-          }
-        </tbody>
+  @if (companies().length === 0) {
+    <p class="muted">{{ t().dashboard.noCompanies }}</p>
+  } @else {
+    <app-figures [items]="figures()" />
+
+    @if (withoutHireDate(); as count) {
+      <p class="muted hire-date">{{ t().dashboard.noHireDate(count) }}</p>
+    }
+
+    <div class="chart-columns">
+      @if (single()) {
+        <app-bar-chart [heading]="t().dashboard.byDepartment" [bars]="departmentBars()" [total]="people()" />
+        <app-change-chart [rows]="changeRows()" />
+      } @else {
+        <div class="stack">
+          <app-bar-chart [heading]="t().dashboard.byCompany" [bars]="companyBars()" [total]="people()" pickable (picked)="choose($event)" />
+          <app-change-chart [rows]="changeRows()" />
+        </div>
+        <app-bar-chart [heading]="t().dashboard.largest" [bars]="departmentBars()" [total]="people()" />
       }
-    </table>
-  </div>
-}
+    </div>
+
+    <h3 class="all">{{ t().dashboard.allDepartments }}</h3>
+    <div class="table-wrap">
+      <table class="table" [attr.aria-label]="t().dashboard.allDepartments">
+        <thead>
+          <tr>
+            <th>{{ t().common.department }}</th>
+            <th>{{ t().dashboard.manager }}</th>
+            <th class="number supervisors">{{ t().dashboard.supervisors }}</th>
+            <th class="number">{{ t().dashboard.people }}</th>
+            <th class="number">{{ t().dashboard.joined }}</th>
+            <th class="number">{{ t().dashboard.left }}</th>
+          </tr>
+        </thead>
+        @for (company of shown(); track company.companyId) {
+          <tbody>
+            @if (!single()) {
+              <tr class="company">
+                <th scope="rowgroup" colspan="2"><bdi>{{ company.companyName }}</bdi></th>
+                <td class="supervisors"></td>
+                <td class="number">{{ company.employees }}</td>
+                <td class="number">{{ company.joined }}</td>
+                <td class="number">{{ company.left }}</td>
+              </tr>
+            }
+            @for (department of company.departments; track department.departmentId) {
+              <tr>
+                <td>
+                  <a class="main" dir="auto" [routerLink]="['/dashboard/departments', department.departmentId]">{{ department.departmentName }}</a>
+                </td>
+                <td>
+                  @if (department.managerName) {
+                    <span dir="auto">{{ department.managerName }}</span>
+                  } @else {
+                    <span class="attention">{{ t().dashboard.noManager }}</span>
+                  }
+                </td>
+                <td class="number supervisors">{{ department.supervisors }}</td>
+                <td class="number">{{ department.employees }}</td>
+                <td class="number">
+                  {{ department.joined }}
+                  @if (department.withoutHireDate; as count) { <span class="second">{{ t().dashboard.withoutHireDate(count) }}</span> }
+                </td>
+                <td class="number">{{ department.left }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="muted">{{ t().dashboard.noDepartments }}</td></tr>
+            }
+          </tbody>
+        }
+      </table>
+    </div>
+  }
+</app-folder>
