@@ -55,8 +55,8 @@ the same thing, move it to `core` or `shared`.
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
-The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. These have no endpoints yet, so they are not in the app: transferring
-an employee to another department, and a new owner of a company.
+The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. This has no endpoint yet, so it is not in the
+app: a new owner of a company.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, the
 bell (`layouts/notification-bell`) from `/me/notifications`, and the buttons for the language and the dark mode
@@ -201,8 +201,16 @@ The owner has no such button, and HR people have none on their own row (`AuthSer
 closes together with leaving, and stays disabled after coming back until the system admin enables it. The list shows the active
 people first; the status filter finds who left.
 
+**Transfer** (`employee-transfer`), to another department, also of another company: the company and the job title of today are chosen
+already, and the department of today is not in the list. The department and the job title together ask `GET /employees/{id}/transfer`,
+which saves nothing. The people under the person stay in the old department, so each gets another manager there. The new department
+gives a new code; the old ones (`oldCodes`) are under it in the list, and the search finds them. The login does not change.
+
+**Somebody was faster**: a 409 of Edit, Change position, Transfer or Deactivate can mean that the person has just moved. The dialog
+keeps the message and emits `outdated`. The list loads again, and an open dialog then shows the new department and code.
+
 `manager-field` ("Reports to") and `report-choices` (a manager for each person under them) are shared by these dialogs and
-Change position. The message above the list (`done`) is one for all four changes.
+Change position. The message above the list (`done`) is one for all five changes.
 
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
@@ -228,6 +236,7 @@ the table. `peopleTree()` puts everybody under their manager, and nobody disappe
 adds its numbers as a new part.
 
 **Charts** (`features/dashboard/charts`) are plain HTML and CSS, without a library, so they follow the language, the direction and the dark mode:
+- Who moved between departments is a small line under Joined and Left in the table, and a list in the department when there is somebody. It is not in Joined and Left.
 - `bar-chart` compares sizes, the longest first. `change-chart` shows joined and left at two sides of a line. `share-chart` is one whole and its parts.
 - Every number is written next to its bar. The box on hover only adds the share, so nobody needs a mouse to read a chart.
 - At most 8 bars; the table below has all of them. A chart that has nothing to compare is not drawn.
@@ -365,6 +374,8 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `PUT /employees/{id}` | the same without `departmentId`. Only a job title of the same position | `Employee` |
 | `GET /employees/{id}/position-change` | in the address: `jobTitleId` | `PositionChange`. 422: a rule forbids it |
 | `PUT /employees/{id}/position` | `{ jobTitleId, managerEmployeeId, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
+| `GET /employees/{id}/transfer` | in the address: `departmentId`, `jobTitleId` | `PositionChange`. 422: a rule forbids it |
+| `POST /employees/{id}/transfer` | `{ departmentId, jobTitleId, transferredOn, managerEmployeeId, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed, or the person has just moved |
 | `GET /employees/{id}/leaving` | none | `{ reports }`. 422: the owner, yourself, or not active |
 | `POST /employees/{id}/deactivate` | `{ leftOn, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
 | `GET /employees/{id}/returning` | none | `{ leftOn, positionLevel, possibleManagers, waitingEmployees }`. 422: the department has a manager, or the department or job title is not active |

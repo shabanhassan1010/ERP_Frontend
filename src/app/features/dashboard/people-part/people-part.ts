@@ -5,7 +5,7 @@ import { Bar, BarChart } from '../charts/bar-chart';
 import { Figure, Figures } from '../figures/figures';
 import { peopleTree } from './people-tree';
 
-// The people of a department or of a team: who is under whom, who joined and who left.
+// The people of a department or of a team: who is under whom, who joined, who left and who moved.
 @Component({
   selector: 'app-people-part',
   imports: [BarChart, Figures],
@@ -55,8 +55,13 @@ export class PeoplePart {
       .filter((bar) => bar.value > 0);
   }
 
+  // A list of people who moved is only there when somebody did.
   changes = computed(() => [
     { title: texts().dashboard.joinedThisMonth, people: this.part().joined, none: texts().dashboard.nobodyJoined },
     { title: texts().dashboard.leftThisMonth, people: this.part().left, none: texts().dashboard.nobodyLeft },
+    ...[
+      { title: texts().dashboard.movedInThisMonth, people: this.part().movedIn ?? [], none: '' },
+      { title: texts().dashboard.movedOutThisMonth, people: this.part().movedOut ?? [], none: '' },
+    ].filter((change) => change.people.length > 0),
   ]);
 }

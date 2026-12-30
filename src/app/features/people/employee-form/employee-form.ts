@@ -28,6 +28,7 @@ export class EmployeeForm implements OnInit {
   employee = input.required<Employee | null>(); // null = a new one
   created = output<CreatedEmployee>(); // the list shows the new code, and who moved
   saved = output<void>(); // after an edit
+  outdated = output<void>(); // somebody was faster, such as with a transfer, so the list is old
   closed = output<void>();
 
   private fb = inject(FormBuilder);
@@ -239,6 +240,7 @@ export class EmployeeForm implements OnInit {
   private showError(error: Parameters<typeof errorText>[0]): void {
     this.errorMessage.set(errorText(error));
     this.submitting.set(false);
+    if (this.employee() && error.status === 409) this.outdated.emit();
   }
 
   async close(): Promise<void> {

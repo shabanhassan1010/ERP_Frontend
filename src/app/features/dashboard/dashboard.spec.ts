@@ -147,6 +147,18 @@ describe('the dashboard', () => {
     expect(root().textContent).toContain('Reports to Person 9');
   });
 
+  it('shows who moved between departments, and nothing about it when nobody did', async () => {
+    await show({
+      companies: [company(1, { departments: [department(1, { movedIn: 2, movedOut: 1 }), department(2, { movedIn: 0, movedOut: 0 })] })],
+      myDepartment: {
+        departmentId: 4, departmentName: 'IT', companyName: 'Head office', people: [person(1, 9)],
+        joined: [], left: [], movedIn: [change(3, '2026-12-20')], movedOut: [],
+      },
+    });
+    expect(text('.changes h3')).toEqual(['Joined this month', 'Left this month', 'Moved in from another department']);
+    expect(text('td .second').filter((line) => line.includes('moved'))).toEqual(['2 moved in', '1 moved out']);
+  });
+
   it('says that there is nothing when the server sends no part', async () => {
     await show({});
     expect(text('h2')).toEqual(['Nothing to show here']);

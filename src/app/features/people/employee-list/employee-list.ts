@@ -19,15 +19,15 @@ import { ChangePosition } from '../change-position/change-position';
 import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeLeaving } from '../employee-leaving/employee-leaving';
 import { EmployeeReturning } from '../employee-returning/employee-returning';
+import { EmployeeTransfer } from '../employee-transfer/employee-transfer';
 
-// What a dialog has just done. A new employee, another position, leaving and coming back
-// all answer with the employee and the people who have another manager now.
-type Done = EmployeeStatus & { what: 'added' | 'moved' | 'left' | 'back' };
+// What a dialog has just done. A new employee, another position, a transfer, leaving and
+// coming back all answer with the employee and the people who have another manager now.
+type Done = EmployeeStatus & { what: 'added' | 'moved' | 'transferred' | 'left' | 'back' };
 
-// No transfer here: the backend has no endpoint for it yet (HR-04).
 @Component({
   selector: 'app-employee-list',
-  imports: [ChangePosition, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Names, Pager, RichText, RowMenu],
+  imports: [ChangePosition, EmployeeForm, EmployeeLeaving, EmployeeReturning, EmployeeTransfer, ListFiltersBar, Names, Pager, RichText, RowMenu],
   templateUrl: './employee-list.html',
 })
 export class EmployeeList implements OnInit {
@@ -53,6 +53,7 @@ export class EmployeeList implements OnInit {
   // The dialogs. null = closed.
   editing = signal<Employee | 'new' | null>(null);
   moving = signal<Employee | null>(null); // to another position
+  transferring = signal<Employee | null>(null); // to another department
   leaving = signal<Employee | null>(null);
   returning = signal<Employee | null>(null);
 
@@ -103,6 +104,7 @@ export class EmployeeList implements OnInit {
         if (page.items.length === 0 && page.page > 1) return this.goToPage(1);
 
         this.items.set(page.items);
+        this.refreshDialogs();
         this.totalCount.set(page.totalCount);
         this.loading.set(false);
       },
@@ -111,6 +113,14 @@ export class EmployeeList implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  // After "somebody was faster" the open dialog also shows the new department and code of its person.
+  private refreshDialogs(): void {
+    for (const dialog of [this.moving, this.transferring, this.leaving, this.returning]) {
+      const row = this.items().find(({ employeeId }) => employeeId === dialog()?.employeeId);
+      if (row) dialog.set(row);
+    }
   }
 
   // Another filter gives another list, so it starts again at page 1.
@@ -151,6 +161,7 @@ export class EmployeeList implements OnInit {
   onDone(what: Done['what'], result: EmployeeStatus): void {
     this.done.set({ what, ...result });
     this.moving.set(null);
+    this.transferring.set(null);
     this.leaving.set(null);
     this.returning.set(null);
     this.onSaved();

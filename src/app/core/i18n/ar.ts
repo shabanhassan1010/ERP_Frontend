@@ -189,6 +189,10 @@ export const ar: Texts = {
     withoutManager: 'أقسام بلا مدير',
     nobodyJoined: 'لم ينضم أحد.',
     nobodyLeft: 'لم يغادر أحد.',
+    movedInThisMonth: 'نُقلوا إلى هنا من قسم آخر',
+    movedOutThisMonth: 'نُقلوا إلى قسم آخر',
+    movedIn: (count) => `نُقلوا إليه: ${count}`,
+    movedOut: (count) => `نُقلوا منه: ${count}`,
 
     noCompanies: 'لا توجد شركات نشطة بعد.',
     noHireDate: (count) =>
@@ -335,12 +339,20 @@ export const ar: Texts = {
     changePosition: 'تغيير الوظيفة',
     changePositionOf: (name) => `تغيير وظيفة ${n(name)}`,
 
+    transfer: 'نقل',
+    transferOf: (name) => `نقل ${n(name)}`,
+    oldCode: (code) => `سابقًا ${n(code)}`,
+
     added: (name, code) => `تمت إضافة ${bold(n(name))}. كود الموظف هو ${bold(n(code))}.`,
     moved: (name, title, manager) => `أصبحت وظيفة ${bold(n(name))} الآن ${n(title)}، والمدير المباشر ${n(manager)}.`,
     hasLeft: (name, date) => `تم تعطيل ${bold(n(name))}. آخر يوم عمل كان ${date}.`,
     loginDisabled: 'تم إيقاف الحساب.',
     isBack: (name, manager) => `تم تفعيل ${bold(n(name))} مرة أخرى، والمدير المباشر ${n(manager)}.`,
     loginStaysDisabled: 'يظل الحساب موقوفًا حتى يشغّله مسؤول النظام.',
+    transferred: (name, code, department, company) =>
+      `يعمل ${bold(n(name))} الآن في ${n(department)}، ${n(company)}. كود الموظف الجديد هو ${bold(n(code))}.`,
+    oldCodeFinds: (code) => `ما زال البحث بالكود القديم ${n(code)} يعمل.`,
+    reportsToNow: (manager) => `المدير المباشر ${n(manager)}.`,
     nowReportTo: (name) => `هؤلاء مديرهم المباشر الآن ${n(name)}:`,
     haveNewManager: 'هؤلاء أصبح لهم مدير جديد:',
 
@@ -372,6 +384,17 @@ export const ar: Texts = {
     chooseForEach: 'اختر لكل شخص',
     noChange: '(بلا تغيير)',
     personMissing: 'اختر شخصًا.',
+
+    transferTitle: 'نقل الموظف',
+    newDepartment: 'القسم الجديد',
+    noOtherDepartment: 'لا يوجد في هذه الشركة قسم نشط آخر.',
+    newCodeHint: 'القسم الجديد يعطي الموظف كودًا جديدًا، ويظل الكود القديم محفوظًا.',
+    transferDay: 'يوم النقل',
+    transferDayMissing: 'اكتب يوم النقل.',
+    transferDayInFuture: 'يوم النقل لا يمكن أن يكون في المستقبل.',
+    transferDayBeforeHire: 'يوم النقل لا يمكن أن يكون قبل تاريخ التعيين.',
+    stayBehind: (department) => `يظلون في ${n(department)}.`,
+    loginStays: 'يظل الحساب وكلمة المرور والصلاحيات كما هي.',
 
     leavingTitle: 'تعطيل الموظف',
     lastDay: 'آخر يوم عمل',

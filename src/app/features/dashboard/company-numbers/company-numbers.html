@@ -71,8 +71,12 @@
                 <td class="number">
                   {{ department.joined }}
                   @if (department.withoutHireDate; as count) { <span class="second">{{ t().dashboard.withoutHireDate(count) }}</span> }
+                  @if (department.movedIn; as count) { <span class="second">{{ t().dashboard.movedIn(count) }}</span> }
                 </td>
-                <td class="number">{{ department.left }}</td>
+                <td class="number">
+                  {{ department.left }}
+                  @if (department.movedOut; as count) { <span class="second">{{ t().dashboard.movedOut(count) }}</span> }
+                </td>
               </tr>
             } @empty {
               <tr><td colspan="6" class="muted">{{ t().dashboard.noDepartments }}</td></tr>

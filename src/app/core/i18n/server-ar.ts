@@ -59,6 +59,7 @@ const SENTENCES: Record<string, string> = {
     'اسم المستخدم من 3 إلى 30 من الحروف الإنجليزية أو الأرقام أو النقاط أو الشرطات.',
   "The date can't be in the future.": 'التاريخ لا يمكن أن يكون في المستقبل.',
   'Enter the last working day.': 'اكتب آخر يوم عمل.',
+  'Enter the day of the transfer.': 'اكتب يوم النقل.',
   'Enter the day of coming back.': 'اكتب يوم العودة.',
 
   // Companies, branches, departments and job titles
@@ -95,6 +96,10 @@ const SENTENCES: Record<string, string> = {
   'Employee saved.': 'تم حفظ بيانات الموظف.',
   'Employee activated.': 'تم تفعيل الموظف.',
   'Employee deactivated.': 'تم تعطيل الموظف.',
+  'Employee moved.': 'تم نقل الموظف.',
+  'This employee works in this department already.': 'هذا الموظف يعمل في هذا القسم بالفعل.',
+  'This employee has just moved to another department. Open the form again.':
+    'انتقل هذا الموظف الآن إلى قسم آخر. افتح النموذج مرة أخرى.',
   'Position changed.': 'تم تغيير الوظيفة.',
   'This employee does not exist.': 'هذا الموظف غير موجود.',
   'This employee is not active.': 'هذا الموظف غير نشط.',
@@ -150,6 +155,7 @@ const SENTENCES: Record<string, string> = {
   'An employee came back': 'عاد موظف إلى العمل',
   'Your login is ready. Messages for you appear here.': 'حسابك جاهز. ستظهر رسائلك هنا.',
   'Your job title has changed': 'تغيّر مسمّاك الوظيفي',
+  'You work in another department now': 'أصبحت تعمل في قسم آخر',
   'Somebody new reports to you': 'موظف جديد أصبح تابعًا لك',
   'You have a new manager': 'أصبح لك مدير جديد',
 };
@@ -184,12 +190,14 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^The department still has a manager: (.+)\. The place must be free first\.$/, (name) => `ما زال للقسم مدير: ${n(name)}. يجب أن يخلو المكان أولًا.`],
   [/^Choose who (.+) reports to\.$/, (name) => `اختر المدير المباشر لـ ${n(name)}.`],
   [/^The last working day can't be before the first one: (.+)\.$/, (day) => `آخر يوم عمل لا يمكن أن يكون قبل أول يوم: ${n(day)}.`],
+  [/^The day of the transfer can't be before (.+), the day this employee started in the current department\.$/, (day) => `يوم النقل لا يمكن أن يكون قبل ${n(day)}، وهو يوم بدء الموظف في القسم الحالي.`],
   [/^The day of coming back can't be before the last working day: (.+)\.$/, (day) => `يوم العودة لا يمكن أن يكون قبل آخر يوم عمل: ${n(day)}.`],
   [/^Passwords can't be longer than (\d+) characters\.$/, (max) => `كلمة المرور لا يمكن أن تزيد على ${max} حرف.`],
   [/^Passwords must be at least (\d+) characters\.$/, (min) => `كلمة المرور لا يمكن أن تقل عن ${min} أحرف.`],
   [/^New employee in (.+)$/, (department) => `موظف جديد في ${n(department)}`],
   [/^Welcome, (.+)$/, (name) => `مرحبًا ${n(name)}`],
   [/^You are now (.+), and you report to (.+)\.$/, (title, manager) => `أصبحت وظيفتك ${n(title)}، ومديرك المباشر ${n(manager)}.`],
+  [/^(.+)\. Your new code is (.+), and you report to (.+)\.$/, (place, code, manager) => `${n(place)}. كودك الجديد ${n(code)}، ومديرك المباشر ${n(manager)}.`],
   [/^You report to (.+) now\.$/, (manager) => `مديرك المباشر الآن ${n(manager)}.`],
   [/^(.+)\. The login is still disabled\.$/, (who) => `${n(who)}. ما زال الحساب موقوفًا.`],
 ];

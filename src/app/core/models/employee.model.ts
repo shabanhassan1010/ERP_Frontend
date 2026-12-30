@@ -3,7 +3,8 @@ import { DEFAULT_LIST_FILTERS, ListFilters } from './paged-result.model';
 
 export interface Employee {
   employeeId: number;
-  employeeCode: string; // made by the server, such as HO-IT-001. Never sent
+  employeeCode: string; // made by the server, such as HO-IT-001. Never sent. Only a transfer changes it
+  oldCodes: string[]; // from before each transfer, the newest first. The search finds these too
   nameEn: string;
   nameAr: string | null;
   email: string | null;
@@ -41,7 +42,7 @@ export interface CreateEmployeeRequest {
   managerEmployeeId: number | null;
 }
 
-// No departmentId: an edit does not move a person to another department.
+// No departmentId: an edit does not move a person to another department. That is a transfer.
 export type UpdateEmployeeRequest = Omit<CreateEmployeeRequest, 'departmentId'>;
 
 export interface EmployeeName {
@@ -66,7 +67,8 @@ export interface ReportChoice {
   managerEmployeeId: number;
 }
 
-// What will happen when an employee gets a job title in another position. Nothing is saved yet.
+// What will happen when an employee gets a job title in another position, or moves to another department.
+// Nothing is saved yet.
 export interface PositionChange {
   newPositionLevel: PositionLevel;
   possibleManagers: PossibleManager[]; // who the person can report to. Never empty
@@ -83,6 +85,11 @@ export interface ChangePositionRequest {
 export interface ChangedPosition {
   employee: Employee;
   movedEmployees: EmployeeName[]; // everybody else who has another manager now
+}
+
+export interface TransferEmployeeRequest extends ChangePositionRequest {
+  departmentId: number; // also of another company
+  transferredOn: string; // '2026-12-29': today or before
 }
 
 // What will happen when an employee leaves the company. Nothing is saved yet.
@@ -108,7 +115,7 @@ export interface ActivateEmployeeRequest {
   managerEmployeeId: number;
 }
 
-// The answer of both.
+// The answer of leaving, coming back and a transfer.
 export interface EmployeeStatus {
   employee: Employee;
   movedEmployees: EmployeeName[]; // everybody else who has another manager now
