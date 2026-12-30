@@ -14,6 +14,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { UserService } from '../../core/services/user.service';
 import { ListFiltersBar } from '../../shared/components/list-filters/list-filters';
 import { Pager } from '../../shared/components/pager/pager';
+import { RowMenu } from '../../shared/components/row-menu/row-menu';
 import { ChangeRoles } from './change-roles/change-roles';
 import { LinkEmployee } from './link-employee/link-employee';
 import { LoginForm } from './login-form/login-form';
@@ -22,7 +23,7 @@ import { ResetPassword } from './reset-password/reset-password';
 // The list of logins, and everything that an admin does with one. A login is never deleted, only disabled.
 @Component({
   selector: 'app-users',
-  imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword],
+  imports: [ChangeRoles, LinkEmployee, ListFiltersBar, LoginForm, Pager, ResetPassword, RowMenu],
   templateUrl: './users.html',
   styleUrl: './users.css',
 })

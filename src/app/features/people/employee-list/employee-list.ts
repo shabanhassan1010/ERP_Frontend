@@ -12,6 +12,7 @@ import { DepartmentService } from '../../../core/services/department.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Pager } from '../../../shared/components/pager/pager';
+import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { ChangePosition } from '../change-position/change-position';
 import { EmployeeForm } from '../employee-form/employee-form';
 import { EmployeeLeaving } from '../employee-leaving/employee-leaving';
@@ -24,9 +25,8 @@ type Done = EmployeeStatus & { what: 'added' | 'moved' | 'left' | 'back' };
 // No transfer here: the backend has no endpoint for it yet (HR-04).
 @Component({
   selector: 'app-employee-list',
-  imports: [ChangePosition, DatePipe, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Pager],
+  imports: [ChangePosition, DatePipe, EmployeeForm, EmployeeLeaving, EmployeeReturning, ListFiltersBar, Pager, RowMenu],
   templateUrl: './employee-list.html',
-  styleUrl: './employee-list.css',
 })
 export class EmployeeList implements OnInit {
   private employeeService = inject(EmployeeService);

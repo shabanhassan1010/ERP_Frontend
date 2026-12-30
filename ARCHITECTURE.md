@@ -254,6 +254,9 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 - One font, Mada, for English and Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
 - **A list page:** `.page-head` with the title, the number of rows and one main button. Then the filters, then the table
   straight on the page. No box around it and no text that explains the page.
+- **The buttons of a row are always in sight.** A table fits a laptop of 1280 px without sliding sideways, so put a detail as a
+  `.second` line under another one before you add a column. Edit and Deactivate stand side by side in the row; a row that can
+  have three buttons or more gets one button, Actions, that opens them (`<app-row-menu>`). `td.actions` also sticks to the right side, for smaller screens.
 - **Names:** `.names` puts English at the left and Arabic at the right of the same line, like a letterhead. When there is
   no room for that (employees), Arabic goes under the English name.
 - **A row that is not active** gets the class `off` and turns grey. Row buttons use `.link`.
