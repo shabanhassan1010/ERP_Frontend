@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Params, Router } from '@angular/router';
 import { catchError, EMPTY, filter, fromEvent, merge, Subject, Subscription, switchMap, timer } from 'rxjs';
 import { errorText } from '../../core/http-error';
 import { UserNotification } from '../../core/models/notification.model';
@@ -166,8 +166,14 @@ export class NotificationBell {
     if (!path) return;
 
     this.close();
-    const newLogin = item.type === 'NEEDS_LOGIN' && item.recordId;
-    this.router.navigate([path], { queryParams: newLogin ? { newLoginFor: item.recordId } : {} });
+    this.router.navigate([path], { queryParams: this.recordOf(item) });
+  }
+
+  // Two messages are about the login of one employee, and the page Logins opens it.
+  private recordOf(item: UserNotification): Params {
+    if (item.type === 'NEEDS_LOGIN' && item.recordId) return { newLoginFor: item.recordId };
+    if (item.type === 'LOGIN_STILL_DISABLED' && item.recordId) return { loginOf: item.recordId };
+    return {};
   }
 
   // null: no page, a page that is not built yet, or one that this person can't open.

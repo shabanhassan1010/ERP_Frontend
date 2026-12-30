@@ -1,0 +1,63 @@
+<app-modal heading="Activate employee" (dismissed)="close()">
+  <!-- novalidate: our own message, and not the one of the browser -->
+  <form class="form" novalidate (submit)="submit($event)">
+    <app-form-error [message]="errorMessage()" />
+
+    <div>
+      <p><strong><bdi>{{ employee().nameEn }}</bdi></strong>, {{ employee().employeeCode }}</p>
+      <p class="muted">
+        <bdi>{{ employee().jobTitleName }}</bdi> in <bdi>{{ employee().departmentName }}</bdi>,
+        <bdi>{{ employee().companyName }}</bdi>
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="returnedOn">First day back</label>
+      <input id="returnedOn" class="input" type="date" [min]="leftOn() ?? ''" [max]="today" [value]="returnedOn()"
+             [disabled]="submitting()" [class.invalid]="dateError()"
+             [attr.aria-describedby]="dateError() ? 'returnedOn-error' : 'returnedOn-hint'"
+             (change)="returnedOn.set($any($event.target).value); touched = true">
+      @if (dateError()) {
+        <span id="returnedOn-error" class="field-error">{{ dateError() }}</span>
+      } @else if (leftOn()) {
+        <span id="returnedOn-hint" class="field-hint">The last working day was {{ leftOn() | date: 'd MMM y' }}.</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <p class="row muted" role="status"><span class="spinner"></span> Checking who this affects…</p>
+    } @else if (canRetry()) {
+      <div><button type="button" class="btn btn-small" (click)="retry()">Try again</button></div>
+    }
+
+    @if (plan(); as returning) {
+      <app-manager-field [managers]="returning.possibleManagers" [managerId]="managerId()"
+                         [disabled]="submitting()" [showMissing]="submitted()"
+                         (managerIdChange)="managerId.set($event); touched = true" />
+
+      @if (returning.waitingEmployees.length > 0) {
+        <div class="notice">
+          <p>These people will report to <bdi>{{ employee().nameEn }}</bdi>:</p>
+          <ul>
+            @for (person of returning.waitingEmployees; track person.employeeId) {
+              <li><bdi>{{ person.nameEn }}</bdi>, {{ person.employeeCode }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <p class="field-hint">
+        The employee code and the job title stay the same.
+        @if (employee().hasLogin) { The login stays disabled until the system admin enables it. }
+        @else { There is no login yet, so the system admin gets a message to create one. }
+      </p>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || !plan()">
+        @if (submitting()) { <span class="spinner"></span> Saving… } @else { Activate }
+      </button>
+    </div>
+  </form>
+</app-modal>

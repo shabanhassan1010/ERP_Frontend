@@ -1,0 +1,53 @@
+@if (reports().length > 0) {
+  <fieldset>
+    <legend class="field-label">
+      People who report to <bdi>{{ employee().nameEn }}</bdi> today
+    </legend>
+    <p class="field-hint">From now on they report to:</p>
+
+    @if (sharedManagers().length > 0) {
+      <div class="report">
+        <label for="shared">Everyone below</label>
+        <select id="shared" class="input" [disabled]="disabled()" (change)="chooseForAll($any($event.target).value)">
+          <option value="">Choose for each person</option>
+          @for (manager of sharedManagers(); track manager.employeeId) {
+            <option [value]="manager.employeeId" [selected]="sharedChoice() === '' + manager.employeeId">
+              {{ manager.nameEn }}, {{ manager.employeeCode }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+
+    @for (report of reports(); track report.employeeId) {
+      <div class="report">
+        @if (report.possibleManagers.length === 1) {
+          <span><bdi>{{ report.nameEn }}</bdi> <span class="code">{{ report.employeeCode }}</span></span>
+          <span>
+            <bdi>{{ report.possibleManagers[0].nameEn }}</bdi>
+            @if (report.possibleManagers[0].employeeId === employee().employeeId) { (no change) }
+          </span>
+        } @else {
+          <label [attr.for]="'report-' + report.employeeId">
+            <bdi>{{ report.nameEn }}</bdi> <span class="code">{{ report.employeeCode }}</span>
+          </label>
+          <div class="field">
+            <select class="input" [id]="'report-' + report.employeeId" [disabled]="disabled()"
+                    [class.invalid]="showMissing() && !choices()[report.employeeId]"
+                    (change)="chooseFor(report.employeeId, $any($event.target).value)">
+              <option value="">Choose a person</option>
+              @for (manager of report.possibleManagers; track manager.employeeId) {
+                <option [value]="manager.employeeId" [selected]="choices()[report.employeeId] === '' + manager.employeeId">
+                  {{ manager.nameEn }}, {{ manager.employeeCode }}
+                </option>
+              }
+            </select>
+            @if (showMissing() && !choices()[report.employeeId]) {
+              <span class="field-error">Choose a person.</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </fieldset>
+}

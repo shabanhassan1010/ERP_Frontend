@@ -53,8 +53,8 @@ the same thing, move it to `core` or `shared`.
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
-The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: deactivating or
-transferring an employee, and a new owner of a company.
+The profile is the first page after sign-in. These have no endpoints yet, so they are not in the app: transferring
+an employee to another department, and a new owner of a company.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, and the
 bell (`layouts/notification-bell`) from `/me/notifications`.
@@ -189,6 +189,16 @@ and who moves to them. Where one name fits there is nothing to choose. Save send
 screen, also where there was no choice, so the server refuses what HR never saw. After a 400, 409 or 422 the dialog asks for the
 plan again, and keeps the choices that still fit. The Edit form only has titles of the same position.
 
+**Leaving and coming back** (`employee-leaving`, `employee-returning`): Deactivate asks `GET /employees/{id}/leaving` first and
+Activate asks `GET /employees/{id}/returning`. Both save nothing, and show who gets another manager. The date is today or before,
+by the day of this computer; the server checks it again. After a 400, 409 or 422 the dialog asks again and keeps what still fits.
+The owner has no such button, and HR people have none on their own row (`AuthService.employeeId`, from the access token). The login
+closes together with leaving, and stays disabled after coming back until the system admin enables it. The list shows the active
+people first; the status filter finds who left.
+
+`manager-field` ("Reports to") and `report-choices` (a manager for each person under them) are shared by these dialogs and
+Change position. The message above the list (`done`) is one for all four changes.
+
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
 because the server does not, and never replaces one that the admin typed. After a 409 or 422 the picker loads again:
@@ -214,6 +224,7 @@ the same enable. Admins have no Disable on their own row. The answer replaces on
 - A click marks the message as read and opens the page of its `pageKey`, when that page is in `MENU` and the person has it.
 - `NEEDS_LOGIN` opens `/users?newLoginFor=<employeeId>`. The page asks for the employee first, because another admin may
   have made the login already. Then it opens "Create login" with the employee chosen, and empties the address.
+- `LOGIN_STILL_DISABLED` opens `/users?loginOf=<employeeId>`: the list searches for the code of that employee, and the row has Enable.
 
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
 form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
@@ -274,7 +285,7 @@ Only after its endpoints are finished in the backend. Read the real controller f
 ## 10. The backend today
 
 Read from `AuthController.cs` on 2026-12-28, and from `MeController.cs`, `UsersController.cs` the four HR
-controllers and `EmployeesController.cs` on 2026-12-29 (`EmployeesController.cs` again on 2026-12-30, on `feature/0016-hr-promotions`, and `UsersController.cs` again after `feature/0015-login-disable`),
+controllers and `EmployeesController.cs` on 2026-12-29 (`EmployeesController.cs` again on 2026-12-30, on `feature/0018-hr-employee-leaves`, and `UsersController.cs` again after `feature/0015-login-disable`),
 and from `NotificationsController.cs` on branch `feature/0012-notifications`. All paths start with `/api/v1`.
 
 | Request | Body | Success |
@@ -304,9 +315,12 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `PUT /employees/{id}` | the same without `departmentId`. Only a job title of the same position | `Employee` |
 | `GET /employees/{id}/position-change` | in the address: `jobTitleId` | `PositionChange`. 422: a rule forbids it |
 | `PUT /employees/{id}/position` | `{ jobTitleId, managerEmployeeId, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
-| `POST .../{id}/activate`, `.../{id}/deactivate` | none | the row |
+| `GET /employees/{id}/leaving` | none | `{ reports }`. 422: the owner, yourself, or not active |
+| `POST /employees/{id}/deactivate` | `{ leftOn, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
+| `GET /employees/{id}/returning` | none | `{ leftOn, positionLevel, possibleManagers, waitingEmployees }`. 422: the department has a manager, or the department or job title is not active |
+| `POST /employees/{id}/activate` | `{ returnedOn, managerEmployeeId }` | `{ employee, movedEmployees }` |
+| `POST .../{id}/activate`, `.../{id}/deactivate` of the other four lists | none | the row |
 
-- Employees have no activate and deactivate yet.
 - Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
 - A branch and a department never move to another company, so their PUT has no `companyId`.
 - Success is `{ success, message, data }`. A refusal is `{ success, message, code, errors }`.

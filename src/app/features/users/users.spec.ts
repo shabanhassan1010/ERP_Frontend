@@ -375,6 +375,19 @@ describe('users and logins', () => {
     });
   });
 
+  it('shows the login of an employee who came back, with Enable', async () => {
+    answer(next('GET', API.users.all), page([admin]));
+    await harness.navigateByUrl('/users?loginOf=20');
+    harness.detectChanges();
+    answer(next('GET', API.employees.one(20)), { data: { ...nada, hasLogin: true } });
+    const list = next('GET', API.users.all);
+    expect(list.request.params.toString()).toBe('search=ALX-IT-002&page=1&pageSize=20');
+    answer(list, page([{ ...nadaLogin, status: 'Disabled' }]));
+    expect(root().querySelector('[aria-label="Enable nada"]')).not.toBeNull();
+    expect(root().querySelector<HTMLInputElement>('input[type=search]')!.value).toBe('ALX-IT-002');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/users')); // a second click works again
+  });
+
   it('says it when another admin has made the login already', async () => {
     await openFromBell({ ...nada, hasLogin: true });
     expect(root().querySelector('dialog')).toBeNull();

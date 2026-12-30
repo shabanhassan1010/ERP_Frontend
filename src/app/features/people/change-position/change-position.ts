@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
-import { ChangedPosition, Employee, PositionChange, PossibleManager } from '../../../core/models/employee.model';
+import { ChangedPosition, Employee, PositionChange } from '../../../core/models/employee.model';
 import { JobTitle } from '../../../core/models/job-title.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
@@ -9,14 +9,15 @@ import { EmployeeService } from '../../../core/services/employee.service';
 import { JobTitleService } from '../../../core/services/job-title.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
+import { ManagerField, pickManager } from '../manager-field/manager-field';
+import { firstEmptyList, pickManagers, ReportChoices, toRequest } from '../report-choices/report-choices';
 
 // Gives an employee a job title in another position, up or down. Two steps in one dialog:
 // the job title shows what will happen to everybody, and only then HR can save.
 @Component({
   selector: 'app-change-position',
-  imports: [FormError, Modal],
+  imports: [FormError, ManagerField, Modal, ReportChoices],
   templateUrl: './change-position.html',
-  styleUrl: './change-position.css',
 })
 export class ChangePosition implements OnInit {
   employee = input.required<Employee>();
@@ -42,22 +43,6 @@ export class ChangePosition implements OnInit {
   submitting = signal(false);
   submitted = signal(false); // Save was pressed, so the empty lists turn red
   errorMessage = signal('');
-
-  // The people that HR really has to choose for.
-  private toChoose = computed(() => this.plan()?.reports.filter((report) => report.possibleManagers.length > 1) ?? []);
-
-  // One list for everybody, when two or more people have the same names to choose from.
-  sharedManagers = computed<PossibleManager[]>(() => {
-    const lists = this.toChoose().map((report) => report.possibleManagers);
-    const names = (list: PossibleManager[]) => list.map((manager) => manager.employeeId).sort().join();
-    return lists.length > 1 && lists.every((list) => names(list) === names(lists[0])) ? lists[0] : [];
-  });
-
-  // The person who is chosen for all of them now, or '' when they differ.
-  sharedChoice = computed(() => {
-    const chosen = new Set(this.toChoose().map((report) => this.choices()[report.employeeId]));
-    return chosen.size === 1 ? [...chosen][0] : '';
-  });
 
   private request?: Subscription;
 
@@ -106,29 +91,11 @@ export class ChangePosition implements OnInit {
     });
   }
 
-  // One name is chosen for HR. After a refused save, what HR chose stays when it still fits.
+  // After a refused save, what HR chose stays when it still fits.
   private showPlan(plan: PositionChange): void {
-    const choose = (managers: PossibleManager[], before = '') => {
-      if (managers.length === 1) return managers[0].employeeId.toString();
-      return managers.some((manager) => manager.employeeId.toString() === before) ? before : '';
-    };
-
-    this.managerId.set(choose(plan.possibleManagers, this.managerId()));
-    const before = this.choices();
-    this.choices.set(
-      Object.fromEntries(
-        plan.reports.map((report) => [report.employeeId, choose(report.possibleManagers, before[report.employeeId])]),
-      ),
-    );
+    this.managerId.set(pickManager(plan.possibleManagers, this.managerId()));
+    this.choices.set(pickManagers(plan.reports, this.choices()));
     this.plan.set(plan);
-  }
-
-  chooseFor(employeeId: number, managerId: string): void {
-    this.choices.update((choices) => ({ ...choices, [employeeId]: managerId }));
-  }
-
-  chooseForAll(managerId: string): void {
-    for (const report of this.toChoose()) this.chooseFor(report.employeeId, managerId);
   }
 
   submit(event: Event): void {
@@ -137,7 +104,7 @@ export class ChangePosition implements OnInit {
     if (!plan || this.submitting()) return;
 
     this.submitted.set(true);
-    const missing = this.firstEmptyList(plan);
+    const missing = this.managerId() ? firstEmptyList(plan.reports, this.choices()) : 'managerId';
     if (missing) {
       document.getElementById(missing)?.focus(); // it can be out of sight in a long list
       return;
@@ -148,9 +115,7 @@ export class ChangePosition implements OnInit {
     const request = {
       jobTitleId: +this.jobTitleId(),
       managerEmployeeId: +this.managerId(),
-      // Also the people with one name: when that changed meanwhile, the server refuses it
-      // and does not save something that HR never saw.
-      reports: plan.reports.map(({ employeeId }) => ({ employeeId, managerEmployeeId: +this.choices()[employeeId] })),
+      reports: toRequest(plan.reports, this.choices()),
     };
     this.employeeService.changePosition(this.employee().employeeId, request).subscribe({
       next: (changed) => this.changed.emit(changed),
@@ -161,13 +126,6 @@ export class ChangePosition implements OnInit {
         if ([400, 409, 422].includes(error.status)) this.loadPlan();
       },
     });
-  }
-
-  // The id of the first list where nobody is chosen.
-  private firstEmptyList(plan: PositionChange): string | null {
-    if (!this.managerId()) return 'managerId';
-    const report = plan.reports.find(({ employeeId }) => !this.choices()[employeeId]);
-    return report ? `report-${report.employeeId}` : null;
   }
 
   async close(): Promise<void> {

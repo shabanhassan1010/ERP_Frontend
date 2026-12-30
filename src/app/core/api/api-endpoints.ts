@@ -57,5 +57,9 @@ export const API = {
     possibleManagers: `${base}/employees/possible-managers`,
     positionChange:   (id: number) => `${base}/employees/${id}/position-change`,
     position:         (id: number) => `${base}/employees/${id}/position`,
+    leaving:          (id: number) => `${base}/employees/${id}/leaving`,
+    deactivate:       (id: number) => `${base}/employees/${id}/deactivate`,
+    returning:        (id: number) => `${base}/employees/${id}/returning`,
+    activate:         (id: number) => `${base}/employees/${id}/activate`,
   },
 };

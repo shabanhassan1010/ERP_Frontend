@@ -6,14 +6,19 @@ import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
 import {
+  ActivateEmployeeRequest,
   ChangedPosition,
   ChangePositionRequest,
   CreatedEmployee,
   CreateEmployeeRequest,
+  DeactivateEmployeeRequest,
   Employee,
   EmployeeFilters,
+  EmployeeStatus,
+  Leaving,
   PositionChange,
   PossibleManager,
+  Returning,
   UpdateEmployeeRequest,
 } from '../models/employee.model';
 import { PagedResult } from '../models/paged-result.model';
@@ -68,6 +73,34 @@ export class EmployeeService {
   changePosition(id: number, request: ChangePositionRequest): Observable<ChangedPosition> {
     return this.http
       .put<ApiResponse<ChangedPosition>>(API.employees.position(id), request, shownOnPage())
+      .pipe(map((response) => response.data));
+  }
+
+  // Who needs another manager when this person leaves? It saves nothing. 422 for the owner and for yourself.
+  getLeaving(id: number): Observable<Leaving> {
+    return this.http
+      .get<ApiResponse<Leaving>>(API.employees.leaving(id), shownOnPage())
+      .pipe(map((response) => response.data));
+  }
+
+  // The record stays. The login is disabled at the same moment.
+  deactivate(id: number, request: DeactivateEmployeeRequest): Observable<EmployeeStatus> {
+    return this.http
+      .post<ApiResponse<EmployeeStatus>>(API.employees.deactivate(id), request, shownOnPage())
+      .pipe(map((response) => response.data));
+  }
+
+  // Who can this person report to after coming back? It saves nothing. 422 when their place is taken.
+  getReturning(id: number): Observable<Returning> {
+    return this.http
+      .get<ApiResponse<Returning>>(API.employees.returning(id), shownOnPage())
+      .pipe(map((response) => response.data));
+  }
+
+  // The same record and code. The login stays disabled until the system admin enables it.
+  activate(id: number, request: ActivateEmployeeRequest): Observable<EmployeeStatus> {
+    return this.http
+      .post<ApiResponse<EmployeeStatus>>(API.employees.activate(id), request, shownOnPage())
       .pipe(map((response) => response.data));
   }
 }

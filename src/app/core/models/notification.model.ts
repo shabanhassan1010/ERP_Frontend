@@ -1,13 +1,14 @@
 // One message in the bell. Not called Notification: the browser already has a class with that name.
 export interface UserNotification {
   id: number;
-  // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT or MANAGER_CHANGED today.
+  // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT, MANAGER_CHANGED
+  // or LOGIN_STILL_DISABLED today.
   // A later one still shows its title and body.
   type: string;
   title: string;
   body: string | null;
   pageKey: string | null; // the page that a click opens. null = a click only marks it as read
-  recordId: number | null; // the record on that page. NEEDS_LOGIN: the employee
+  recordId: number | null; // the record on that page. NEEDS_LOGIN and LOGIN_STILL_DISABLED: the employee
   createdAt: string; // UTC with a Z, so the date pipe shows the local time
   readAt: string | null; // null = not read
 }

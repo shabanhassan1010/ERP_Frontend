@@ -25,7 +25,7 @@ const ownerTitle = { ...jobTitle, jobTitleId: 1, nameEn: 'Company owner', positi
 const employee = {
   employeeId: 20, employeeCode: 'ALX-IT-002', nameEn: 'Nada', nameAr: 'ندى', email: 'nada@company.com', hireDate: '2026-12-01',
   companyId: 2, companyName: 'Alexandria', departmentId: 7, departmentName: 'IT', jobTitleId: 3, jobTitleName: 'Accountant',
-  positionLevel: 'Employee', managerEmployeeId: 11, managerName: 'Omar', hasLogin: false, isActive: true,
+  positionLevel: 'Employee', managerEmployeeId: 11, managerName: 'Omar', hasLogin: false, isActive: true, leftOn: null,
 };
 const omar = { employeeId: 11, employeeCode: 'ALX-IT-001', nameEn: 'Omar', positionLevel: 'Supervisor' };
 const sara = { ...omar, employeeId: 12, employeeCode: 'ALX-IT-003', nameEn: 'Sara' };
@@ -440,6 +440,129 @@ describe('people and departments', () => {
     expect(button('Change position')!.disabled).toBe(false);
   });
 
+  const openEmployees = async (...items: object[]) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 30, 0, 30) }); // half past midnight: still the 29th in London
+    await open('/people/employees');
+    const request = next('GET', API.employees.all);
+    expect(request.request.params.get('isActive')).toBe('true'); // who works here now
+    answer(request, page(items));
+    answer(next('GET', API.companies.all), page([company]));
+  };
+  const dialog = () => root().querySelector('dialog');
+  const status = () => root().querySelector('[role=status]')!.textContent;
+  const karim = { employeeId: 30, employeeCode: 'ALX-IT-009', nameEn: 'Karim' };
+  const gone = { ...employee, hasLogin: true, isActive: false, leftOn: '2026-12-20' };
+
+  it('records that somebody left, with a manager for everybody under them', async () => {
+    await openEmployees({ ...employee, hasLogin: true });
+    press('Deactivate Nada');
+    expect(button('Deactivate')!.disabled).toBe(true); // not before HR sees who is affected
+    answer(next('GET', API.employees.leaving(20)), { data: { reports: [report(31, 'Ali', omar, sara), report(33, 'Hany', yasser)] } });
+    expect(root().querySelector<HTMLInputElement>('#leftOn')!.value).toBe('2026-12-30');
+    expect(dialog()!.textContent).toContain("can't sign in from now on");
+
+    submit(); // nobody chosen for Ali: nothing is sent
+    expect(document.activeElement!.id).toBe('report-31');
+    type('report-31', '12');
+    for (const [date, reason] of [['2026-12-31', 'future'], ['2026-11-30', 'before the hire date'], ['', 'Enter the last working day']]) {
+      type('leftOn', date);
+      root().querySelector('#leftOn')!.dispatchEvent(new Event('change'));
+      harness.detectChanges();
+      submit(); // nothing is sent
+      expect(root().querySelector('#leftOn-error')!.textContent).toContain(reason);
+    }
+    type('leftOn', '2026-12-20');
+    root().querySelector('#leftOn')!.dispatchEvent(new Event('change'));
+    submit();
+    const save = next('POST', API.employees.deactivate(20));
+    expect(save.request.body).toEqual({
+      leftOn: '2026-12-20',
+      reports: [{ employeeId: 31, managerEmployeeId: 12 }, { employeeId: 33, managerEmployeeId: 13 }],
+    });
+    answer(save, { data: { employee: gone, movedEmployees: [karim] } });
+    answer(next('GET', API.employees.all), page([]));
+    expect(dialog()).toBeNull();
+    expect(status()).toContain('20 Dec 2026');
+    expect(status()).toContain('The login is disabled.');
+    expect(status()).toContain('Karim');
+  });
+
+  it('asks again who is under them after a 409, and keeps the message', async () => {
+    await openEmployees(employee);
+    press('Deactivate Nada');
+    answer(next('GET', API.employees.leaving(20)), { data: { reports: [] } });
+    expect(dialog()!.textContent).not.toContain('sign in'); // no login
+    submit();
+    answer(next('POST', API.employees.deactivate(20)), { message: 'The people under this employee have changed.' }, 409);
+    answer(next('GET', API.employees.leaving(20)), { data: { reports: [report(31, 'Ali', omar, sara)] } });
+    expect(dialog()!.querySelector('.notice-error')!.textContent).toContain('have changed');
+    expect(chosen('report-31')).toBe('');
+  });
+
+  it('shows why somebody can not leave, and tries again only after a failure', async () => {
+    await openEmployees(employee);
+    press('Deactivate Nada');
+    answer(next('GET', API.employees.leaving(20)), { message: 'The database is not available.' }, 500);
+    press('Try again');
+    expect(dialog()!.querySelector('.notice-error')).toBeNull();
+    answer(next('GET', API.employees.leaving(20)), { message: 'This employee is not active already.' }, 422);
+    answer(next('GET', API.employees.all), page([])); // the list was old
+    expect(dialog()!.querySelector('.notice-error')!.textContent).toContain('not active already');
+    expect(button('Try again')).toBeUndefined();
+    expect(button('Deactivate')!.disabled).toBe(true);
+    expect(TestBed.inject(ToastService).toasts()).toEqual([]);
+  });
+
+  it('records that somebody came back, and says that the login is still disabled', async () => {
+    await openEmployees(gone);
+    expect(root().querySelector('tbody')!.textContent).toContain('Left 20 Dec 2026');
+    expect(button('Deactivate Nada')).toBeUndefined();
+    press('Activate Nada');
+    const returning = { leftOn: '2026-12-20', positionLevel: 'Employee', possibleManagers: [omar, sara], waitingEmployees: [karim] };
+    answer(next('GET', API.employees.returning(20)), { data: returning });
+    expect(dialog()!.querySelector('.notice')!.textContent).toContain('Karim');
+
+    submit(); // nobody chosen: nothing is sent
+    expect(document.activeElement!.id).toBe('managerId');
+    type('managerId', '12');
+    type('returnedOn', '2026-12-19');
+    root().querySelector('#returnedOn')!.dispatchEvent(new Event('change'));
+    harness.detectChanges();
+    submit(); // before the last working day: nothing is sent
+    expect(root().querySelector('#returnedOn-error')!.textContent).toContain('before the last working day');
+    type('returnedOn', '2026-12-20'); // the same day is fine
+    root().querySelector('#returnedOn')!.dispatchEvent(new Event('change'));
+    submit();
+    const save = next('POST', API.employees.activate(20));
+    expect(save.request.body).toEqual({ returnedOn: '2026-12-20', managerEmployeeId: 12 });
+    answer(save, { data: { employee: { ...employee, hasLogin: true, managerName: 'Sara' }, movedEmployees: [karim] } });
+    answer(next('GET', API.employees.all), page([employee]));
+    expect(dialog()).toBeNull();
+    expect(status()).toContain('reports to Sara');
+    expect(status()).toContain('stays disabled until the system admin enables it');
+    expect(status()).toContain('These people now report to Nada');
+  });
+
+  it('says who has the place when a manager can not come back', async () => {
+    await openEmployees(gone);
+    press('Activate Nada');
+    const message = 'The department still has a manager: Sara. The place must be free first.';
+    answer(next('GET', API.employees.returning(20)), { message }, 422);
+    answer(next('GET', API.employees.all), page([gone]));
+    expect(dialog()!.querySelector('.notice-error')!.textContent).toContain(message);
+    expect(button('Activate')!.disabled).toBe(true);
+  });
+
+  it('has no Deactivate for the owner and on their own row', async () => {
+    TestBed.inject(AuthService).login({ userNameOrEmail: 'x', password: 'x' }).subscribe();
+    const accessToken = `h.${btoa(JSON.stringify({ sub: '1', role: 'HrAdmin', employeeId: '20' }))}.s`;
+    next('POST', API.auth.login).flush({ data: { accessToken, accessTokenExpiresAt: '2030-01-01T00:00:00Z', mustChangePassword: false } });
+    await openEmployees(employee, { ...employee, employeeId: 1, nameEn: 'Boss', positionLevel: 'Owner' }, { ...employee, employeeId: 2, nameEn: 'Mona' });
+    expect(button('Deactivate Nada')).toBeUndefined();
+    expect(button('Deactivate Boss')).toBeUndefined();
+    expect(button('Deactivate Mona')).toBeDefined();
+  });
+
   it('says when only the choices of a filter could not be loaded, and loads them again', async () => {
     await open('/people/employees');
     answer(next('GET', API.employees.all), page([employee]));
@@ -461,5 +584,6 @@ describe('people and departments', () => {
     expect(button('Add employee')).toBeUndefined();
     expect(button('Edit Nada')).toBeUndefined();
     expect(button('Change position of Nada')).toBeUndefined();
+    expect(button('Deactivate Nada')).toBeUndefined();
   });
 });
