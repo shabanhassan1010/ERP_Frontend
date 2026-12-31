@@ -28,6 +28,7 @@ export interface TeamMember {
 }
 
 export interface TeamDetails extends Team {
+  rowVersion: string; // new after every save of the names or the description. An edit sends it back as it came
   deactivatedByName: string | null;
   deactivationReason: string | null; // only for those who can edit the team, so HR gets null
   members: TeamMember[]; // the Key Person first
@@ -47,6 +48,11 @@ export interface TeamRequest {
   nameEn: string;
   nameAr: string | null;
   description: string | null;
+}
+
+// The version says which team the person saw: 409 when somebody else has saved it since then.
+export interface UpdateTeamRequest extends TeamRequest {
+  rowVersion: string;
 }
 
 export interface TeamFilters extends ListFilters {

@@ -178,6 +178,10 @@ with the search and the status, and `<app-pager>` is the footer.
   others with 502 to 504. `errorText` says for all of them that the server is not answering.
 - A form shows its error with `<app-form-error [message]="errorMessage()" />`. It scrolls into view, because the button
   is at the bottom of a long dialog and the message at the top.
+- **Somebody else saved the same row first**: the backend answers an edit with 409 and the code `CHANGED_BY_SOMEBODY_ELSE`. Only
+  `PUT /teams/{id}` has it now; tickets will get it too. The form (example: `team-form.ts`) keeps the `rowVersion` that came with the values it shows
+  and sends it back. `changedBySomebodyElse(error)` sets `[outdated]` of `<app-form-error>`, and that shows "Load again". What the
+  person typed stays until they press it; then the form takes the new values and the new `rowVersion`. A 409 without the code is another rule.
 - Never write `error: () => {}` for a request with `shownOnPage()`: nobody would see that error. Without it, that is
   fine, because the toast shows the reason. A list shows a failed filter dropdown with `filterError`.
 - An error toast stays 10 seconds, others 4. The same message twice shows once.
@@ -406,7 +410,7 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `POST /teams/{id}/members` | `{ employeeIds }`, at most 100 | `TeamDetails`. 409: in the team already. 422: does not fit |
 | `PUT /teams/{id}/key-person` | `{ employeeId }`: a member | `TeamDetails`. 422: not a member |
 | `POST /teams/{id}/activate` | none | `TeamDetails`. Also for a closed team. 409: the name is taken. 422: no Key Person |
-| `PUT /teams/{id}` | `{ nameEn, nameAr, description }`: all three | `TeamDetails`. 409: the name is taken. This and the next two are from `feature/0023-teams-edit` |
+| `PUT /teams/{id}` | `{ nameEn, nameAr, description, rowVersion }`: all four, `rowVersion` as it came with the team | `TeamDetails`, with a new `rowVersion`. 409 with the code `CHANGED_BY_SOMEBODY_ELSE`: somebody else saved it first (`feature/0025-teams-conflict`). 409 without a code: the name is taken. This and the next two are from `feature/0023-teams-edit` |
 | `POST /teams/{id}/members/{employeeId}/remove` | none | `TeamDetails`. 409: not in the team any more. 422: the Key Person of an active team |
 | `POST /teams/{id}/deactivate` | `{ reason }`, at most 500 | `TeamDetails`, without members. 409: not active |
 

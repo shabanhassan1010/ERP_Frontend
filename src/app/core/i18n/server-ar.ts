@@ -150,7 +150,12 @@ const SENTENCES: Record<string, string> = {
   "You can't disable your own login.": 'لا يمكنك إيقاف حسابك أنت.',
   'This employee is not active any more, so the login stays disabled.': 'لم يعد هذا الموظف نشطًا، لذلك يظل الحساب موقوفًا.',
 
+  // An edit of a row that somebody else has just saved
+  'Somebody else has changed this since you opened it. Open it again, then make your change.':
+    'عدّل شخص آخر هذه البيانات بعد أن فتحتها. افتحها مرة أخرى ثم أجرِ تعديلك.',
+
   // Teams
+  'The version of the team is missing. Open the team again.': 'نسخة الفريق غير موجودة. افتح الفريق مرة أخرى.',
   'Team added.': 'تمت إضافة الفريق.',
   'Members added.': 'تمت إضافة الأعضاء.',
   'Key Person saved.': 'تم حفظ مسؤول الفريق.',

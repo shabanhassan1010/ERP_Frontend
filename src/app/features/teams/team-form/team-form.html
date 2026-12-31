@@ -1,11 +1,11 @@
 <app-modal [heading]="team() ? t().teams.edit : t().teams.add" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
-    <app-form-error [message]="errorMessage()" />
+    <app-form-error [message]="errorMessage()" [outdated]="outdated()" [loading]="loading()" (loadAgain)="loadAgain()" />
 
     <div class="pair">
       <div class="field">
         <label for="nameEn">{{ t().form.nameEn }}</label>
-        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
+        <input #firstField id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
                [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
         @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
           <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
@@ -34,7 +34,7 @@
 
     <div class="form-actions">
       <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting()">
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || loading()">
         @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ team() ? t().common.saveChanges : t().teams.add }} }
       </button>
     </div>

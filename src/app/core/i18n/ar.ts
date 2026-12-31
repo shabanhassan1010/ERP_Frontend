@@ -267,6 +267,8 @@ export const ar: Texts = {
     companyMissing: 'اختر الشركة.',
     cantChangeLater: 'لا يمكنك تغيير هذا لاحقًا.',
     choosePerson: 'اختر شخصًا',
+    loadAgain: 'تحميل من جديد',
+    loadAgainHint: 'عند التحميل من جديد، تحل القيم الحالية محل ما كتبته هنا.',
   },
 
   companies: {
