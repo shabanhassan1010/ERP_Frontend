@@ -72,7 +72,7 @@
         <tbody>
           @for (team of items(); track team.teamId) {
             <tr [class.off]="!team.isActive">
-              <td><a [routerLink]="['/teams', team.teamId]"><app-names [of]="team" below /></a></td>
+              <td><a class="name-link" [routerLink]="['/teams', team.teamId]"><app-names [of]="team" /></a></td>
               @if (seesAll()) {
                 <td>
                   <span dir="auto">{{ team.departmentName }}</span>

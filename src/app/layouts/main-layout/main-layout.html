@@ -3,7 +3,25 @@
     <a class="brand" routerLink="/">ERP</a>
     <nav class="menu" [attr.aria-label]="t().menu.label">
       @for (item of menu(); track item.page) {
-        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().menu[item.page] }}</a>
+        @if (item.lists; as lists) {
+          <button type="button" [class.active]="pageWithLists() === item.page && openPage() !== item.page"
+                  [attr.aria-expanded]="openPage() === item.page" (click)="toggle(item.page)">
+            {{ t().menu[item.page] }}
+            <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
+            </svg>
+          </button>
+          @if (openPage() === item.page) {
+            <div class="lists" role="group" [attr.aria-label]="t().menu[item.page]">
+              @for (list of lists; track list.path) {
+                <a #link [routerLink]="list.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+                   (isActiveChange)="showInRow($event, link)">{{ t().titles[list.title] }}</a>
+              }
+            </div>
+          }
+        } @else {
+          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().menu[item.page] }}</a>
+        }
       }
     </nav>
     <app-display-options />

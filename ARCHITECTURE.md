@@ -52,7 +52,7 @@ the same thing, move it to `core` or `shared`.
 | Change password, the first time and any time | `features/auth/change-password` | `POST /auth/change-password` |
 | Dashboard (`dashboard`): the numbers of each person, and the people of one department | `features/dashboard` | `GET /dashboard`, `GET /dashboard/departments/{id}` |
 | Profile: the login roles, the position, and the link to change the password | `features/profile` | `GET /me/profile`, each time it opens. The roles are in the access token |
-| People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
+| People (`people`): five lists, each with a form dialog. Their links are under People in the menu | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Teams (`teams`): the list, and the page of one team | `features/teams` | `/teams` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
@@ -118,7 +118,8 @@ Page opens
 - Hiding something on the screen is only for convenience. **The backend must check permissions itself.**
 - `authGuard` also loads `GET /me/access` before the first page. `AuthService` keeps the answer: `can(page)` and `displayName`.
 - **The menu** (`MENU` in `layouts/menu.ts`) shows a page only when it is built and its key is in the person's `pages`.
-  A key without a screen is ignored.
+  A key without a screen is ignored. A page with `lists`, such as People, is a button that opens and closes its lists under it.
+  They open by themselves on one of these lists and close on another page.
 - **The route** of a page that not everybody has gets `canActivate: [pageGuard('<key>')]` with the same key. It is not
   `canMatch`, because that runs before `authGuard` has loaded the list. The profile has no guard: everybody has it, and
   Forbidden sends people there.
@@ -283,8 +284,8 @@ form, and disable the button while sending. If leaving would lose typed data, ad
 
 ## 8. Design and wording
 
-**The idea** is a filing cabinet: green metal, buff folders, white paper. The header and the menu at the left are green, the
-lists of a module are folder tabs, and the open tab is one piece with the white page under it. The sign-in page has a drawing of an open drawer at
+**The idea** is a filing cabinet: green metal, buff folders, white paper. The header and the menu at the left are green
+around the white page, and the lists of a module are under its name in the menu. The sign-in page has a drawing of an open drawer at
 the left and the form at the right; it is in `auth-layout`, so the change password page has it too. Keep the rest plain, so these two stay special.
 
 - Colours, the font and the shared classes are in `src/styles.css`. Use them first. A component gets its own CSS file
@@ -300,6 +301,8 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 - **Names:** `<app-names [of]="row" />` shows both names of a row. The one in the language of the screen comes first, and the other
   is at the other end of the same line, like a letterhead. When there is no room for that (employees), `below` puts it under the first.
 - **A row that is not active** gets the class `off` and turns grey.
+- **The page of one row** (a team, a department) has the link `.back`, and then the same `.page-head` as a list. Every page in the menu
+  has the name of the menu as its title.
 - **A form** opens in a panel at the side (`<app-modal>`), so the list stays in sight. A question opens in the middle
   (`<app-modal small>`), and only `ConfirmService` does that.
 - A page with a new address gets `title: titleOf('<key>')` in its route, for the browser tab. The key is in `titles` of the two word files.

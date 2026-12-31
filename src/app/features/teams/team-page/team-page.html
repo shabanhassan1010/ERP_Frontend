@@ -1,23 +1,22 @@
 <div class="wrap content">
-  <p style="margin-bottom:8px"><a routerLink="/teams">{{ t().teams.back }}</a></p>
+  <p class="back"><a routerLink="/teams">{{ t().teams.back }}</a></p>
 
   @if (errorMessage()) {
-    <h1>{{ t().titles.team }}</h1>
-    <div class="state" role="alert" style="margin-top:16px">
+    <div class="page-head"><h1>{{ t().titles.team }}</h1></div>
+    <div class="state" role="alert">
       <h2>{{ t().teams.openFailed }}</h2>
       <p>{{ errorMessage() }}</p>
       <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (team(); as team) {
-    <div class="title">
+    <div class="page-head title">
       <h1><bdi>{{ names()[0] }}</bdi></h1>
+      <span class="spacer"></span>
       @if (team.canEdit) {
-        <span class="row">
-          <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().list.edit }}</button>
-          @if (team.isActive) {
-            <button type="button" class="btn" (click)="dialog.set('close')">{{ t().teams.close }}</button>
-          }
-        </span>
+        <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().list.edit }}</button>
+        @if (team.isActive) {
+          <button type="button" class="btn" (click)="dialog.set('close')">{{ t().teams.close }}</button>
+        }
       }
     </div>
     @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
@@ -130,7 +129,7 @@
       }
     }
   } @else {
-    <h1>{{ t().titles.team }}</h1>
-    <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>{{ t().teams.loadingOne }}</span></div>
+    <div class="page-head"><h1>{{ t().titles.team }}</h1></div>
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().teams.loadingOne }}</span></div>
   }
 </div>

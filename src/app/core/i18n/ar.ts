@@ -237,7 +237,6 @@ export const ar: Texts = {
   },
 
   list: {
-    label: 'القوائم',
     onlyHr: 'التعديل هنا للموارد البشرية فقط.',
     searchCodeOrName: 'ابحث بالكود أو الاسم',
     searchName: 'ابحث بالاسم',
@@ -335,7 +334,7 @@ export const ar: Texts = {
     description: 'الوصف',
     descriptionInvalid: (max) => `الحد الأقصى ${max} حرف.`,
 
-    back: 'العودة إلى الفرق',
+    back: 'الرجوع إلى الفرق',
     openFailed: 'تعذّر فتح هذا الفريق',
     loadingOne: 'جارٍ تحميل الفريق…',
     notActiveYet: 'هذا الفريق غير نشط بعد',

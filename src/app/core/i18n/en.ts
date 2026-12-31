@@ -225,7 +225,6 @@ export const en = {
 
   // The words that the lists share.
   list: {
-    label: 'Lists', // the tabs
     onlyHr: 'Only HR can make changes here.',
     searchCodeOrName: 'Search by code or name',
     searchName: 'Search by name',
