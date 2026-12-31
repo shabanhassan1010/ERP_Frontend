@@ -256,6 +256,8 @@ export const en = {
     companyMissing: 'Choose the company.',
     cantChangeLater: "You can't change this later.",
     choosePerson: 'Choose a person',
+    loadAgain: 'Load again',
+    loadAgainHint: 'Loading it again replaces what you typed here.',
   },
 
   companies: {

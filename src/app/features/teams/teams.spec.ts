@@ -20,7 +20,7 @@ const ali = { employeeId: 1, employeeCode: 'ALX-IT-001', nameEn: 'Ali', jobTitle
 const tarek = { employeeId: 2, employeeCode: 'ALX-IT-002', nameEn: 'Tarek', jobTitleName: 'Team lead', isKeyPerson: false };
 const team = (more: object = {}, members: object[] = []) => ({
   teamId: 7, nameEn: 'Tech Support', nameAr: null, description: null, companyId: 1, companyName: 'Alexandria',
-  departmentId: 3, departmentName: 'IT', isActive: false, deactivatedAt: null, deactivatedByName: null, deactivationReason: null, keyPersonEmployeeId: null, keyPersonName: null,
+  departmentId: 3, departmentName: 'IT', isActive: false, deactivatedAt: null, deactivatedByName: null, deactivationReason: null, keyPersonEmployeeId: null, keyPersonName: null, rowVersion: 'AAE=',
   memberCount: members.length, canEdit: true, members, ...more,
 });
 const withTarek = (more: object = {}) =>
@@ -211,10 +211,49 @@ describe('teams', () => {
     type('#description', '');
     submit();
     const save = next('PUT', API.teams.one(7));
-    expect(save.request.body).toEqual({ nameEn: 'IT Support', nameAr: 'الدعم', description: null });
+    expect(save.request.body).toEqual({ nameEn: 'IT Support', nameAr: 'الدعم', description: null, rowVersion: 'AAE=' });
     answer(save, ok(withTarek({ isActive: true, nameEn: 'IT Support' }), 'Team saved.'));
     expect(root().querySelector('dialog')).toBeNull();
     expect(root().querySelector('h1')!.textContent).toBe('IT Support');
+  });
+
+  it('offers to load the team again when somebody else has saved it first', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true })));
+    press('Edit');
+    type('#nameEn', 'Mine');
+    submit();
+    const nameEn = () => root().querySelector<HTMLInputElement>('#nameEn')!.value;
+    const refuse = () => answer(next('PUT', API.teams.one(7)), {
+      success: false, code: 'CHANGED_BY_SOMEBODY_ELSE', message: 'Somebody else has changed this since you opened it. Open it again, then make your change.',
+    }, 409);
+    refuse();
+    expect(text()).toContain('Somebody else has changed this');
+    expect(nameEn()).toBe('Mine'); // until they ask for the new one
+
+    // The page behind loads again, as after a press on the bell: the form still has the old version.
+    await TestBed.inject(Router).navigateByUrl('/teams/7', { onSameUrlNavigation: 'reload' });
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true, nameEn: 'Theirs', rowVersion: 'AAI=' })));
+    submit();
+    expect(server.match((r) => r.method === 'PUT').map((r) => (answer(r, { message: 'x', code: 'CHANGED_BY_SOMEBODY_ELSE' }, 409), r.request.body.rowVersion))).toEqual(['AAE=']);
+    expect(nameEn()).toBe('Mine');
+
+    press('Load again');
+    answer(next('GET', API.teams.one(7)), {}, 503);
+    expect(nameEn()).toBe('Mine'); // nothing is lost when it can't load
+    press('Load again');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true, nameEn: 'Theirs', rowVersion: 'AAI=' })));
+    expect(nameEn()).toBe('Theirs');
+    expect(root().querySelector('h1')!.textContent).toBe('Theirs');
+    expect(buttons()).not.toContain('Load again');
+
+    type('#nameEn', 'Ours');
+    submit();
+    const save = next('PUT', API.teams.one(7));
+    expect(save.request.body.rowVersion).toBe('AAI=');
+    answer(save, { success: false, message: 'This department already has an active team with the name Ours.' }, 409);
+    expect(text()).toContain('already has an active team');
+    expect(buttons()).not.toContain('Load again'); // the name is taken: loading does not help
   });
 
   it('removes a member, but not the Key Person of an active team', async () => {

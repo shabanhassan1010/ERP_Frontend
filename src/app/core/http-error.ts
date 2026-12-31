@@ -7,6 +7,12 @@ export function errorText(error: HttpErrorResponse, fallback = fallbackMessage(e
   return serverMessage(error.error) || fallback;
 }
 
+// Somebody else saved the same row after this person opened it, so this save would wipe out their change.
+// The form then offers to load it again. A 409 without this code is another rule, such as a name that is taken.
+export function changedBySomebodyElse(error: HttpErrorResponse): boolean {
+  return error.status === 409 && error.error?.code === 'CHANGED_BY_SOMEBODY_ELSE';
+}
+
 // 400 has a message for each field, and those say more than the general one.
 function serverMessage(body: any): string {
   const fields = body?.errors && typeof body.errors === 'object' ? (Object.values(body.errors).flat() as string[]) : [];

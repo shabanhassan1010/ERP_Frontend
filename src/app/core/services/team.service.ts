@@ -6,7 +6,7 @@ import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
 import { PagedResult } from '../models/paged-result.model';
-import { PossibleMember, Team, TeamDetails, TeamFilters, TeamRequest } from '../models/team.model';
+import { PossibleMember, Team, TeamDetails, TeamFilters, TeamRequest, UpdateTeamRequest } from '../models/team.model';
 
 @Injectable({ providedIn: 'root' })
 export class TeamService {
@@ -36,8 +36,8 @@ export class TeamService {
     return this.http.post<ApiResponse<TeamDetails>>(API.teams.all, request, shownOnPage());
   }
 
-  // A PUT saves a missing field as empty, so all three are always sent.
-  update(id: number, request: TeamRequest): Observable<ApiResponse<TeamDetails>> {
+  // A PUT saves a missing field as empty, so all of them are always sent. 409 with a code: see changedBySomebodyElse().
+  update(id: number, request: UpdateTeamRequest): Observable<ApiResponse<TeamDetails>> {
     return this.http.put<ApiResponse<TeamDetails>>(API.teams.one(id), request, shownOnPage());
   }
 

@@ -136,7 +136,7 @@ export class TeamPage {
   }
 
   // The answer of a change is newer than a load that is still on its way. The person may have opened another team by now.
-  private show(team: TeamDetails): void {
+  show(team: TeamDetails): void {
     if (this.team()?.teamId !== team.teamId) return;
     this.request?.unsubscribe();
     this.team.set(team);
