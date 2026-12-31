@@ -92,7 +92,7 @@ describe('teams', () => {
   it('a manager adds a team and goes on to its page', async () => {
     await open('/teams');
     answer(next('GET', API.teams.all), page([team(), withTarek({ teamId: 8, isActive: true })]));
-    expect(root().querySelector('optgroup')).toBeNull(); // their own department only
+    answer(next('GET', API.me.profile), ok({ positionLevel: 'Manager' }));
     expect(root().querySelector('tbody a')!.getAttribute('href')).toBe('/teams/7');
 
     press('Add team');
@@ -112,28 +112,23 @@ describe('teams', () => {
     answer(next('GET', API.teams.one(7)), ok(team()));
   });
 
-  it('HR sees every department and has no buttons', async () => {
-    await open('/teams', ['HrAdmin']);
-    answer(next('GET', API.teams.all), page([withTarek({ canEdit: false, isActive: true }), team({ teamId: 9, isActive: true, canEdit: false })]));
-    answer(next('GET', API.departments.all), page([{ departmentId: 3, companyId: 1, companyName: 'Alexandria', nameEn: 'IT' }]));
-    answer(next('GET', API.me.profile), ok({ positionLevel: null }));
+  it('a member sees their own teams and has no buttons, also with the role HrAdmin', async () => {
+    await open('/teams', ['HrAdmin', 'Employee']);
+    const list = next('GET', API.teams.all);
+    expect(list.request.params.toString()).toBe('page=1&pageSize=20');
+    answer(list, page([withTarek({ canEdit: false, isActive: true })]));
+    expect(text()).not.toContain('Only the manager'); // not known yet
+    answer(next('GET', API.me.profile), ok({ positionLevel: 'Employee' }));
     expect(buttons()).not.toContain('Add team');
-    expect(root().querySelectorAll('.attention').length).toBe(1); // active without a Key Person
-
-    const select = root().querySelector<HTMLSelectElement>('select.filter')!;
-    select.value = '3';
-    select.dispatchEvent(new Event('change'));
-    const filtered = next('GET', API.teams.all);
-    expect(filtered.request.params.toString()).toBe('page=1&pageSize=20&departmentId=3');
-    answer(filtered, page([]));
-    expect(text()).toContain('No teams found');
+    expect(text()).toContain('Only the manager and supervisors');
+    expect(text()).not.toContain('All departments');
+    expect(root().querySelector('tbody a')!.getAttribute('href')).toBe('/teams/7');
   });
 
-  it('an HR person who leads a department can add a team', async () => {
+  it('a supervisor of HR can add a team, also when there is none yet', async () => {
     await open('/teams', ['HrAdmin', 'Employee']);
     answer(next('GET', API.teams.all), page([]));
-    answer(next('GET', API.departments.all), page([]));
-    answer(next('GET', API.me.profile), ok({ positionLevel: 'Manager' }));
+    answer(next('GET', API.me.profile), ok({ positionLevel: 'Supervisor' }));
     expect(buttons()).toContain('Add team');
   });
 
@@ -143,10 +138,11 @@ describe('teams', () => {
     expect(text()).toContain('Tech Support');
   });
 
-  it('HR has no buttons on the page of a team', async () => {
-    await open('/teams/7', ['HrAdmin']);
+  it('a member sees the people and the Key Person, and has no buttons', async () => {
+    await open('/teams/7');
     answer(next('GET', API.teams.one(7)), ok(withTarek({ canEdit: false })));
     expect(buttons()).toEqual([]);
+    expect(text()).toMatch(/Tarek.*Key Person.*Ali/);
     expect(text()).toContain('Only the manager and supervisors of a department change its teams.');
   });
 
@@ -309,14 +305,6 @@ describe('teams', () => {
     answer(next('GET', API.teams.one(7)), ok(team({ deactivatedAt: '2026-12-31T10:00:00Z', deactivatedByName: 'Tarek' })));
     expect(root().querySelector('dialog')!.textContent).toContain('This team is not active.');
     expect(text()).toContain('Closed on 31 Dec 2026 by Tarek.');
-  });
-
-  it('shows HR a closed team without a reason and without buttons', async () => {
-    await open('/teams/7', ['HrAdmin']);
-    answer(next('GET', API.teams.one(7)), ok(team({ canEdit: false, deactivatedAt: '2026-12-31T10:00:00Z', deactivatedByName: 'Heba' })));
-    expect(text()).toContain('Closed on 31 Dec 2026 by Heba.');
-    expect(text()).not.toContain('Reason');
-    expect(buttons()).toEqual([]);
   });
 
   it('loads the list again when somebody was faster, and keeps the choices that still fit', async () => {

@@ -5,15 +5,15 @@ import { API } from '../api/api-endpoints';
 import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
-import { PagedResult } from '../models/paged-result.model';
-import { PossibleMember, Team, TeamDetails, TeamFilters, TeamRequest, UpdateTeamRequest } from '../models/team.model';
+import { ListFilters, PagedResult } from '../models/paged-result.model';
+import { PossibleMember, Team, TeamDetails, TeamRequest, UpdateTeamRequest } from '../models/team.model';
 
 @Injectable({ providedIn: 'root' })
 export class TeamService {
   private http = inject(HttpClient);
 
-  // HR gets the teams of every department, a manager or a supervisor those of their own.
-  getPage(filters: TeamFilters): Observable<PagedResult<Team>> {
+  // A manager or a supervisor gets the teams of their department, a member only those they are in.
+  getPage(filters: ListFilters): Observable<PagedResult<Team>> {
     return this.http
       .get<ApiResponse<PagedResult<Team>>>(API.teams.all, { params: listParams(filters), ...shownOnPage() })
       .pipe(map((response) => response.data));
@@ -26,6 +26,7 @@ export class TeamService {
       .pipe(map((response) => response.data));
   }
 
+  // Only when canEdit is true: a member gets 403.
   getPossibleMembers(id: number): Observable<PossibleMember[]> {
     return this.http
       .get<ApiResponse<PossibleMember[]>>(API.teams.possibleMembers(id), shownOnPage())

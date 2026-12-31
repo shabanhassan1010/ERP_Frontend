@@ -218,14 +218,16 @@ keeps the message and emits `outdated`. The list loads again, and an open dialog
 `manager-field` ("Reports to") and `report-choices` (a manager for each person under them) are shared by these dialogs and
 Change position. The message above the list (`done`) is one for all five changes.
 
-**Teams** (`features/teams`): the manager and the supervisors of a department make its teams, and HR only looks. `canEdit` of each team
-draws the buttons. "Add team" has no team yet, so for HR people the list asks `GET /me/profile` if they lead a department themselves.
+**Teams** (`features/teams`): the manager and the supervisors of a department see its teams and make them. A member sees only the teams they
+are in, without buttons. The login role gives nothing here, not even HrAdmin. `canEdit` of each team draws the buttons. "Add team" has no
+team yet, so the list asks `GET /me/profile` if the person leads a department. The page can come and go during the day: the bell asks for
+`GET /me/access` again after every new message, such as "You joined a team".
 The form only makes the team; its page shows the next steps: people, the Key Person, activate. An active team can lose its Key Person,
-and then the page says so and a member is chosen in the same table. `KEY_PERSON_MISSING` in the bell opens `/teams/<id>`, also when that page is
+and then the page says so and a member is chosen in the same table. A message in the bell with the page `teams` opens `/teams/<id>`, also when that page is
 open already: then the page loads again. After a 404, 409 or 422 the team loads again, because somebody was faster. Edit has the names and
 the description. "Remove from team" is not there for the Key Person of an active team: the menu says to choose another one first. "Close team"
 asks for the reason; everybody leaves the team. Not active with `deactivatedAt` is a closed team, without it a new one. A closed team is opened again with the
-steps of a new team and the same `/activate`. The reason comes only to those who can edit; for HR nothing is in its place.
+steps of a new team and the same `/activate`. A member does not see a closed team.
 
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
@@ -399,13 +401,13 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `POST /employees/{id}/activate` | `{ returnedOn, managerEmployeeId }` | `{ employee, movedEmployees }` |
 | `POST .../{id}/activate`, `.../{id}/deactivate` of the other four lists | none | the row |
 
-- `GET /teams` takes `search`, `isActive`, `departmentId`, `page` and `pageSize`. From `TeamsController.cs` on `feature/0022-teams`:
+- `GET /teams` takes `search`, `isActive`, `page` and `pageSize`. Who sees which teams is from `feature/0026-own-teams`:
 
 | Request | Body | Success |
 |---|---|---|
-| `GET /teams` | none | `PagedResult<Team>`. 403 for people who don't lead a department and are not HR |
+| `GET /teams` | none | `PagedResult<Team>`. All of the department for those who lead it, for a member only their own. 403 for everybody else |
 | `GET /teams/{id}` | none | `TeamDetails`, with `members`. 404: not there, or not for this person |
-| `GET /teams/{id}/possible-members` | none | `PossibleMember[]` |
+| `GET /teams/{id}/possible-members` | none | `PossibleMember[]`. 403 for a member |
 | `POST /teams` | `{ nameEn, nameAr, description }` | `TeamDetails`, not active. 409: an active team of the department has the name |
 | `POST /teams/{id}/members` | `{ employeeIds }`, at most 100 | `TeamDetails`. 409: in the team already. 422: does not fit |
 | `PUT /teams/{id}/key-person` | `{ employeeId }`: a member | `TeamDetails`. 422: not a member |

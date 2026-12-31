@@ -180,8 +180,7 @@ const SENTENCES: Record<string, string> = {
   'One of these people is in the team already. Open the team again.': 'أحد هؤلاء موجود في الفريق بالفعل. افتح الفريق مرة أخرى.',
   "A member must be an active employee or supervisor of the same department. The manager can't be in a team.":
     'يجب أن يكون العضو موظفًا أو مشرفًا نشطًا في نفس القسم. لا يمكن أن يكون المدير في فريق.',
-  'Only HR, and the manager and supervisors of a department, can see the teams.':
-    'الفرق تظهر فقط للموارد البشرية ولمدير القسم ومشرفيه.',
+  'You are not in a team.': 'لست عضوًا في أي فريق.',
   'Only the manager and the supervisors of the department can change its teams.': 'مدير القسم ومشرفوه فقط يعدّلون فرقه.',
   'Only the manager and the supervisors of a department can make a team.': 'مدير القسم ومشرفوه فقط ينشئون فريقًا.',
 

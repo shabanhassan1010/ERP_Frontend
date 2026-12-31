@@ -9,7 +9,7 @@ export interface UserNotification {
   title: string;
   body: string | null;
   pageKey: string | null; // the page that a click opens. null = a click only marks it as read
-  recordId: number | null; // the record on that page. NEEDS_LOGIN and LOGIN_STILL_DISABLED: the employee. KEY_PERSON_MISSING: the team
+  recordId: number | null; // the record on that page. NEEDS_LOGIN and LOGIN_STILL_DISABLED: the employee. The page teams: the team
   createdAt: string; // UTC with a Z, so the date pipe shows the local time
   readAt: string | null; // null = not read
 }
