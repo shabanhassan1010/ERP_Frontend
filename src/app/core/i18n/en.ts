@@ -308,6 +308,7 @@ export const en = {
   teams: {
     title: 'Teams',
     add: 'Add team',
+    edit: 'Edit team',
     onlyLeads: 'Only the manager and supervisors of a department change its teams.',
     loadFailed: "Couldn't load the teams",
     loading: 'Loading teams…',
@@ -320,9 +321,11 @@ export const en = {
     people: 'People',
     inTheTeam: 'In the team',
     notActive: 'Not active',
+    isNew: 'Not active yet',
+    closed: 'Closed',
 
     // The form.
-    nameHint: "The team belongs to your department. You can't change the name yet, so check it.",
+    nameHint: 'The team belongs to your department.',
     description: 'Description',
     descriptionInvalid: (max: number) => `Keep it to ${max} characters at most.`,
 
@@ -332,19 +335,40 @@ export const en = {
     loadingOne: 'Loading the team…',
     notActiveYet: 'This team is not active yet',
     stepPeople: 'Add the people of the team.',
-    stepKeyPerson: "Choose the Key Person. They get the team's tickets and give them out.",
+    stepKeyPerson: "Choose the Key Person, with Actions next to their name. They get the team's tickets and give them out.",
     stepActivate: 'Activate the team.',
     stepDone: 'Done.',
     activate: 'Activate team',
-    chooseBelow: 'The team stays active. Choose one of its members below.',
+    chooseBelow: 'The team stays active. Choose one of its members below, with Actions.',
     addFirst: 'The team stays active. Add people first, then choose one of them.',
-    nobody: 'Nobody is in this team yet.',
+    nobody: 'Nobody is in this team.',
     makeKeyPerson: 'Make Key Person',
     makeKeyPersonOf: (name: string) => `Make ${n(name)} the Key Person`,
     replaceTitle: (name: string) => `Make ${n(name)} the Key Person?`,
     replaceText: (old: string) => `${n(old)} stays in the team as a member. Both get a notification.`,
     replace: 'Change Key Person',
     keepKeyPerson: (old: string) => `Keep ${n(old)}`,
+
+    remove: 'Remove from team',
+    removeOf: (name: string) => `Remove ${n(name)} from the team`,
+    removeTitle: (name: string) => `Remove ${n(name)} from the team?`,
+    removeText: 'They stay in the department and get a notification. You can add them again later.',
+    keepInTeam: 'Keep in team',
+    chooseAnotherFirst: 'To remove the Key Person, choose another one first.',
+
+    // Close a team, and open it again.
+    close: 'Close team',
+    closeTitle: (name: string) => `Close ${n(name)}?`,
+    closeText:
+      'Everyone leaves the team and gets a notification that it was closed. You can open it again later, but nobody comes back by themselves.',
+    reason: 'Reason',
+    reasonHint: 'Only the manager and supervisors of the department see it.',
+    reasonMissing: 'Enter the reason.',
+    closedOn: (date: string, name: string | null) => (name ? `Closed on ${date} by ${n(name)}.` : `Closed on ${date}.`),
+    openAgainTitle: 'Do you need this team again?',
+    openAgainText: "The people who were in it don't come back by themselves.",
+    stepOpenAgain: 'Open the team again.',
+    openAgain: 'Open team again',
 
     // Add people.
     addPeople: 'Add people',

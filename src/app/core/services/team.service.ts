@@ -6,7 +6,7 @@ import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
 import { PagedResult } from '../models/paged-result.model';
-import { CreateTeamRequest, PossibleMember, Team, TeamDetails, TeamFilters } from '../models/team.model';
+import { PossibleMember, Team, TeamDetails, TeamFilters, TeamRequest } from '../models/team.model';
 
 @Injectable({ providedIn: 'root' })
 export class TeamService {
@@ -32,8 +32,18 @@ export class TeamService {
       .pipe(map((response) => response.data));
   }
 
-  create(request: CreateTeamRequest): Observable<ApiResponse<TeamDetails>> {
+  create(request: TeamRequest): Observable<ApiResponse<TeamDetails>> {
     return this.http.post<ApiResponse<TeamDetails>>(API.teams.all, request, shownOnPage());
+  }
+
+  // A PUT saves a missing field as empty, so all three are always sent.
+  update(id: number, request: TeamRequest): Observable<ApiResponse<TeamDetails>> {
+    return this.http.put<ApiResponse<TeamDetails>>(API.teams.one(id), request, shownOnPage());
+  }
+
+  // Everybody leaves the team.
+  deactivate(id: number, reason: string): Observable<ApiResponse<TeamDetails>> {
+    return this.http.post<ApiResponse<TeamDetails>>(API.teams.deactivate(id), { reason }, shownOnPage());
   }
 
   // All of them are added, or nobody.
@@ -41,11 +51,16 @@ export class TeamService {
     return this.http.post<ApiResponse<TeamDetails>>(API.teams.members(id), { employeeIds }, shownOnPage());
   }
 
-  // No shownOnPage for these two: they are buttons without a form, so a toast says why a rule refuses it.
+  // No shownOnPage for these three: they are buttons without a form, so a toast says why a rule refuses it.
   setKeyPerson(id: number, employeeId: number): Observable<ApiResponse<TeamDetails>> {
     return this.http.put<ApiResponse<TeamDetails>>(API.teams.keyPerson(id), { employeeId });
   }
 
+  removeMember(id: number, employeeId: number): Observable<ApiResponse<TeamDetails>> {
+    return this.http.post<ApiResponse<TeamDetails>>(API.teams.removeMember(id, employeeId), null);
+  }
+
+  // A new team, or a closed one that is used again.
   activate(id: number): Observable<ApiResponse<TeamDetails>> {
     return this.http.post<ApiResponse<TeamDetails>>(API.teams.activate(id), null);
   }

@@ -217,8 +217,10 @@ Change position. The message above the list (`done`) is one for all five changes
 draws the buttons. "Add team" has no team yet, so for HR people the list asks `GET /me/profile` if they lead a department themselves.
 The form only makes the team; its page shows the next steps: people, the Key Person, activate. An active team can lose its Key Person,
 and then the page says so and a member is chosen in the same table. `KEY_PERSON_MISSING` in the bell opens `/teams/<id>`, also when that page is
-open already: then the page loads again. After a 404, 409 or 422 the team loads again, because somebody was faster. There is no rename, no deactivate
-and no "remove from the team" until the backend has them.
+open already: then the page loads again. After a 404, 409 or 422 the team loads again, because somebody was faster. Edit has the names and
+the description. "Remove from team" is not there for the Key Person of an active team: the menu says to choose another one first. "Close team"
+asks for the reason; everybody leaves the team. Not active with `deactivatedAt` is a closed team, without it a new one. A closed team is opened again with the
+steps of a new team and the same `/activate`. The reason comes only to those who can edit; for HR nothing is in its place.
 
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
@@ -400,7 +402,10 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `POST /teams` | `{ nameEn, nameAr, description }` | `TeamDetails`, not active. 409: an active team of the department has the name |
 | `POST /teams/{id}/members` | `{ employeeIds }`, at most 100 | `TeamDetails`. 409: in the team already. 422: does not fit |
 | `PUT /teams/{id}/key-person` | `{ employeeId }`: a member | `TeamDetails`. 422: not a member |
-| `POST /teams/{id}/activate` | none | `TeamDetails`. 409: the name is taken. 422: no Key Person |
+| `POST /teams/{id}/activate` | none | `TeamDetails`. Also for a closed team. 409: the name is taken. 422: no Key Person |
+| `PUT /teams/{id}` | `{ nameEn, nameAr, description }`: all three | `TeamDetails`. 409: the name is taken. This and the next two are from `feature/0023-teams-edit` |
+| `POST /teams/{id}/members/{employeeId}/remove` | none | `TeamDetails`. 409: not in the team any more. 422: the Key Person of an active team |
+| `POST /teams/{id}/deactivate` | `{ reason }`, at most 500 | `TeamDetails`, without members. 409: not active |
 
 - Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
 - A branch and a department never move to another company, so their PUT has no `companyId`.

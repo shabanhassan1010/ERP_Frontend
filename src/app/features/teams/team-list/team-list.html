@@ -89,7 +89,7 @@
                 }
               </td>
               <td>{{ team.memberCount }}</td>
-              <td>{{ team.isActive ? t().common.active : t().teams.notActive }}</td>
+              <td>{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}</td>
             </tr>
           }
         </tbody>
@@ -101,5 +101,5 @@
 </div>
 
 @if (adding()) {
-  <app-team-form (added)="onAdded($event)" (closed)="adding.set(false)" />
+  <app-team-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
 }

@@ -155,6 +155,14 @@ const SENTENCES: Record<string, string> = {
   'Members added.': 'تمت إضافة الأعضاء.',
   'Key Person saved.': 'تم حفظ مسؤول الفريق.',
   'Team activated.': 'تم تفعيل الفريق.',
+  'Team saved.': 'تم حفظ الفريق.',
+  'Member removed.': 'تم إخراج العضو من الفريق.',
+  'Team deactivated.': 'تم إغلاق الفريق.',
+  'Enter the reason.': 'اكتب السبب.',
+  'This person is not in the team any more. Open the team again.': 'لم يعد هذا الشخص في الفريق. افتح الفريق مرة أخرى.',
+  'This person is the Key Person of the team. Choose another Key Person first.':
+    'هذا الشخص هو مسؤول الفريق. اختر مسؤولًا آخر أولًا.',
+  'This team is not active. Open the team again.': 'هذا الفريق غير نشط. افتح صفحة الفريق مرة أخرى.',
   'This team does not exist.': 'هذا الفريق غير موجود.',
   'Enter the name.': 'اكتب الاسم.',
   'Choose at least one person.': 'اختر شخصًا واحدًا على الأقل.',
@@ -184,6 +192,8 @@ const SENTENCES: Record<string, string> = {
   'You have a new manager': 'أصبح لك مدير جديد',
   'You joined a team': 'انضممت إلى فريق',
   'You get the tickets of the team and give them out.': 'تصل إليك تذاكر الفريق وتوزعها.',
+  'You still work in the same department.': 'ما زلت تعمل في نفس القسم.',
+  'You are not in it any more. You still work in the same department.': 'لم تعد عضوًا فيه. ما زلت تعمل في نفس القسم.',
   'You stay in the team as a member.': 'تبقى عضوًا في الفريق.',
 };
 
@@ -232,6 +242,8 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^This department already has an active team with the name (.+)\.$/, (name) => `يوجد في هذا القسم فريق نشط باسم ${n(name)}.`],
   [/^You are the Key Person of (.+)$/, (team) => `أصبحت مسؤول فريق ${n(team)}`],
   [/^You are not the Key Person of (.+) any more$/, (team) => `لم تعد مسؤول فريق ${n(team)}`],
+  [/^You are not in (.+) any more$/, (team) => `لم تعد عضوًا في فريق ${n(team)}`],
+  [/^The team (.+) was closed$/, (team) => `أُغلق فريق ${n(team)}`],
   [/^(.+) has no Key Person$/, (team) => `فريق ${n(team)} بلا مسؤول`],
   [/^(.+) is not in the team any more\. Choose another Key Person\.$/, (name) => `لم يعد ${n(name)} في الفريق. اختر مسؤولًا آخر.`],
 ];
