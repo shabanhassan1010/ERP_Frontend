@@ -1,10 +1,6 @@
-/* The buttons go under a long name when there is no room next to it. */
+/* The other name and the department belong to the title. */
 .title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px 20px;
+  margin-bottom: 2px;
 }
 
 .description {

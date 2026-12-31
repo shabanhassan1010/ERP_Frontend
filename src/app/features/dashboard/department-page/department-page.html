@@ -1,21 +1,24 @@
 <div class="desk">
 <div class="wrap content">
-  <p style="margin-bottom:8px"><a routerLink="/dashboard">{{ t().dashboard.back }}</a></p>
+  <p class="back"><a routerLink="/dashboard">{{ t().dashboard.back }}</a></p>
 
   @if (errorMessage()) {
-    <h1>{{ t().titles.department }}</h1>
-    <div class="state" role="alert" style="margin-top:16px">
+    <div class="page-head"><h1>{{ t().titles.department }}</h1></div>
+    <div class="state" role="alert">
       <h2>{{ t().dashboard.departmentFailed }}</h2>
       <p>{{ errorMessage() }}</p>
       <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (department(); as d) {
-    <h1><bdi>{{ d.departmentName }}</bdi></h1>
-    <p class="muted" style="margin-bottom:20px"><bdi>{{ d.companyName }}</bdi></p>
+    <div class="page-head">
+      <h1><bdi>{{ d.departmentName }}</bdi></h1>
+      <span class="spacer"></span>
+      <span class="muted"><bdi>{{ d.companyName }}</bdi></span>
+    </div>
     <app-folder><app-people-part [part]="d" showTopManager /></app-folder>
   } @else {
-    <h1>{{ t().titles.department }}</h1>
-    <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>{{ t().dashboard.loadingPeople }}</span></div>
+    <div class="page-head"><h1>{{ t().titles.department }}</h1></div>
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().dashboard.loadingPeople }}</span></div>
   }
 </div>
 </div>

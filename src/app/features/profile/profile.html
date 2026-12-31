@@ -1,7 +1,9 @@
 <div class="wrap content">
-  <h1><bdi>{{ displayName() }}</bdi></h1>
+  <div class="page-head"><h1>{{ t().titles.profile }}</h1></div>
 
   <dl>
+    <dt>{{ t().common.name }}</dt>
+    <dd><bdi>{{ displayName() }}</bdi></dd>
     <dt>{{ t().common.userName }}</dt>
     <dd><bdi>{{ userName() }}</bdi></dd>
     <dt>{{ t().profile.roles }}</dt>

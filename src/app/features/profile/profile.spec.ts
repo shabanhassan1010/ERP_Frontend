@@ -30,18 +30,18 @@ describe('the profile', () => {
 
   it('shows the position under the login roles', () => {
     answer({ data: { positionLevel: 'Supervisor' } });
-    expect(labels()).toEqual(['User name', 'Login roles', 'Position', 'Password']);
+    expect(labels()).toEqual(['Name', 'User name', 'Login roles', 'Position', 'Password']);
     expect(fixture.nativeElement.textContent).toContain('Supervisor');
   });
 
   it('has no position for a login without an employee', () => {
     answer({ data: { positionLevel: null } });
-    expect(labels()).toEqual(['User name', 'Login roles', 'Password']);
+    expect(labels()).toEqual(['Name', 'User name', 'Login roles', 'Password']);
   });
 
   it('says why the position is missing, and keeps the rest of the page', () => {
     answer({ message: 'Something went wrong.' }, 500);
-    expect(labels()).toEqual(['User name', 'Login roles', 'Password']);
+    expect(labels()).toEqual(['Name', 'User name', 'Login roles', 'Password']);
     expect(TestBed.inject(ToastService).toasts().length).toBe(1);
   });
 });

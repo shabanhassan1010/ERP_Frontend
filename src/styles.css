@@ -1,8 +1,8 @@
 /* ==========================================================================
    ERP design system
 
-   A filing cabinet: green metal, buff folders, white paper. The green holds the navigation, the open
-   list is the white folder under its tab, and buff marks what is new. Everything else stays plain.
+   A filing cabinet: green metal, buff folders, white paper. The green holds the navigation,
+   and buff marks what is new. Everything else stays plain.
    ========================================================================== */
 
 /* ---------- font: Mada, one family for English and Arabic (public/fonts, so it also works offline) ---------- */
@@ -15,7 +15,7 @@
 :root {
   color-scheme: light;     /* what the browser draws itself: scrollbars, check boxes, the calendar of a date */
 
-  --green: #1d4d3f;        /* the metal: header, menu and tabs. White text on it */
+  --green: #1d4d3f;        /* the metal: header and menu. White text on it */
   --green-dark: #153a2f;   /* on the metal: hover, and the open page in the menu */
   --green-ink: #1d4d3f;    /* green ON the page: links, focus, bars */
   --green-pale: #edf3ef;   /* the row under the mouse */
@@ -97,7 +97,7 @@
 
 /* No height: 100% on html or body: the header sticks only as long as the body goes on, so it would leave a long page. */
 html { scroll-padding-top: 72px; }   /* what the keyboard or an error scrolls to stops under the header, not behind it */
-@media (max-width: 900px) { html { scroll-padding-top: 112px; } }   /* the header has two rows there */
+@media (max-width: 900px) { html { scroll-padding-top: 152px; } }   /* the header has two rows there, and a third one in People */
 
 body {
   margin: 0;
@@ -127,6 +127,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 /* The name of the page, how many rows there are, and the main button. */
 .page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 40px; margin-bottom: 16px; }
 .page-head .count { color: var(--text-2); font-size: 26px; line-height: 1.25; }
+
+.back { margin-bottom: 8px; }             /* the link above the title: "Back to teams" */
+.after-title { margin: 4px 0 18px; }       /* a line under a title without a list */
 
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .spacer { flex: 1; }
@@ -214,6 +217,10 @@ textarea.input { min-height: 110px; resize: vertical; }
 .table tbody tr:hover { background: var(--green-pale); }
 .table .code { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .table .main { font-weight: 600; white-space: nowrap; }
+.table .name-link { text-decoration: none; }   /* a name that opens a page: only the first of the two names is the link */
+.table .name-link .main { text-decoration: underline; text-underline-offset: 2px; }
+.table .name-link span:not(.main) { color: var(--text); }
+.table .off .name-link span:not(.main) { color: var(--text-2); }
 .table .note { min-width: 24ch; }
 .table .second { display: block; color: var(--text-2); font-size: 15px; }
 .table .actions { text-align: end; white-space: nowrap; }
@@ -277,8 +284,8 @@ textarea.input { min-height: 110px; resize: vertical; }
 
 @media (max-width: 700px) {
   :root { --page-side: 16px; }
-  .page-head:has(.btn + .btn) .spacer { flex-basis: 100%; }   /* two buttons go under the title */
-  .page-head h1, .page-head .count { font-size: 23px; }
+  .page-head:not(.title):has(.btn + .btn) .spacer { flex-basis: 100%; }   /* two buttons go under the title of a list */
+  h1, .page-head .count { font-size: 23px; }
   .names { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
