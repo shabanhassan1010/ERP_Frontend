@@ -55,8 +55,8 @@ the same thing, move it to `core` or `shared`.
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
-The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. This has no endpoint yet, so it is not in the
-app: a new owner of a company.
+The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. The backend can also change the
+owner of a company. The app has no screen for it on purpose: the owner does not change.
 
 The frame around these pages, `layouts/main-layout`, shows the menu and the person's name from `GET /me/access`, the
 bell (`layouts/notification-bell`) from `/me/notifications`, and the buttons for the language and the dark mode
@@ -206,19 +206,13 @@ already, and the department of today is not in the list. The department and the 
 which saves nothing. The people under the person stay in the old department, so each gets another manager there. The new department
 gives a new code; the old ones (`oldCodes`) are under it in the list, and the search finds them. The login does not change.
 
-**Change the owner** (`change-owner`), from the row of a company: HR chooses somebody of that company, and that asks
-`GET /companies/{id}/owner-change`, which saves nothing. The old owner always leaves: deactivated, with the login closed, and not able to
-come back while the company has another owner. So this dialog asks once more before the save. The people under the old owner move by
-themselves; the people under the new one get a manager as in Change position. The list of companies says what happened.
-
 **Somebody was faster**: a 409 of Edit, Change position, Transfer or Deactivate can mean that the person has just moved. The dialog
 keeps the message and emits `outdated`. The list loads again, and an open dialog then shows the new department and code.
 
 `manager-field` ("Reports to") and `report-choices` (a manager for each person under them) are shared by these dialogs and
 Change position. The message above the list (`done`) is one for all five changes.
 
-**A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is in
-`shared`, because Change owner uses it too: with `[companyId]` it searches in the people of that company. It is a
+**A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
 because the server does not, and never replaces one that the admin typed. After a 409 or 422 the picker loads again:
 another admin may have been faster. When admins link their own login, the page asks for `GET /me/access` again.
@@ -382,8 +376,6 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `PUT /employees/{id}/position` | `{ jobTitleId, managerEmployeeId, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
 | `GET /employees/{id}/transfer` | in the address: `departmentId`, `jobTitleId` | `PositionChange`. 422: a rule forbids it |
 | `POST /employees/{id}/transfer` | `{ departmentId, jobTitleId, transferredOn, managerEmployeeId, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed, or the person has just moved |
-| `GET /companies/{id}/owner-change` | in the address: `employeeId` | `OwnerChange`. 422: no owner yet, or a rule forbids it. From `CompaniesController.cs` on `feature/0021-hr-change-owner` |
-| `PUT /companies/{id}/owner` | `{ employeeId, changedOn, reports }` | `{ newOwner, oldOwner, movedEmployees }`. 409: the people under them changed |
 | `GET /employees/{id}/leaving` | none | `{ reports }`. 422: the owner, yourself, or not active |
 | `POST /employees/{id}/deactivate` | `{ leftOn, reports }` | `{ employee, movedEmployees }`. 409: the people under them changed |
 | `GET /employees/{id}/returning` | none | `{ leftOn, positionLevel, possibleManagers, waitingEmployees }`. 422: the department has a manager, or the department or job title is not active |

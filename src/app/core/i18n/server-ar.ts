@@ -60,7 +60,6 @@ const SENTENCES: Record<string, string> = {
   "The date can't be in the future.": 'التاريخ لا يمكن أن يكون في المستقبل.',
   'Enter the last working day.': 'اكتب آخر يوم عمل.',
   'Enter the day of the transfer.': 'اكتب يوم النقل.',
-  'Enter the day of the change.': 'اكتب يوم التغيير.',
   'Enter the day of coming back.': 'اكتب يوم العودة.',
 
   // Companies, branches, departments and job titles
@@ -121,11 +120,6 @@ const SENTENCES: Record<string, string> = {
     'لا يمكن تعطيل مالك الشركة من هنا. افتح الشركة واختر «تغيير المالك».',
   "This person was the owner of the company. Somebody else is the owner now, so they can't come back in this position.":
     'كان هذا الشخص مالك الشركة. للشركة مالك آخر الآن، لذلك لا يمكن أن يعود إلى هذه الوظيفة.',
-  'This company has no owner yet. Add the owner as a new employee.': 'ليس لهذه الشركة مالك بعد. أضف المالك كموظف جديد.',
-  'This employee is the owner already.': 'هذا الموظف هو المالك بالفعل.',
-  'Choose an active employee of this company.': 'اختر موظفًا نشطًا من هذه الشركة.',
-  'Choose the new owner.': 'اختر المالك الجديد.',
-  'Owner changed.': 'تم تغيير المالك.',
   "The owner of a company can't be changed here.": 'لا يمكن تغيير مالك الشركة من هنا.',
   "You can't deactivate yourself. Somebody else in HR does it.":
     'لا يمكنك تعطيل نفسك. يفعل ذلك شخص آخر في الموارد البشرية.',
@@ -199,7 +193,6 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Choose who (.+) reports to\.$/, (name) => `اختر المدير المباشر لـ ${n(name)}.`],
   [/^The last working day can't be before the first one: (.+)\.$/, (day) => `آخر يوم عمل لا يمكن أن يكون قبل أول يوم: ${n(day)}.`],
   [/^The day of the transfer can't be before (.+), the day this employee started in the current department\.$/, (day) => `يوم النقل لا يمكن أن يكون قبل ${n(day)}، وهو يوم بدء الموظف في القسم الحالي.`],
-  [/^The day can't be before (\S+), the day (.+) started in the current department\.$/, (day, name) => `اليوم لا يمكن أن يكون قبل ${n(day)}، وهو يوم بدء ${n(name)} في القسم الحالي.`],
   [/^The day of coming back can't be before the last working day: (.+)\.$/, (day) => `يوم العودة لا يمكن أن يكون قبل آخر يوم عمل: ${n(day)}.`],
   [/^Passwords can't be longer than (\d+) characters\.$/, (max) => `كلمة المرور لا يمكن أن تزيد على ${max} حرف.`],
   [/^Passwords must be at least (\d+) characters\.$/, (min) => `كلمة المرور لا يمكن أن تقل عن ${min} أحرف.`],
