@@ -9,16 +9,37 @@
       <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (team(); as team) {
-    <h1><bdi>{{ names()[0] }}</bdi></h1>
+    <div class="title">
+      <h1><bdi>{{ names()[0] }}</bdi></h1>
+      @if (team.canEdit) {
+        <span class="row">
+          <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().list.edit }}</button>
+          @if (team.isActive) {
+            <button type="button" class="btn" (click)="dialog.set('close')">{{ t().teams.close }}</button>
+          }
+        </span>
+      }
+    </div>
     @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
     <p class="muted">
-      <bdi>{{ team.departmentName }}</bdi>{{ t().comma }}<bdi>{{ team.companyName }}</bdi>{{ t().comma }}{{ team.isActive ? t().common.active : t().teams.notActive }}
+      <bdi>{{ team.departmentName }}</bdi>{{ t().comma }}<bdi>{{ team.companyName }}</bdi>{{ t().comma }}{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}
     </p>
     @if (team.description) { <p class="description"><bdi>{{ team.description }}</bdi></p> }
 
+    @if (team.deactivatedAt) {
+      <div class="closed">
+        <p>{{ t().teams.closedOn(dateText(team.deactivatedAt), team.deactivatedByName) }}</p>
+        <!-- HR gets no reason, and nothing is in its place. -->
+        @if (team.deactivationReason) {
+          <p class="reason"><span class="muted">{{ t().teams.reason }}:</span>&ngsp;<bdi>{{ team.deactivationReason }}</bdi></p>
+        }
+      </div>
+    }
+
     @if (!team.isActive && team.canEdit) {
-      <section class="notice steps" [attr.aria-label]="t().teams.notActiveYet">
-        <h2>{{ t().teams.notActiveYet }}</h2>
+      <section class="notice steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">{{ team.deactivatedAt ? t().teams.openAgainTitle : t().teams.notActiveYet }}</h2>
+        @if (team.deactivatedAt) { <p>{{ t().teams.openAgainText }}</p> }
         <ol>
           <li [class.ready]="team.memberCount > 0">
             {{ t().teams.stepPeople }}
@@ -28,10 +49,10 @@
             {{ t().teams.stepKeyPerson }}
             @if (team.keyPersonEmployeeId) { <span class="visually-hidden">{{ t().teams.stepDone }}</span> }
           </li>
-          <li>{{ t().teams.stepActivate }}</li>
+          <li>{{ team.deactivatedAt ? t().teams.stepOpenAgain : t().teams.stepActivate }}</li>
         </ol>
         <button type="button" class="btn btn-main" [disabled]="!team.keyPersonEmployeeId || saving()"
-                (click)="activate()">{{ t().teams.activate }}</button>
+                (click)="activate()">{{ team.deactivatedAt ? t().teams.openAgain : t().teams.activate }}</button>
       </section>
     } @else if (team.isActive && !team.keyPersonEmployeeId) {
       <p class="missing">
@@ -45,7 +66,7 @@
       @if (team.memberCount) { <span class="muted">{{ team.memberCount }}</span> }
       <span class="spacer"></span>
       @if (team.canEdit) {
-        <button type="button" class="btn" [class.btn-main]="!team.memberCount" (click)="addingPeople.set(true)">{{ t().teams.addPeople }}</button>
+        <button type="button" class="btn" [class.btn-main]="!team.memberCount" (click)="dialog.set('people')">{{ t().teams.addPeople }}</button>
       } @else {
         <span class="muted">{{ t().teams.onlyLeads }}</span>
       }
@@ -73,11 +94,19 @@
                 <td [class.main]="member.isKeyPerson">{{ member.isKeyPerson ? t().teams.keyPerson : t().teams.member }}</td>
                 @if (team.canEdit) {
                   <td class="actions">
-                    @if (!member.isKeyPerson) {
-                      <button type="button" class="btn btn-small" [disabled]="saving()"
-                              [attr.aria-label]="t().teams.makeKeyPersonOf(member.nameEn)"
-                              (click)="makeKeyPerson(member)">{{ t().teams.makeKeyPerson }}</button>
-                    }
+                    <app-row-menu [name]="member.nameEn">
+                      @if (!member.isKeyPerson) {
+                        <button type="button" [disabled]="saving()" [attr.aria-label]="t().teams.makeKeyPersonOf(member.nameEn)"
+                                (click)="makeKeyPerson(member)">{{ t().teams.makeKeyPerson }}</button>
+                      }
+                      <!-- The server refuses it for the Key Person of an active team. -->
+                      @if (member.isKeyPerson && team.isActive) {
+                        <p class="first-another">{{ t().teams.chooseAnotherFirst }}</p>
+                      } @else {
+                        <button type="button" [disabled]="saving()" [attr.aria-label]="t().teams.removeOf(member.nameEn)"
+                                (click)="remove(member)">{{ t().teams.remove }}</button>
+                      }
+                    </app-row-menu>
                   </td>
                 }
               </tr>
@@ -89,8 +118,16 @@
       <div class="state"><h3>{{ t().teams.nobody }}</h3></div>
     }
 
-    @if (addingPeople()) {
-      <app-add-people [team]="team" (added)="onPeopleAdded($event)" (outdated)="load()" (closed)="addingPeople.set(false)" />
+    @switch (dialog()) {
+      @case ('people') {
+        <app-add-people [team]="team" (added)="onSaved($event)" (outdated)="load()" (closed)="dialog.set(null)" />
+      }
+      @case ('edit') {
+        <app-team-form [team]="team" (saved)="onSaved($event)" (closed)="dialog.set(null)" />
+      }
+      @case ('close') {
+        <app-close-team [team]="team" (saved)="onSaved($event)" (outdated)="load()" (closed)="dialog.set(null)" />
+      }
     }
   } @else {
     <h1>{{ t().titles.team }}</h1>

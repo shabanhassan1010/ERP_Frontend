@@ -20,7 +20,7 @@ const ali = { employeeId: 1, employeeCode: 'ALX-IT-001', nameEn: 'Ali', jobTitle
 const tarek = { employeeId: 2, employeeCode: 'ALX-IT-002', nameEn: 'Tarek', jobTitleName: 'Team lead', isKeyPerson: false };
 const team = (more: object = {}, members: object[] = []) => ({
   teamId: 7, nameEn: 'Tech Support', nameAr: null, description: null, companyId: 1, companyName: 'Alexandria',
-  departmentId: 3, departmentName: 'IT', isActive: false, keyPersonEmployeeId: null, keyPersonName: null,
+  departmentId: 3, departmentName: 'IT', isActive: false, deactivatedAt: null, deactivatedByName: null, deactivationReason: null, keyPersonEmployeeId: null, keyPersonName: null,
   memberCount: members.length, canEdit: true, members, ...more,
 });
 const withTarek = (more: object = {}) =>
@@ -200,7 +200,84 @@ describe('teams', () => {
     answer(next('PUT', API.teams.keyPerson(7)), { success: false, message: 'The Key Person must be a member of the team. Add this person first.' }, 422);
     answer(next('GET', API.teams.one(7)), ok(team({ isActive: true }, [tarek])));
     expect(text()).toContain('No Key Person');
-    expect(text()).toContain('Choose one of its members below.');
+    expect(text()).toContain('Choose one of its members below, with Actions.');
+  });
+
+  it('edits the names and the description', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true, nameAr: 'الدعم', description: 'Old' })));
+    press('Edit');
+    type('#nameEn', 'IT Support');
+    type('#description', '');
+    submit();
+    const save = next('PUT', API.teams.one(7));
+    expect(save.request.body).toEqual({ nameEn: 'IT Support', nameAr: 'الدعم', description: null });
+    answer(save, ok(withTarek({ isActive: true, nameEn: 'IT Support' }), 'Team saved.'));
+    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('h1')!.textContent).toBe('IT Support');
+  });
+
+  it('removes a member, but not the Key Person of an active team', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true })));
+    expect(button('Remove Tarek from the team')).toBeUndefined();
+    expect(text()).toContain('To remove the Key Person, choose another one first.');
+    press('Remove Ali from the team');
+    TestBed.inject(ConfirmService).close(true);
+    await harness.fixture.whenStable();
+    answer(next('POST', API.teams.removeMember(7, 1)), ok(team({ isActive: true, keyPersonEmployeeId: 2, keyPersonName: 'Tarek' }, [{ ...tarek, isKeyPerson: true }])));
+    expect(text()).not.toContain('Ali');
+  });
+
+  it('lets the Key Person go while the team is not active', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek()));
+    expect(button('Remove Tarek from the team')).toBeDefined();
+  });
+
+  it('closes a team with a reason, and opens it again with new people', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true })));
+    press('Close team');
+    type('#reason', '  ');
+    submit(); // nothing is sent
+    expect(text()).toContain('Enter the reason.');
+    type('#reason', ' Joined with Networks ');
+    submit();
+    const close = next('POST', API.teams.deactivate(7));
+    expect(close.request.body).toEqual({ reason: 'Joined with Networks' });
+    const closed = { deactivatedAt: '2026-12-31T10:00:00Z', deactivatedByName: 'Heba', deactivationReason: 'Joined with Networks' };
+    answer(close, ok(team(closed), 'Team deactivated.'));
+    expect(text()).toMatch(/Closed on 31 Dec 2026 by Heba\. ?Reason: Joined with Networks/);
+    expect(buttons()).not.toContain('Close team');
+    expect(button('Open team again').disabled).toBe(true);
+
+    // Somebody else has chosen new people in the meantime.
+    await TestBed.inject(Router).navigate(['/teams', 7], { onSameUrlNavigation: 'reload' });
+    answer(next('GET', API.teams.one(7)), ok(withTarek(closed)));
+    press('Open team again');
+    answer(next('POST', API.teams.activate(7)), ok(withTarek({ isActive: true }), 'Team activated.'));
+    expect(text()).not.toContain('Closed on');
+  });
+
+  it('says why when somebody else has just closed the team', async () => {
+    await open('/teams/7');
+    answer(next('GET', API.teams.one(7)), ok(withTarek({ isActive: true })));
+    press('Close team');
+    type('#reason', 'Not needed');
+    submit();
+    answer(next('POST', API.teams.deactivate(7)), { success: false, message: 'This team is not active. Open the team again.' }, 409);
+    answer(next('GET', API.teams.one(7)), ok(team({ deactivatedAt: '2026-12-31T10:00:00Z', deactivatedByName: 'Tarek' })));
+    expect(root().querySelector('dialog')!.textContent).toContain('This team is not active.');
+    expect(text()).toContain('Closed on 31 Dec 2026 by Tarek.');
+  });
+
+  it('shows HR a closed team without a reason and without buttons', async () => {
+    await open('/teams/7', ['HrAdmin']);
+    answer(next('GET', API.teams.one(7)), ok(team({ canEdit: false, deactivatedAt: '2026-12-31T10:00:00Z', deactivatedByName: 'Heba' })));
+    expect(text()).toContain('Closed on 31 Dec 2026 by Heba.');
+    expect(text()).not.toContain('Reason');
+    expect(buttons()).toEqual([]);
   });
 
   it('loads the list again when somebody was faster, and keeps the choices that still fit', async () => {

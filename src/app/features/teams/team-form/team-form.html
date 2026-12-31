@@ -1,4 +1,4 @@
-<app-modal [heading]="t().teams.add" (dismissed)="close()">
+<app-modal [heading]="team() ? t().teams.edit : t().teams.add" (dismissed)="close()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
@@ -21,7 +21,7 @@
         }
       </div>
     </div>
-    <span class="field-hint">{{ t().teams.nameHint }}</span>
+    @if (!team()) { <span class="field-hint">{{ t().teams.nameHint }}</span> }
 
     <div class="field">
       <label for="description">{{ t().teams.description }} <span class="optional">{{ t().common.optional }}</span></label>
@@ -35,7 +35,7 @@
     <div class="form-actions">
       <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
       <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().teams.add }} }
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ team() ? t().common.saveChanges : t().teams.add }} }
       </button>
     </div>
   </form>

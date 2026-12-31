@@ -1,3 +1,12 @@
+/* The buttons go under a long name when there is no room next to it. */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
 .description {
   max-width: 75ch;
   margin-top: 10px;
@@ -27,6 +36,23 @@
   content: ' ✓' / '';
   color: var(--green-ink);
   font-weight: 700;
+}
+
+.closed {
+  max-width: 75ch;
+  margin-top: 20px;
+}
+
+.reason {
+  white-space: pre-line;
+}
+
+.first-another {
+  max-width: 240px;
+  padding: 6px 12px;
+  color: var(--text-2);
+  text-align: start;
+  white-space: normal;
 }
 
 .missing {

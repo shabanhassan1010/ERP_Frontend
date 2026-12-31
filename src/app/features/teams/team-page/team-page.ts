@@ -4,18 +4,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, Observable, Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
-import { language, serverText, texts } from '../../../core/i18n/language';
+import { dateText, language, serverText, texts } from '../../../core/i18n/language';
 import { ApiResponse } from '../../../core/models/api-response.model';
 import { TeamDetails, TeamMember } from '../../../core/models/team.model';
 import { ConfirmService } from '../../../core/services/confirm.service';
 import { TeamService } from '../../../core/services/team.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { RowMenu } from '../../../shared/components/row-menu/row-menu';
 import { AddPeople } from '../add-people/add-people';
+import { CloseTeam } from '../close-team/close-team';
+import { TeamForm } from '../team-form/team-form';
 
-// One team and its people. A new team gets its next steps here: people, the Key Person, activate.
+// One team and its people. A new or closed team gets its next steps here: people, the Key Person, activate.
 @Component({
   selector: 'app-team-page',
-  imports: [AddPeople, RouterLink],
+  imports: [AddPeople, CloseTeam, RouterLink, RowMenu, TeamForm],
   templateUrl: './team-page.html',
   styleUrl: './team-page.css',
 })
@@ -26,10 +29,11 @@ export class TeamPage {
   private route = inject(ActivatedRoute);
 
   readonly t = texts;
+  readonly dateText = dateText;
 
   team = signal<TeamDetails | null>(null);
   errorMessage = signal('');
-  addingPeople = signal(false);
+  dialog = signal<'people' | 'edit' | 'close' | null>(null);
   saving = signal(false); // one change at a time
 
   // Both names, the one in the language of the screen first.
@@ -60,7 +64,7 @@ export class TeamPage {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (this.team()?.teamId !== id) {
       this.team.set(null);
-      this.addingPeople.set(false);
+      this.dialog.set(null);
     }
 
     this.request?.unsubscribe();
@@ -69,7 +73,7 @@ export class TeamPage {
       next: (team) => this.team.set(team),
       error: (error: HttpErrorResponse) => {
         this.team.set(null);
-        this.addingPeople.set(false);
+        this.dialog.set(null);
         this.errorMessage.set(errorText(error));
       },
     });
@@ -90,13 +94,28 @@ export class TeamPage {
     this.save(team, this.teamService.setKeyPerson(team.teamId, member.employeeId));
   }
 
+  // They stay in the department, and can be added again.
+  async remove(member: TeamMember): Promise<void> {
+    const team = this.team()!;
+    const t = texts().teams;
+    const sure = await this.confirm.ask({
+      title: t.removeTitle(member.nameEn),
+      message: t.removeText,
+      confirmText: t.remove,
+      cancelText: t.keepInTeam,
+      danger: true,
+    });
+    if (sure) this.save(team, this.teamService.removeMember(team.teamId, member.employeeId));
+  }
+
   activate(): void {
     const team = this.team()!;
     this.save(team, this.teamService.activate(team.teamId));
   }
 
-  onPeopleAdded(team: TeamDetails): void {
-    this.addingPeople.set(false);
+  // After each of the three dialogs.
+  onSaved(team: TeamDetails): void {
+    this.dialog.set(null);
     this.show(team);
   }
 

@@ -73,6 +73,8 @@ export const API = {
     possibleMembers: (id: number) => `${base}/teams/${id}/possible-members`,
     members:         (id: number) => `${base}/teams/${id}/members`,
     keyPerson:       (id: number) => `${base}/teams/${id}/key-person`,
+    removeMember:    (id: number, employeeId: number) => `${base}/teams/${id}/members/${employeeId}/remove`,
     activate:        (id: number) => `${base}/teams/${id}/activate`,
+    deactivate:      (id: number) => `${base}/teams/${id}/deactivate`,
   },
 };

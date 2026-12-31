@@ -3,7 +3,7 @@ export interface UserNotification {
   id: number;
   // NEW_EMPLOYEE, NEEDS_LOGIN, WELCOME, POSITION_CHANGED, NEW_REPORT, MANAGER_CHANGED,
   // TRANSFERRED, COMPANY_OWNER or LOGIN_STILL_DISABLED today.
-  // Teams: TEAM_MEMBER_ADDED, KEY_PERSON_CHANGED or KEY_PERSON_MISSING.
+  // Teams: TEAM_MEMBER_ADDED, TEAM_MEMBER_REMOVED, TEAM_DEACTIVATED, KEY_PERSON_CHANGED or KEY_PERSON_MISSING.
   // A later one still shows its title and body.
   type: string;
   title: string;

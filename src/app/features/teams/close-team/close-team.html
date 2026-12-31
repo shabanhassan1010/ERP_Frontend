@@ -1,0 +1,25 @@
+<app-modal [heading]="t().teams.closeTitle(nameOf(team()))" (dismissed)="close()">
+  <form class="form" (submit)="$event.preventDefault(); submit()">
+    <app-form-error [message]="errorMessage()" />
+
+    <p class="notice">{{ t().teams.closeText }}</p>
+
+    <div class="field">
+      <label for="reason">{{ t().teams.reason }}</label>
+      <textarea id="reason" class="input" dir="auto" [formControl]="reason"
+                [class.invalid]="reason.touched && reason.invalid"></textarea>
+      @if (reason.touched && reason.invalid) {
+        <span class="field-error">{{ reason.hasError('maxlength') ? t().teams.descriptionInvalid(500) : t().teams.reasonMissing }}</span>
+      } @else {
+        <span class="field-hint">{{ t().teams.reasonHint }}</span>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
+      <button type="submit" class="btn btn-danger" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().teams.close }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

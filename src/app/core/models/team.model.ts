@@ -11,7 +11,8 @@ export interface Team {
   companyName: string;
   departmentId: number;
   departmentName: string;
-  isActive: boolean; // a new team is not active until somebody activates it
+  isActive: boolean;
+  deactivatedAt: string | null; // not active: null = a new team, a date = a closed one
   keyPersonEmployeeId: number | null; // null = nobody. An active team loses its Key Person when they leave the department
   keyPersonName: string | null;
   memberCount: number; // with the Key Person
@@ -27,6 +28,8 @@ export interface TeamMember {
 }
 
 export interface TeamDetails extends Team {
+  deactivatedByName: string | null;
+  deactivationReason: string | null; // only for those who can edit the team, so HR gets null
   members: TeamMember[]; // the Key Person first
 }
 
@@ -39,8 +42,8 @@ export interface PossibleMember {
   positionLevel: PositionLevel;
 }
 
-// No departmentId: the team belongs to the department of the person who makes it.
-export interface CreateTeamRequest {
+// For a new team and for an edit. No departmentId: a team belongs to the department of the person who makes it, and stays there.
+export interface TeamRequest {
   nameEn: string;
   nameAr: string | null;
   description: string | null;
