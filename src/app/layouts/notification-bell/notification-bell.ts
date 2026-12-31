@@ -75,7 +75,7 @@ export class NotificationBell {
       )
       .subscribe((count) => {
         const changed = count !== this.unread();
-        // A new message can be "Your job title has changed", and then the person has other pages now.
+        // A new message can be "Your job title has changed" or "You joined a team", and then the person has other pages now.
         // The first number is not news: the pages were loaded a moment ago.
         if (this.hasCount && count > this.unread()) this.auth.loadAccess(true).subscribe({ error: () => {} });
         this.hasCount = true;
@@ -175,8 +175,8 @@ export class NotificationBell {
     if (!path) return;
 
     this.close();
-    // A team has its own page. It may be open already, so the navigation must also run for the same address.
-    if (item.type === 'KEY_PERSON_MISSING' && item.recordId) {
+    // Every message with the page Teams is about one team, and that has its own page. It may be open already, so the navigation must also run for the same address.
+    if (item.pageKey === 'teams' && item.recordId) {
       this.router.navigate([path, item.recordId], { onSameUrlNavigation: 'reload' });
       return;
     }

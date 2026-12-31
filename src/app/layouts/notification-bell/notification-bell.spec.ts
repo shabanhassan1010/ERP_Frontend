@@ -193,11 +193,11 @@ describe('the bell', () => {
     expect(navigate).toHaveBeenCalledWith(['/users'], { queryParams: { loginOf: 20 } });
   });
 
-  it('opens the team that lost its Key Person, also when that page is open already', () => {
+  it.each(['KEY_PERSON_MISSING', 'KEY_PERSON_CHANGED', 'TEAM_MEMBER_ADDED'])('opens the team of %s, also when that page is open already', (type) => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     vi.spyOn(auth, 'can').mockReturnValue(true);
     const read = { readAt: '2026-12-29T11:00:00Z' };
-    open(0, list([message(1, { type: 'KEY_PERSON_MISSING', pageKey: 'teams', recordId: 7, ...read })]));
+    open(0, list([message(1, { type, pageKey: 'teams', recordId: 7, ...read })]));
     click(rows()[0]);
     expect(navigate).toHaveBeenCalledWith(['/teams', 7], { onSameUrlNavigation: 'reload' });
   });

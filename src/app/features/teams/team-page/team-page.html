@@ -28,7 +28,6 @@
     @if (team.deactivatedAt) {
       <div class="closed">
         <p>{{ t().teams.closedOn(dateText(team.deactivatedAt), team.deactivatedByName) }}</p>
-        <!-- HR gets no reason, and nothing is in its place. -->
         @if (team.deactivationReason) {
           <p class="reason"><span class="muted">{{ t().teams.reason }}:</span>&ngsp;<bdi>{{ team.deactivationReason }}</bdi></p>
         }

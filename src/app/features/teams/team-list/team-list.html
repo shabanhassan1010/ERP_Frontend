@@ -3,46 +3,23 @@
     <h1>{{ t().teams.title }}</h1>
     @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
     <span class="spacer"></span>
-    @if (canAdd()) {
+    @if (leads()) {
       <button type="button" class="btn btn-main" (click)="adding.set(true)">{{ t().teams.add }}</button>
-    } @else {
+    } @else if (leads() === false) {
       <span class="muted">{{ t().teams.onlyLeads }}</span>
     }
   </div>
 
   <app-list-filters [searchLabel]="t().list.searchName" [filters]="filters()"
                     [statusLabels]="[t().list.anyStatus, t().common.active, t().teams.notActive]"
-                    (filtersChange)="patchFilters($event)">
-    @if (seesAll()) {
-      <select class="input filter" [attr.aria-label]="t().common.department" [value]="filters().departmentId"
-              (change)="patchFilters({ departmentId: $any($event.target).value })">
-        <option value="">{{ t().list.allDepartments }}</option>
-        @for (company of companies(); track $index) {
-          <optgroup [label]="company.name">
-            @for (department of company.departments; track department.departmentId) {
-              <option [value]="department.departmentId">{{ nameOf(department) }}</option>
-            }
-          </optgroup>
-        }
-      </select>
-    }
-  </app-list-filters>
-
-  <!-- Not together with the error of the list: that one has the same reason and the same button. -->
-  @if (filterError() && !errorMessage()) {
-    <div class="notice notice-error row" role="alert">
-      <span>{{ t().list.filtersFailed(filterError()) }}</span>
-      <span class="spacer"></span>
-      <button type="button" class="btn btn-small" (click)="loadFilterChoices()">{{ t().common.tryAgain }}</button>
-    </div>
-  }
+                    (filtersChange)="patchFilters($event)" />
 
   <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
   @if (errorMessage()) {
     <div class="state" role="alert">
       <h2>{{ t().teams.loadFailed }}</h2>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="btn" (click)="load(); loadFilterChoices()">{{ t().common.tryAgain }}</button>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
     </div>
   } @else if (loading() && items().length === 0) {
     <div class="state muted"><span class="spinner"></span> <span>{{ t().teams.loading }}</span></div>
@@ -54,7 +31,7 @@
         <button type="button" class="btn" (click)="clearFilters()">{{ t().list.clearFilters }}</button>
       } @else {
         <h2>{{ t().teams.empty }}</h2>
-        @if (canAdd()) { <p>{{ t().teams.emptyText }}</p> }
+        @if (leads()) { <p>{{ t().teams.emptyText }}</p> }
       }
     </div>
   } @else {
@@ -63,7 +40,6 @@
         <thead>
           <tr>
             <th>{{ t().common.name }}</th>
-            @if (seesAll()) { <th>{{ t().common.department }}</th> }
             <th>{{ t().teams.keyPerson }}</th>
             <th>{{ t().teams.people }}</th>
             <th>{{ t().common.status }}</th>
@@ -73,12 +49,6 @@
           @for (team of items(); track team.teamId) {
             <tr [class.off]="!team.isActive">
               <td><a class="name-link" [routerLink]="['/teams', team.teamId]"><app-names [of]="team" /></a></td>
-              @if (seesAll()) {
-                <td>
-                  <span dir="auto">{{ team.departmentName }}</span>
-                  <span class="second" dir="auto">{{ team.companyName }}</span>
-                </td>
-              }
               <td>
                 @if (team.keyPersonName) {
                   <bdi>{{ team.keyPersonName }}</bdi>
