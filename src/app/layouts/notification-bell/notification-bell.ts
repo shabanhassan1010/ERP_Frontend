@@ -175,6 +175,11 @@ export class NotificationBell {
     if (!path) return;
 
     this.close();
+    // A team has its own page. It may be open already, so the navigation must also run for the same address.
+    if (item.type === 'KEY_PERSON_MISSING' && item.recordId) {
+      this.router.navigate([path, item.recordId], { onSameUrlNavigation: 'reload' });
+      return;
+    }
     this.router.navigate([path], { queryParams: this.recordOf(item) });
   }
 

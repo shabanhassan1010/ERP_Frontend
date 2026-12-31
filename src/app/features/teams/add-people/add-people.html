@@ -1,0 +1,56 @@
+<app-modal [heading]="t().teams.addPeople" (dismissed)="close()">
+  <form class="form" (submit)="$event.preventDefault(); submit()">
+    <app-form-error [message]="errorMessage()" />
+
+    @if (loadError()) {
+      <div role="alert">
+        <p class="field-error">{{ t().teams.peopleFailed(loadError()) }}</p>
+        <button type="button" class="btn btn-small" style="margin-top:10px" (click)="load()">{{ t().common.tryAgain }}</button>
+      </div>
+    } @else if (loading() && people().length === 0) {
+      <p class="muted">{{ t().teams.loadingPeople }}</p>
+    } @else if (people().length === 0) {
+      <p class="muted">{{ t().teams.nobodyLeft }}</p>
+    } @else {
+      <fieldset class="field" [disabled]="submitting()" [attr.aria-describedby]="submitted() && mistake() ? 'people-error' : null">
+        <legend class="field-label">{{ t().teams.whoCanJoin }}</legend>
+
+        <!-- Enter searches nothing new here, and must not send the form around it. -->
+        <input class="input" type="search" dir="auto" autocomplete="off"
+               [placeholder]="t().teams.searchPeople" [attr.aria-label]="t().teams.searchPeople"
+               (input)="search.set($any($event.target).value)" (keydown.enter)="$event.preventDefault()">
+
+        <div class="people" [attr.aria-busy]="loading()">
+          @for (person of shown(); track person.employeeId) {
+            <label class="person">
+              <input type="checkbox" [value]="person.employeeId" [checked]="chosen().has(person.employeeId)"
+                     (change)="toggle(person.employeeId)">
+              <span>
+                <bdi>{{ person.nameEn }}</bdi>
+                <span class="second">
+                  <bdi>{{ person.employeeCode }}</bdi>{{ t().comma }}<bdi>{{ person.jobTitleName }}</bdi>@if (person.positionLevel === 'Supervisor') {{{ t().comma }}{{ t().positions.Supervisor }}}
+                </span>
+              </span>
+            </label>
+          } @empty {
+            <p class="muted" role="status">{{ t().teams.noMatch }}</p>
+          }
+        </div>
+
+        @if (submitted() && mistake()) {
+          <span id="people-error" class="field-error" role="alert">{{ mistake() }}</span>
+        } @else if (chosen().size) {
+          <!-- A choice can be hidden by the search, so the number is always here. -->
+          <span class="field-hint">{{ t().teams.chosen(chosen().size) }}</span>
+        }
+      </fieldset>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || people().length === 0">
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().teams.addPeople }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

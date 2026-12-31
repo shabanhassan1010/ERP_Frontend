@@ -1,0 +1,99 @@
+<div class="wrap content">
+  <p style="margin-bottom:8px"><a routerLink="/teams">{{ t().teams.back }}</a></p>
+
+  @if (errorMessage()) {
+    <h1>{{ t().titles.team }}</h1>
+    <div class="state" role="alert" style="margin-top:16px">
+      <h2>{{ t().teams.openFailed }}</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
+    </div>
+  } @else if (team(); as team) {
+    <h1><bdi>{{ names()[0] }}</bdi></h1>
+    @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
+    <p class="muted">
+      <bdi>{{ team.departmentName }}</bdi>{{ t().comma }}<bdi>{{ team.companyName }}</bdi>{{ t().comma }}{{ team.isActive ? t().common.active : t().teams.notActive }}
+    </p>
+    @if (team.description) { <p class="description"><bdi>{{ team.description }}</bdi></p> }
+
+    @if (!team.isActive && team.canEdit) {
+      <section class="notice steps" [attr.aria-label]="t().teams.notActiveYet">
+        <h2>{{ t().teams.notActiveYet }}</h2>
+        <ol>
+          <li [class.ready]="team.memberCount > 0">
+            {{ t().teams.stepPeople }}
+            @if (team.memberCount > 0) { <span class="visually-hidden">{{ t().teams.stepDone }}</span> }
+          </li>
+          <li [class.ready]="team.keyPersonEmployeeId">
+            {{ t().teams.stepKeyPerson }}
+            @if (team.keyPersonEmployeeId) { <span class="visually-hidden">{{ t().teams.stepDone }}</span> }
+          </li>
+          <li>{{ t().teams.stepActivate }}</li>
+        </ol>
+        <button type="button" class="btn btn-main" [disabled]="!team.keyPersonEmployeeId || saving()"
+                (click)="activate()">{{ t().teams.activate }}</button>
+      </section>
+    } @else if (team.isActive && !team.keyPersonEmployeeId) {
+      <p class="missing">
+        <span class="attention">{{ t().teams.noKeyPerson }}</span>
+        @if (team.canEdit) { {{ team.memberCount ? t().teams.chooseBelow : t().teams.addFirst }} }
+      </p>
+    }
+
+    <div class="page-head people-head">
+      <h2>{{ t().teams.people }}</h2>
+      @if (team.memberCount) { <span class="muted">{{ team.memberCount }}</span> }
+      <span class="spacer"></span>
+      @if (team.canEdit) {
+        <button type="button" class="btn" [class.btn-main]="!team.memberCount" (click)="addingPeople.set(true)">{{ t().teams.addPeople }}</button>
+      } @else {
+        <span class="muted">{{ t().teams.onlyLeads }}</span>
+      }
+    </div>
+
+    @if (team.members.length) {
+      <div class="table-wrap">
+        <table class="table" [attr.aria-label]="t().teams.people">
+          <thead>
+            <tr>
+              <th>{{ t().common.name }}</th>
+              <th>{{ t().common.jobTitle }}</th>
+              <th>{{ t().teams.inTheTeam }}</th>
+              @if (team.canEdit) { <th><span class="visually-hidden">{{ t().common.actions }}</span></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of team.members; track member.employeeId) {
+              <tr>
+                <td>
+                  <span class="main" dir="auto">{{ member.nameEn }}</span>
+                  <span class="second">{{ member.employeeCode }}</span>
+                </td>
+                <td><span dir="auto">{{ member.jobTitleName }}</span></td>
+                <td [class.main]="member.isKeyPerson">{{ member.isKeyPerson ? t().teams.keyPerson : t().teams.member }}</td>
+                @if (team.canEdit) {
+                  <td class="actions">
+                    @if (!member.isKeyPerson) {
+                      <button type="button" class="btn btn-small" [disabled]="saving()"
+                              [attr.aria-label]="t().teams.makeKeyPersonOf(member.nameEn)"
+                              (click)="makeKeyPerson(member)">{{ t().teams.makeKeyPerson }}</button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="state"><h3>{{ t().teams.nobody }}</h3></div>
+    }
+
+    @if (addingPeople()) {
+      <app-add-people [team]="team" (added)="onPeopleAdded($event)" (outdated)="load()" (closed)="addingPeople.set(false)" />
+    }
+  } @else {
+    <h1>{{ t().titles.team }}</h1>
+    <div class="state muted" style="margin-top:16px"><span class="spinner"></span> <span>{{ t().teams.loadingOne }}</span></div>
+  }
+</div>

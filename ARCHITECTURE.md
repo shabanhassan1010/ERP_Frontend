@@ -53,6 +53,7 @@ the same thing, move it to `core` or `shared`.
 | Dashboard (`dashboard`): the numbers of each person, and the people of one department | `features/dashboard` | `GET /dashboard`, `GET /dashboard/departments/{id}` |
 | Profile: the login roles, the position, and the link to change the password | `features/profile` | `GET /me/profile`, each time it opens. The roles are in the access token |
 | People (`people`): five tabs, each with a list and a form dialog | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
+| Teams (`teams`): the list, and the page of one team | `features/teams` | `/teams` |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. The backend can also change the
@@ -211,6 +212,13 @@ keeps the message and emits `outdated`. The list loads again, and an open dialog
 
 `manager-field` ("Reports to") and `report-choices` (a manager for each person under them) are shared by these dialogs and
 Change position. The message above the list (`done`) is one for all five changes.
+
+**Teams** (`features/teams`): the manager and the supervisors of a department make its teams, and HR only looks. `canEdit` of each team
+draws the buttons. "Add team" has no team yet, so for HR people the list asks `GET /me/profile` if they lead a department themselves.
+The form only makes the team; its page shows the next steps: people, the Key Person, activate. An active team can lose its Key Person,
+and then the page says so and a member is chosen in the same table. `KEY_PERSON_MISSING` in the bell opens `/teams/<id>`, also when that page is
+open already: then the page loads again. After a 404, 409 or 422 the team loads again, because somebody was faster. There is no rename, no deactivate
+and no "remove from the team" until the backend has them.
 
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
@@ -381,6 +389,18 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `GET /employees/{id}/returning` | none | `{ leftOn, positionLevel, possibleManagers, waitingEmployees }`. 422: the department has a manager, or the department or job title is not active |
 | `POST /employees/{id}/activate` | `{ returnedOn, managerEmployeeId }` | `{ employee, movedEmployees }` |
 | `POST .../{id}/activate`, `.../{id}/deactivate` of the other four lists | none | the row |
+
+- `GET /teams` takes `search`, `isActive`, `departmentId`, `page` and `pageSize`. From `TeamsController.cs` on `feature/0022-teams`:
+
+| Request | Body | Success |
+|---|---|---|
+| `GET /teams` | none | `PagedResult<Team>`. 403 for people who don't lead a department and are not HR |
+| `GET /teams/{id}` | none | `TeamDetails`, with `members`. 404: not there, or not for this person |
+| `GET /teams/{id}/possible-members` | none | `PossibleMember[]` |
+| `POST /teams` | `{ nameEn, nameAr, description }` | `TeamDetails`, not active. 409: an active team of the department has the name |
+| `POST /teams/{id}/members` | `{ employeeIds }`, at most 100 | `TeamDetails`. 409: in the team already. 422: does not fit |
+| `PUT /teams/{id}/key-person` | `{ employeeId }`: a member | `TeamDetails`. 422: not a member |
+| `POST /teams/{id}/activate` | none | `TeamDetails`. 409: the name is taken. 422: no Key Person |
 
 - Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
 - A branch and a department never move to another company, so their PUT has no `companyId`.

@@ -150,6 +150,28 @@ const SENTENCES: Record<string, string> = {
   "You can't disable your own login.": 'لا يمكنك إيقاف حسابك أنت.',
   'This employee is not active any more, so the login stays disabled.': 'لم يعد هذا الموظف نشطًا، لذلك يظل الحساب موقوفًا.',
 
+  // Teams
+  'Team added.': 'تمت إضافة الفريق.',
+  'Members added.': 'تمت إضافة الأعضاء.',
+  'Key Person saved.': 'تم حفظ مسؤول الفريق.',
+  'Team activated.': 'تم تفعيل الفريق.',
+  'This team does not exist.': 'هذا الفريق غير موجود.',
+  'Enter the name.': 'اكتب الاسم.',
+  'Choose at least one person.': 'اختر شخصًا واحدًا على الأقل.',
+  'Add at most 100 people at a time.': 'أضف 100 شخص على الأكثر في المرة الواحدة.',
+  'Choose the Key Person.': 'اختر مسؤول الفريق.',
+  'Choose the Key Person first. They get the tickets of the team and give them out.':
+    'اختر مسؤول الفريق أولًا. تصل إليه تذاكر الفريق ويوزعها.',
+  'The Key Person must be a member of the team. Add this person first.':
+    'يجب أن يكون مسؤول الفريق عضوًا فيه. أضف هذا الشخص أولًا.',
+  'One of these people is in the team already. Open the team again.': 'أحد هؤلاء موجود في الفريق بالفعل. افتح الفريق مرة أخرى.',
+  "A member must be an active employee or supervisor of the same department. The manager can't be in a team.":
+    'يجب أن يكون العضو موظفًا أو مشرفًا نشطًا في نفس القسم. لا يمكن أن يكون المدير في فريق.',
+  'Only HR, and the manager and supervisors of a department, can see the teams.':
+    'الفرق تظهر فقط للموارد البشرية ولمدير القسم ومشرفيه.',
+  'Only the manager and the supervisors of the department can change its teams.': 'مدير القسم ومشرفوه فقط يعدّلون فرقه.',
+  'Only the manager and the supervisors of a department can make a team.': 'مدير القسم ومشرفوه فقط ينشئون فريقًا.',
+
   // The bell
   'This notification does not exist.': 'هذا الإشعار غير موجود.',
   'New employee needs a login': 'موظف جديد يحتاج إلى حساب',
@@ -160,6 +182,9 @@ const SENTENCES: Record<string, string> = {
   'You work in another department now': 'أصبحت تعمل في قسم آخر',
   'Somebody new reports to you': 'موظف جديد أصبح تابعًا لك',
   'You have a new manager': 'أصبح لك مدير جديد',
+  'You joined a team': 'انضممت إلى فريق',
+  'You get the tickets of the team and give them out.': 'تصل إليك تذاكر الفريق وتوزعها.',
+  'You stay in the team as a member.': 'تبقى عضوًا في الفريق.',
 };
 
 const POSITIONS: Record<string, string> = { Owner: 'مالك', Manager: 'مدير', Supervisor: 'مشرف', Employee: 'موظف' };
@@ -204,6 +229,11 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^Your code is (.+)\. The dashboard shows the whole company\.$/, (code) => `كودك ${n(code)}. لوحة المتابعة تعرض الشركة كلها.`],
   [/^You report to (.+) now\.$/, (manager) => `مديرك المباشر الآن ${n(manager)}.`],
   [/^(.+)\. The login is still disabled\.$/, (who) => `${n(who)}. ما زال الحساب موقوفًا.`],
+  [/^This department already has an active team with the name (.+)\.$/, (name) => `يوجد في هذا القسم فريق نشط باسم ${n(name)}.`],
+  [/^You are the Key Person of (.+)$/, (team) => `أصبحت مسؤول فريق ${n(team)}`],
+  [/^You are not the Key Person of (.+) any more$/, (team) => `لم تعد مسؤول فريق ${n(team)}`],
+  [/^(.+) has no Key Person$/, (team) => `فريق ${n(team)} بلا مسؤول`],
+  [/^(.+) is not in the team any more\. Choose another Key Person\.$/, (name) => `لم يعد ${n(name)} في الفريق. اختر مسؤولًا آخر.`],
 ];
 
 export function toArabic(message: string): string {
