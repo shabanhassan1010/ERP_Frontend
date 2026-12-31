@@ -1,8 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { errorText } from '../../../core/http-error';
-import { dateText, nameOf, serverText, texts } from '../../../core/i18n/language';
-import { ChangedOwner, Company } from '../../../core/models/company.model';
+import { nameOf, serverText, texts } from '../../../core/i18n/language';
+import { Company } from '../../../core/models/company.model';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../../core/models/paged-result.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { CompanyService } from '../../../core/services/company.service';
@@ -11,14 +11,12 @@ import { ToastService } from '../../../core/services/toast.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Names } from '../../../shared/components/names/names';
 import { Pager } from '../../../shared/components/pager/pager';
-import { RichText } from '../../../shared/components/rich-text/rich-text';
 import { RowMenu } from '../../../shared/components/row-menu/row-menu';
-import { ChangeOwner } from '../change-owner/change-owner';
 import { CompanyForm } from '../company-form/company-form';
 
 @Component({
   selector: 'app-company-list',
-  imports: [ChangeOwner, CompanyForm, ListFiltersBar, Names, Pager, RichText, RowMenu],
+  imports: [CompanyForm, ListFiltersBar, Names, Pager, RowMenu],
   templateUrl: './company-list.html',
 })
 export class CompanyList implements OnInit {
@@ -30,7 +28,6 @@ export class CompanyList implements OnInit {
 
   readonly t = texts;
   readonly nameOf = nameOf;
-  readonly dateText = dateText;
 
   filters = signal<ListFilters>({ ...DEFAULT_LIST_FILTERS });
   items = signal<Company[]>([]);
@@ -40,9 +37,6 @@ export class CompanyList implements OnInit {
 
   // The form dialog: 'new', the row to edit, or null = closed.
   editing = signal<Company | 'new' | null>(null);
-  changingOwner = signal<Company | null>(null);
-  // What HR has just done. It stays until HR closes it: a toast is gone before somebody has read the names.
-  ownerChanged = signal<ChangedOwner | null>(null);
   // The row whose status is being changed, so its button can't be pressed twice.
   busyId = signal<number | null>(null);
 
@@ -97,12 +91,6 @@ export class CompanyList implements OnInit {
   onSaved(): void {
     this.editing.set(null);
     this.load();
-  }
-
-  // The rows stay the same: they don't show the owner.
-  onOwnerChanged(result: ChangedOwner): void {
-    this.changingOwner.set(null);
-    this.ownerChanged.set(result);
   }
 
   async setActive(company: Company, isActive: boolean): Promise<void> {

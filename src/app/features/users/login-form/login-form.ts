@@ -8,7 +8,7 @@ import { ConfirmService } from '../../../core/services/confirm.service';
 import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
 import { Modal } from '../../../shared/components/modal/modal';
-import { EmployeePicker } from '../../../shared/components/employee-picker/employee-picker';
+import { EmployeePicker } from '../employee-picker/employee-picker';
 import { PasswordField, passwordRules } from '../password-field/password-field';
 
 // One dialog for both kinds of login: of an employee (with the choice of the employee),

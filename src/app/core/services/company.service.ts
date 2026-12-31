@@ -5,7 +5,7 @@ import { API } from '../api/api-endpoints';
 import { listParams } from '../api/list-params';
 import { shownOnPage } from '../interceptors/shown-on-page';
 import { ApiResponse } from '../models/api-response.model';
-import { ChangedOwner, ChangeOwnerRequest, Company, OwnerChange, SaveCompanyRequest } from '../models/company.model';
+import { Company, SaveCompanyRequest } from '../models/company.model';
 import { ListFilters, PagedResult } from '../models/paged-result.model';
 
 @Injectable({ providedIn: 'root' })
@@ -31,19 +31,5 @@ export class CompanyService {
   setActive(id: number, isActive: boolean): Observable<ApiResponse<Company>> {
     const url = isActive ? API.companies.activate(id) : API.companies.deactivate(id);
     return this.http.post<ApiResponse<Company>>(url, null);
-  }
-
-  // What would happen with this employee as the owner? It saves nothing. 422 when a rule forbids it.
-  getOwnerChange(id: number, employeeId: number): Observable<OwnerChange> {
-    return this.http
-      .get<ApiResponse<OwnerChange>>(API.companies.ownerChange(id), { params: listParams({ employeeId }), ...shownOnPage() })
-      .pipe(map((response) => response.data));
-  }
-
-  // The old owner leaves the company, and their login is disabled at the same moment.
-  changeOwner(id: number, request: ChangeOwnerRequest): Observable<ChangedOwner> {
-    return this.http
-      .put<ApiResponse<ChangedOwner>>(API.companies.owner(id), request, shownOnPage())
-      .pipe(map((response) => response.data));
   }
 }
