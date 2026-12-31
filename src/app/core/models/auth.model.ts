@@ -8,7 +8,7 @@ export const roleNames = (roles: UserRole[]): string =>
   roles.map((role) => texts().roles[role] ?? role).join(texts().comma);
 
 // The fixed page names of the backend (PageKeys.cs). Copy a new one from there, never invent one.
-export type PageKey = 'profile' | 'dashboard' | 'tickets' | 'people' | 'users' | 'work-domains';
+export type PageKey = 'profile' | 'dashboard' | 'tickets' | 'people' | 'teams' | 'users' | 'work-domains';
 
 // The answer of GET /me/access: who is signed in, and which pages they may open.
 // `pages` can have a page that has no screen yet. The menu shows only the built ones.

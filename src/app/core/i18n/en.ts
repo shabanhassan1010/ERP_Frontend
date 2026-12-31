@@ -49,7 +49,7 @@ export const en = {
     darkMode: 'Dark mode',
   },
 
-  menu: { label: 'Main menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', users: 'Logins' },
+  menu: { label: 'Main menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', users: 'Logins' },
 
   // The browser tab. " - ERP" comes after it.
   titles: {
@@ -63,6 +63,8 @@ export const en = {
     departments: 'Departments',
     jobTitles: 'Job titles',
     employees: 'Employees',
+    teams: 'Teams',
+    team: 'Team',
     users: 'Logins',
     forbidden: 'No access',
     notFound: 'Page not found',
@@ -300,6 +302,61 @@ export const en = {
     chooseCompanyFirst: 'Choose a company to see its branches.',
     deactivateText:
       "New work can't go to this department any more. Nothing is deleted, and you can activate it again later.",
+  },
+
+  // The teams of a department. The Key Person gets the tickets of the team and gives them out.
+  teams: {
+    title: 'Teams',
+    add: 'Add team',
+    onlyLeads: 'Only the manager and supervisors of a department change its teams.',
+    loadFailed: "Couldn't load the teams",
+    loading: 'Loading teams…',
+    notFound: 'No teams found',
+    empty: 'No teams yet',
+    emptyText: 'A team is a group of people in your department. It gets tickets, and its Key Person gives them out.',
+    keyPerson: 'Key Person',
+    noKeyPerson: 'No Key Person',
+    member: 'Member',
+    people: 'People',
+    inTheTeam: 'In the team',
+    notActive: 'Not active',
+
+    // The form.
+    nameHint: "The team belongs to your department. You can't change the name yet, so check it.",
+    description: 'Description',
+    descriptionInvalid: (max: number) => `Keep it to ${max} characters at most.`,
+
+    // The page of one team.
+    back: 'Back to teams',
+    openFailed: "Couldn't open this team",
+    loadingOne: 'Loading the team…',
+    notActiveYet: 'This team is not active yet',
+    stepPeople: 'Add the people of the team.',
+    stepKeyPerson: "Choose the Key Person. They get the team's tickets and give them out.",
+    stepActivate: 'Activate the team.',
+    stepDone: 'Done.',
+    activate: 'Activate team',
+    chooseBelow: 'The team stays active. Choose one of its members below.',
+    addFirst: 'The team stays active. Add people first, then choose one of them.',
+    nobody: 'Nobody is in this team yet.',
+    makeKeyPerson: 'Make Key Person',
+    makeKeyPersonOf: (name: string) => `Make ${n(name)} the Key Person`,
+    replaceTitle: (name: string) => `Make ${n(name)} the Key Person?`,
+    replaceText: (old: string) => `${n(old)} stays in the team as a member. Both get a notification.`,
+    replace: 'Change Key Person',
+    keepKeyPerson: (old: string) => `Keep ${n(old)}`,
+
+    // Add people.
+    addPeople: 'Add people',
+    whoCanJoin: 'Supervisors and employees of the department',
+    searchPeople: 'Search by name, code or job title',
+    loadingPeople: 'Loading the people of the department…',
+    peopleFailed: (reason: string) => `Couldn't load the people. ${reason}`,
+    nobodyLeft: 'Everyone in the department who can join is in the team already.',
+    noMatch: 'Nobody matches this search.',
+    chosen: (count: number) => (count === 1 ? '1 person chosen' : `${count} people chosen`),
+    personMissing: 'Choose at least one person.',
+    tooMany: (max: number) => `Add at most ${max} people at a time.`,
   },
 
   jobTitles: {

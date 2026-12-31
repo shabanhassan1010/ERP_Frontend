@@ -52,6 +52,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/people/people.routes').then((m) => m.peopleRoutes),
       },
       {
+        path: 'teams',
+        canActivate: [pageGuard('teams')],
+        loadChildren: () => import('./features/teams/teams.routes').then((m) => m.teamsRoutes),
+      },
+      {
         path: 'users',
         title: titleOf('users'),
         canActivate: [pageGuard('users')],

@@ -1,0 +1,105 @@
+<div class="wrap content">
+  <div class="page-head">
+    <h1>{{ t().teams.title }}</h1>
+    @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
+    <span class="spacer"></span>
+    @if (canAdd()) {
+      <button type="button" class="btn btn-main" (click)="adding.set(true)">{{ t().teams.add }}</button>
+    } @else {
+      <span class="muted">{{ t().teams.onlyLeads }}</span>
+    }
+  </div>
+
+  <app-list-filters [searchLabel]="t().list.searchName" [filters]="filters()"
+                    [statusLabels]="[t().list.anyStatus, t().common.active, t().teams.notActive]"
+                    (filtersChange)="patchFilters($event)">
+    @if (seesAll()) {
+      <select class="input filter" [attr.aria-label]="t().common.department" [value]="filters().departmentId"
+              (change)="patchFilters({ departmentId: $any($event.target).value })">
+        <option value="">{{ t().list.allDepartments }}</option>
+        @for (company of companies(); track $index) {
+          <optgroup [label]="company.name">
+            @for (department of company.departments; track department.departmentId) {
+              <option [value]="department.departmentId">{{ nameOf(department) }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+    }
+  </app-list-filters>
+
+  <!-- Not together with the error of the list: that one has the same reason and the same button. -->
+  @if (filterError() && !errorMessage()) {
+    <div class="notice notice-error row" role="alert">
+      <span>{{ t().list.filtersFailed(filterError()) }}</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-small" (click)="loadFilterChoices()">{{ t().common.tryAgain }}</button>
+    </div>
+  }
+
+  <!-- error → first loading → empty → data. A later load keeps the old rows, so the page doesn't jump. -->
+  @if (errorMessage()) {
+    <div class="state" role="alert">
+      <h2>{{ t().teams.loadFailed }}</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="load(); loadFilterChoices()">{{ t().common.tryAgain }}</button>
+    </div>
+  } @else if (loading() && items().length === 0) {
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().teams.loading }}</span></div>
+  } @else if (items().length === 0) {
+    <div class="state">
+      @if (hasActiveFilters()) {
+        <h2>{{ t().teams.notFound }}</h2>
+        <p>{{ t().list.checkSpelling }}</p>
+        <button type="button" class="btn" (click)="clearFilters()">{{ t().list.clearFilters }}</button>
+      } @else {
+        <h2>{{ t().teams.empty }}</h2>
+        @if (canAdd()) { <p>{{ t().teams.emptyText }}</p> }
+      }
+    </div>
+  } @else {
+    <div class="table-wrap" [attr.aria-busy]="loading()">
+      <table class="table" [attr.aria-label]="t().teams.title">
+        <thead>
+          <tr>
+            <th>{{ t().common.name }}</th>
+            @if (seesAll()) { <th>{{ t().common.department }}</th> }
+            <th>{{ t().teams.keyPerson }}</th>
+            <th>{{ t().teams.people }}</th>
+            <th>{{ t().common.status }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (team of items(); track team.teamId) {
+            <tr [class.off]="!team.isActive">
+              <td><a [routerLink]="['/teams', team.teamId]"><app-names [of]="team" below /></a></td>
+              @if (seesAll()) {
+                <td>
+                  <span dir="auto">{{ team.departmentName }}</span>
+                  <span class="second" dir="auto">{{ team.companyName }}</span>
+                </td>
+              }
+              <td>
+                @if (team.keyPersonName) {
+                  <bdi>{{ team.keyPersonName }}</bdi>
+                } @else if (team.isActive) {
+                  <span class="attention">{{ t().teams.noKeyPerson }}</span>
+                } @else {
+                  {{ t().none }}
+                }
+              </td>
+              <td>{{ team.memberCount }}</td>
+              <td>{{ team.isActive ? t().common.active : t().teams.notActive }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
+               (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
+  }
+</div>
+
+@if (adding()) {
+  <app-team-form (added)="onAdded($event)" (closed)="adding.set(false)" />
+}

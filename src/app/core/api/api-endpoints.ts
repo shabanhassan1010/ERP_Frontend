@@ -67,4 +67,12 @@ export const API = {
     returning:        (id: number) => `${base}/employees/${id}/returning`,
     activate:         (id: number) => `${base}/employees/${id}/activate`,
   },
+  teams: {
+    all:             `${base}/teams`,
+    one:             (id: number) => `${base}/teams/${id}`,
+    possibleMembers: (id: number) => `${base}/teams/${id}/possible-members`,
+    members:         (id: number) => `${base}/teams/${id}/members`,
+    keyPerson:       (id: number) => `${base}/teams/${id}/key-person`,
+    activate:        (id: number) => `${base}/teams/${id}/activate`,
+  },
 };

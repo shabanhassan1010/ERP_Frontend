@@ -10,5 +10,6 @@ export const MENU: { page: MenuPage; path: string }[] = [
   { page: 'dashboard', path: '/dashboard' },
   { page: 'profile', path: '/profile' },
   { page: 'people', path: '/people' },
+  { page: 'teams', path: '/teams' },
   { page: 'users', path: '/users' },
 ];

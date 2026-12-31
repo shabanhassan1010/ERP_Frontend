@@ -1,0 +1,38 @@
+.description {
+  max-width: 75ch;
+  margin-top: 10px;
+  white-space: pre-line;
+}
+
+.steps {
+  max-width: 640px;
+  margin-top: 20px;
+}
+
+.steps ol {
+  margin: 8px 0 14px;
+  padding-inline-start: 22px;
+  list-style: decimal;
+}
+
+.steps li {
+  padding: 2px 0;
+}
+
+.steps .ready {
+  color: var(--text-2);
+}
+
+.steps .ready::after {
+  content: ' ✓' / '';
+  color: var(--green-ink);
+  font-weight: 700;
+}
+
+.missing {
+  margin-top: 20px;
+}
+
+.people-head {
+  margin: 32px 0 8px;
+}

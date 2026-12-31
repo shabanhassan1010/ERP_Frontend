@@ -131,6 +131,10 @@ describe('the messages of the server', () => {
     );
     expect(shown(serverText('You are the owner of Ak-Group now'))).toBe('أصبحت مالك Ak-Group');
     expect(refused({}, 403)).toBe('ليس لديك صلاحية لهذا.');
+    expect(shown(serverText('You are the Key Person of Tech Support'))).toBe('أصبحت مسؤول فريق Tech Support');
+    expect(shown(serverText('You are not the Key Person of Tech Support any more'))).toBe('لم تعد مسؤول فريق Tech Support');
+    expect(shown(serverText('Tech Support has no Key Person'))).toBe('فريق Tech Support بلا مسؤول');
+    expect(shown(serverText('Tarek is not in the team any more. Choose another Key Person.'))).toBe('لم يعد Tarek في الفريق. اختر مسؤولًا آخر.');
   });
 
   it('show in English when they are new, and are never lost', () => {
