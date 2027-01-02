@@ -59,6 +59,8 @@ export const ar: Texts = {
 
   menu: {
     label: 'القائمة الرئيسية',
+    open: 'فتح القائمة',
+    close: 'إغلاق القائمة',
     dashboard: 'لوحة المتابعة',
     profile: 'الملف الشخصي',
     people: 'الأفراد',

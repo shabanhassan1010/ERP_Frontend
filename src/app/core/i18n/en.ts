@@ -49,7 +49,7 @@ export const en = {
     darkMode: 'Dark mode',
   },
 
-  menu: { label: 'Main menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', users: 'Logins' },
+  menu: { label: 'Main menu', open: 'Open the menu', close: 'Close the menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', users: 'Logins' },
 
   // The browser tab. " - ERP" comes after it.
   titles: {

@@ -82,8 +82,8 @@ describe('pages of each person', () => {
     harness.detectChanges();
   };
 
-  const header = () => harness.routeNativeElement!.querySelector('header')!;
-  const menu = () => [...header().querySelectorAll('nav a')].map((a) => a.textContent);
+  const side = () => harness.routeNativeElement!.querySelector('.side')!;
+  const menu = () => [...side().querySelectorAll('nav a')].map((a) => a.textContent!.trim());
 
   it('opens a page that the person has', async () => {
     signIn();
@@ -101,7 +101,7 @@ describe('pages of each person', () => {
     signIn();
     await open('/profile', access('Nada Ali', ['profile', 'tickets', 'a-later-page']));
     expect(menu()).toEqual(['Profile']);
-    expect(header().textContent).toContain('Nada Ali');
+    expect(side().textContent).toContain('Nada Ali');
   });
 
   it('opens the first page that the server chose, after a sign-in or a reload of /', async () => {

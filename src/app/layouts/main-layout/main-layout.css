@@ -1,183 +1,108 @@
-/* The header on top and the menu at the left are one green frame around the white page. */
+/* The header and the page. The menu beside them is in menu.css. */
+:host.narrow {
+  --menu-width: 92px;
+}
+
 .top {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--green);
-  color: #fff;
-}
-
-.top a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.top :focus-visible {
-  outline-color: var(--buff);
+  margin-inline-start: var(--menu-width);
+  background: var(--ground);
+  --display-hover: var(--green-pale);
 }
 
 .bar {
   position: relative; /* the list of the bell opens under it */
   display: flex;
   align-items: center;
-  gap: 16px;
-  max-width: none;
-  min-height: 56px;
-  padding-inline-start: 24px;
-}
-
-.brand {
-  margin-inline-end: auto;
-  font-weight: 750;
-  font-size: 21px;
-}
-
-.menu {
-  position: fixed;
-  top: 56px;
-  bottom: 0;
-  inset-inline-start: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: var(--menu-width);
-  padding: 12px;
-  overflow-y: auto;
-  background: var(--green);
+  gap: 12px;
+  height: 56px;
+  padding-inline: 12px var(--page-side);
 }
 
 main {
   margin-inline-start: var(--menu-width);
 }
 
-.menu a,
-.menu button {
-  padding: 8px 12px;
+/* A line under the header, only when the page has gone under it. Without this the browser shows no line. */
+@supports (animation-timeline: scroll()) {
+  .top {
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    animation: line linear both;
+    animation-timeline: scroll();
+    animation-range: 0 12px;
+  }
+}
+
+@keyframes line {
+  to {
+    border-color: var(--line);
+  }
+}
+
+.arrow,
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 6px;
-  font-weight: 500;
+  background: none;
+  color: var(--green-ink);
+  cursor: pointer;
 }
 
-.menu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border: 0;
-  background: none;
+.arrow:hover {
+  background: var(--green-pale);
+}
+
+.turned {
+  transform: scaleX(-1);
+}
+
+.brand {
   color: inherit;
-  font: inherit;
-  font-weight: 500;
-  text-align: start;
-  cursor: pointer;
+  font-weight: 750;
+  font-size: 21px;
+  text-decoration: none;
 }
 
-.menu button[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-
-.menu a:hover,
-.menu a.active,
-.menu button:hover,
-.menu button.active {
-  background: var(--green-dark);
-}
-
-/* The lists of People: a step in from the page they belong to. */
-.lists {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 4px;
-  padding-inline-start: 12px;
-}
-
-.lists a {
-  padding-block: 6px;
-}
-
-.person {
-  max-width: 30ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sign-out {
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  color: #cfe0d8;
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.sign-out:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
+/* ---------- a small screen: a green header, and the menu over the page ---------- */
 @media (max-width: 900px) {
-  .bar {
-    flex-wrap: wrap;
-    gap: 2px 12px;
-    padding-block: 8px;
-    padding-inline-start: var(--page-side);
+  :host {
+    --menu-width: 0px;
   }
 
-  /* No room at the side: the menu is a row under the name. */
-  .menu {
-    position: static;
-    order: 1;
-    flex-flow: row wrap;
-    flex-basis: 100%;
-    margin-inline-start: -12px;
-    padding: 0;
-  }
-
-  /* The open lists are one more row, which slides sideways when it is too long. */
-  .lists {
-    order: 1;
-    flex-flow: row;
-    flex-basis: 100%;
-    min-width: 0;
+  .top {
     margin-bottom: 0;
-    padding: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+    border: 0;
+    background: var(--green);
+    color: #fff;
+    animation: none;
+    --focus: var(--buff);
+    --display-hover: var(--green-dark);
   }
 
-  .lists a {
-    white-space: nowrap;
+  .bar {
+    gap: 4px;
+    padding-inline: 8px max(8px, var(--page-side) - 8px);
   }
 
-  .lists :focus-visible {
-    outline-offset: -3px; /* the row cuts off what is outside */
+  .menu-button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    color: inherit;
   }
 
-  main {
-    margin-inline-start: 0;
-  }
-
-  .person {
-    max-width: 14ch;
-  }
-}
-
-/* On a phone the header stays two rows. The name is on the profile page. */
-@media (max-width: 480px) {
-  .person {
-    display: none;
-  }
-
-  .menu {
-    flex-basis: calc(100% + 16px);
-    margin-inline: -8px;
-  }
-
-  .menu a,
-  .menu button {
-    padding-inline: 8px;
+  .shade {
+    position: fixed;
+    inset: 56px 0 0;
+    z-index: 9;
+    background: var(--backdrop);
   }
 }

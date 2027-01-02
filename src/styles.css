@@ -50,10 +50,12 @@
   --chart-off: #a9b2ae;    /* a part that is only context */
   --chart-track: #e3ece8;  /* the rest of the whole */
 
+  --ground: var(--sheet);  /* what the page lies on. The header and the open tab of the menu have it too */
+
   --font: Mada, 'Segoe UI', sans-serif;
 
   --page-width: 1400px;
-  --menu-width: 184px;     /* the side menu; on a small screen it goes under the header */
+  --menu-width: 196px;     /* the side menu. Closed it is narrower, and a small screen has it over the page (main-layout.css) */
   --page-side: 32px;
 }
 
@@ -97,7 +99,6 @@
 
 /* No height: 100% on html or body: the header sticks only as long as the body goes on, so it would leave a long page. */
 html { scroll-padding-top: 72px; }   /* what the keyboard or an error scrolls to stops under the header, not behind it */
-@media (max-width: 900px) { html { scroll-padding-top: 152px; } }   /* the header has two rows there, and a third one in People */
 
 body {
   margin: 0;
@@ -115,7 +116,7 @@ h3 { font-size: 16px; }
 a { color: var(--green-ink); }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
-:focus-visible { outline: 3px solid var(--green-ink); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus, var(--green-ink)); outline-offset: 2px; }
 
 /* ---------- page ---------- */
 .wrap {
@@ -140,6 +141,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* The dashboard: folders on a desk, and in each folder its charts side by side. */
 .desk { min-height: calc(100dvh - 56px); background: var(--desk); }
+app-main-layout:has(.desk) { --ground: var(--desk); }
 .chart-columns {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px;
   margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);

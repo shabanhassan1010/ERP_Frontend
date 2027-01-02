@@ -290,10 +290,14 @@ form, and disable the button while sending. If leaving would lose typed data, ad
 
 ## 8. Design and wording
 
-**The idea** is a filing cabinet: green metal, buff folders, white paper. The header and the menu at the left are green
-around the white page, and the lists of a module are under its name in the menu. The sign-in page has a drawing of an open drawer at
+**The idea** is a filing cabinet: green metal, buff folders, white paper. The menu at the left is green and goes up to
+the top. The open page is a white tab in it, joined to the page. The lists of a module are under its name in the menu. The sign-in page has a drawing of an open drawer at
 the left and the form at the right; it is in `auth-layout`, so the change password page has it too. Keep the rest plain, so these two stay special.
 
+- **The menu** (`layouts/main-layout`, its CSS in `menu.css`) closes with the arrow in the header to icons with small names. The lists of
+  a module are then beside it, with the mouse or a click. The browser remembers it (`menu` in `localStorage`). Under 900 px it
+  lies over the page and a button in a green header opens it. The person's name and "Sign out" are at the bottom of it.
+- The header, the open tab and the page have the colour `--ground`. A page on another ground sets it, as `.desk` does in `styles.css`.
 - Colours, the font and the shared classes are in `src/styles.css`. Use them first. A component gets its own CSS file
   only for layout that no other page needs.
 - Green (`--green`) is for navigation, main buttons and links. Buff (`--buff`) is for something new, such as unread
@@ -356,7 +360,7 @@ Only after its endpoints are finished in the backend. Read the real controller f
    Put fixed paths (`new`) before paths with an id (`:id`)
 6. **Access:** the page's key from the backend's `PageKeys.cs` in `PageKey`, and `pageGuard('<key>')` on its route
 7. **Words:** a section in `core/i18n/en.ts` and in `ar.ts`, and the backend's messages in `server-ar.ts`
-8. **Navigation:** one line in `MENU` in `layouts/menu.ts`, with the same key, and its word in `menu` of the word files. The bell then opens the page too
+8. **Navigation:** one line in `MENU` in `layouts/menu.ts`, with the same key, its icon (the lines of a 24 by 24 drawing), and its word in `menu` of the word files. The bell then opens the page too
 
 ## 10. The backend today
 
