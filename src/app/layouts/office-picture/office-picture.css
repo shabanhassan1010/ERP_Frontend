@@ -1,0 +1,111 @@
+:host {
+  --sky: #e9edf8;
+  --cloud: #ffffff;
+  --far: #dadff0;
+  --near: #c9cfe6;
+  --light: #fdf3d3;
+  --slab: #40366b;
+  --room-a: #fbf7ee;
+  --room-b: #efe9fc;
+  --room-c: #e5f2ee;
+  --room-d: #fdeed6;
+  --shaft: #cdc7e4;
+  --road: #6b6f86;
+  --pavement: #b9bed0;
+  --leaf: #4c9a76;
+  --crown: #86b99c;
+  --trousers: #363a52;
+
+  display: block;
+  overflow: hidden;
+  background: var(--sky);
+}
+
+:host-context([data-theme='dark']) {
+  --sky: #17162a;
+  --cloud: #25243c;
+  --far: #211f38;
+  --near: #2c2947;
+  --light: #ffd77a;
+  --slab: #0f0e1d;
+  --room-a: #e3d3ad;
+  --room-b: #cfc0d8;
+  --room-c: #c5cdb9;
+  --room-d: #e6c894;
+  --shaft: #4a4468;
+  --road: #0f0e1a;
+  --pavement: #38365a;
+  --leaf: #2f7a59;
+  --crown: #24443f;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* On a phone the page is long, and the picture is only at the bottom of it. */
+@media (max-width: 800px) {
+  svg {
+    position: absolute;
+    bottom: 0;
+    height: 340px;
+  }
+}
+
+/* In Arabic the words are at the other side, and the office goes with them. */
+:host-context([dir='rtl']) svg {
+  transform: scaleX(-1);
+}
+
+.sky { fill: var(--sky); }
+.cloud { fill: var(--cloud); }
+.far { fill: var(--far); }
+.near { fill: var(--near); }
+.window { fill: var(--light); }
+.wall { fill: var(--slab); }
+.roof { fill: none; stroke: var(--slab); stroke-width: 6; }
+.a { fill: var(--room-a); }
+.b { fill: var(--room-b); }
+.c { fill: var(--room-c); }
+.d { fill: var(--room-d); }
+.shaft { fill: var(--shaft); }
+.cabin { fill: #fff8e4; stroke: #6a5ca3; stroke-width: 3; }
+.rope { stroke: #6a5ca3; stroke-width: 2; }
+.pavement { fill: var(--pavement); }
+.road { fill: var(--road); }
+.stripe { stroke: #e9ebf4; stroke-width: 4; stroke-dasharray: 44 36; opacity: .6; }
+
+.still, .leg, .arm, .chair, .wood, .metal { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.still, .leg { stroke: var(--trousers); stroke-width: 7; }
+.leg.back { stroke: #4b506d; }
+.arm { stroke: color-mix(in srgb, var(--shirt), #000 18%); stroke-width: 6; }
+.chair { stroke: #8d86a8; stroke-width: 4; }
+.wood { stroke: #a5713f; stroke-width: 5; }
+.wood.thin { stroke-width: 3.5; }
+.metal { stroke: #5d6178; stroke-width: 3; }
+.counter { fill: #c99562; }
+.machine, .wheel { fill: #2f3247; }
+.hub { fill: #cfd3e2; }
+.tyre { fill: none; stroke: #2f3247; stroke-width: 3; }
+.screen { fill: #2f2a4d; }
+.lines { stroke: #b6a3f2; stroke-width: 2.5; stroke-dasharray: 22; }
+.paper { fill: #fff; stroke: #8d86a8; stroke-width: 2; }
+.bar { stroke: #7a4fe0; stroke-width: 8; transform-box: fill-box; transform-origin: bottom; }
+.bar.two { stroke: #e6a532; }
+.bar.four { stroke: #2f9a7c; }
+.cup { fill: #fff; stroke: #8d86a8; stroke-width: 1.5; }
+.steam { fill: none; stroke: #9aa0b6; stroke-width: 2; stroke-linecap: round; }
+.shelf { stroke: #a5713f; stroke-width: 4; }
+.books { stroke: #7a4fe0; stroke-width: 5; stroke-dasharray: 22; }
+.books.wide { stroke: #5c7fb4; stroke-width: 9; }
+.door { fill: #bfe0ec; stroke: #6a5ca3; stroke-width: 4; }
+.pot { fill: #c4694a; }
+.leaf { fill: var(--leaf); }
+.carton { fill: #d9a566; }
+.tape { fill: #b98245; }
+.trunk { fill: none; stroke: #7b5a45; stroke-width: 7; stroke-linecap: round; }
+.crown { fill: var(--crown); }
+.van-body { fill: #6c3bdc; }
+.van-glass { fill: #cfe6f2; }

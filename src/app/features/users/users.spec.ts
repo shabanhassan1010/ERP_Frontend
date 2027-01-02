@@ -119,7 +119,7 @@ describe('users and logins', () => {
     expect(request.request.body).toEqual({ employeeId: 20, userName: 'nada', email: 'nada@company.com', password: 'Example1234' });
     answer(request, { success: true, message: '', data: nadaLogin }, 201);
     answer(next('GET', API.users.all), page([admin, nadaLogin]));
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(text('[role=status]')).toContain('The login nada for Nada is ready.');
   });
 
@@ -184,7 +184,7 @@ describe('users and logins', () => {
     answer(next('GET', API.users.all), page([linked]));
     answer(next('GET', API.me.access), { data: { ...access, displayName: 'Omar' } });
     expect(TestBed.inject(AuthService).displayName()).toBe('Omar');
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
   });
 
   it('does not ask for the pages again when it links the login of somebody else', () => {
@@ -239,7 +239,7 @@ describe('users and logins', () => {
     const saved = { ...nadaLogin, roles: ['Employee', 'HrAdmin'] };
     answer(request, { success: true, message: 'Roles saved.', data: saved });
     answer(next('GET', API.users.all), page([admin, saved])); // and no GET /me/access: it is somebody else
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(TestBed.inject(ToastService).toasts()[0].text).toBe('Roles saved.');
   });
 
@@ -305,7 +305,7 @@ describe('users and logins', () => {
     submit(); // the password is still there, so the admin only sends it again
     answer(next('POST', API.users.resetPassword('n1')), { success: true, message: '', data: { ...nadaLogin, status: 'Active' } });
     answer(next('GET', API.users.all), page([admin, nadaLogin]));
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(text('[role=status]').replace(/\s+/g, ' ')).toContain('The password of nada for Nada is reset.');
     expect(root().textContent).not.toContain('Example1234');
   });
@@ -371,7 +371,7 @@ describe('users and logins', () => {
     press('Cancel'); // nothing was typed, so no question
     await vi.waitFor(() => {
       harness.detectChanges();
-      expect(root().querySelector('dialog')).toBeNull();
+      expect(root().querySelector('dialog, app-form-page')).toBeNull();
     });
   });
 
@@ -390,7 +390,7 @@ describe('users and logins', () => {
 
   it('says it when another admin has made the login already', async () => {
     await openFromBell({ ...nada, hasLogin: true });
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(TestBed.inject(ToastService).toasts()[0].text).toBe('Nada already has a login.');
   });
 });

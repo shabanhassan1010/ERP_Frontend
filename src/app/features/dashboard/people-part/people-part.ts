@@ -24,9 +24,9 @@ export class PeoplePart {
 
   // The length of the lists, so the numbers and the names always say the same.
   figures = computed<Figure[]>(() => [
-    { label: texts().dashboard.people, value: this.part().people.length },
-    { label: texts().dashboard.joinedThisMonth, value: this.part().joined.length },
-    { label: texts().dashboard.leftThisMonth, value: this.part().left.length },
+    { icon: 'people', label: texts().dashboard.people, value: this.part().people.length },
+    { icon: 'joined', label: texts().dashboard.joinedThisMonth, value: this.part().joined.length },
+    { icon: 'left', label: texts().dashboard.leftThisMonth, value: this.part().left.length },
   ]);
 
   // A chart needs something to compare: more than one bar, and not only bars of one person.

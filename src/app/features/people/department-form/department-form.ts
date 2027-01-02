@@ -10,28 +10,27 @@ import { Department } from '../../../core/models/department.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
 import { BranchService } from '../../../core/services/branch.service';
 import { CompanyService } from '../../../core/services/company.service';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
-import { Modal } from '../../../shared/components/modal/modal';
+import { FormPage } from '../../../shared/components/form-page/form-page';
 
-// One dialog for a new department and for an edit. The list opens it with @if and closes it on (saved) or (closed).
+// One form for a new department and for an edit. The list opens it with @if and closes it on (saved) or (closed).
 @Component({
   selector: 'app-department-form',
-  imports: [FormError, Modal, ReactiveFormsModule],
+  imports: [FormError, FormPage, ReactiveFormsModule],
   templateUrl: './department-form.html',
 })
 export class DepartmentForm implements OnInit {
   department = input.required<Department | null>(); // null = a new one
   saved = output<void>();
   closed = output<void>();
+  statusChange = output<void>(); // Deactivate or Activate. The list does it, and asks first
 
   private fb = inject(FormBuilder);
   private departmentService = inject(DepartmentService);
   private companyService = inject(CompanyService);
   private branchService = inject(BranchService);
-  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
 
   readonly t = texts;
@@ -128,16 +127,10 @@ export class DepartmentForm implements OnInit {
         this.saved.emit();
       },
       error: (error) => {
-        // Such as 409: the same code again. The dialog stays open, with what was typed.
+        // Such as 409: the same code again. The form stays open, with what was typed.
         this.errorMessage.set(errorText(error));
         this.submitting.set(false);
       },
     });
-  }
-
-  async close(): Promise<void> {
-    if (this.submitting()) return; // the answer of the server closes it
-    if (this.form.dirty && !(await this.confirm.askToDiscard())) return;
-    this.closed.emit();
   }
 }

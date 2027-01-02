@@ -10,33 +10,33 @@ import { CreatedEmployee, Employee, PossibleManager } from '../../../core/models
 import { JobTitle } from '../../../core/models/job-title.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
 import { CompanyService } from '../../../core/services/company.service';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { JobTitleService } from '../../../core/services/job-title.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
-import { Modal } from '../../../shared/components/modal/modal';
+import { FormPage } from '../../../shared/components/form-page/form-page';
 
-// One dialog for a new employee and for an edit. The list opens it with @if and closes it on an output.
+// One form for a new employee and for an edit. The list opens it with @if and closes it on an output.
 @Component({
   selector: 'app-employee-form',
-  imports: [FormError, Modal, ReactiveFormsModule],
+  imports: [FormError, FormPage, ReactiveFormsModule],
   templateUrl: './employee-form.html',
 })
 export class EmployeeForm implements OnInit {
   employee = input.required<Employee | null>(); // null = a new one
+  canChangeStatus = input(false); // nobody deactivates an owner, or themselves
   created = output<CreatedEmployee>(); // the list shows the new code, and who moved
   saved = output<void>(); // after an edit
   outdated = output<void>(); // somebody was faster, such as with a transfer, so the list is old
   closed = output<void>();
+  statusChange = output<void>(); // Deactivate or Activate. The list does it, and asks first
 
   private fb = inject(FormBuilder);
   private employeeService = inject(EmployeeService);
   private companyService = inject(CompanyService);
   private departmentService = inject(DepartmentService);
   private jobTitleService = inject(JobTitleService);
-  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
 
   readonly t = texts;
@@ -236,17 +236,11 @@ export class EmployeeForm implements OnInit {
     }
   }
 
-  // Such as 409: the company already has an owner. Or 422: the department already has a manager. The dialog stays open, with what was typed.
+  // Such as 409: the company already has an owner. Or 422: the department already has a manager. The form stays open, with what was typed.
   private showError(error: Parameters<typeof errorText>[0]): void {
     this.errorMessage.set(errorText(error));
     this.submitting.set(false);
     if (this.employee() && error.status === 409) this.outdated.emit();
-  }
-
-  async close(): Promise<void> {
-    if (this.submitting()) return; // the answer of the server closes it
-    if (this.form.dirty && !(await this.confirm.askToDiscard())) return;
-    this.closed.emit();
   }
 }
 

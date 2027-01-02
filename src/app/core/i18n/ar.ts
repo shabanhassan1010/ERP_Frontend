@@ -13,6 +13,7 @@ function people(count: number): string {
 // The same keys as en.ts. Words that stay the same everywhere: دخول الحساب = sign in, حساب = login,
 // تعطيل = deactivate, إيقاف = disable a login, المدير المباشر = reports to.
 export const ar: Texts = {
+  appName: 'نظام ERP',
   locale: 'ar-EG',
   comma: '، ',
   none: '—',
@@ -145,7 +146,11 @@ export const ar: Texts = {
   },
 
   signIn: {
-    title: 'تسجيل الدخول إلى ERP',
+    title: 'تسجيل الدخول',
+    headline: 'شركتك وموظفوك وأعمالهم في مكان واحد',
+    about: 'يجمع نظام ERP الشركات والفروع والأقسام والمسميات الوظيفية والموظفين. لكل قسم فِرَقه، وكل شخص يسجّل الدخول ليرى ما يخصه، بالعربية أو الإنجليزية.',
+    stopPicture: 'إيقاف الصورة المتحركة',
+    playPicture: 'تشغيل الصورة المتحركة',
     userNameOrEmail: 'اسم المستخدم أو البريد الإلكتروني',
     userNameMissing: 'اكتب اسم المستخدم أو البريد الإلكتروني.',
     password: 'كلمة المرور',
@@ -263,6 +268,9 @@ export const ar: Texts = {
   },
 
   form: {
+    basics: 'البيانات الأساسية',
+    notSaved: 'لم يُحفظ بعد',
+    backToList: 'رجوع',
     nameEn: 'الاسم بالإنجليزية',
     nameEnInvalid: (max) => `اكتب الاسم بالإنجليزية، بحد أقصى ${max} حرف.`,
     nameAr: 'الاسم بالعربية',
@@ -392,6 +400,7 @@ export const ar: Texts = {
   },
 
   workDomains: {
+    setup: 'الإعداد',
     title: 'مجالات العمل',
     add: 'إضافة قسم',
     edit: 'تعديل الإعدادات',
@@ -481,6 +490,7 @@ export const ar: Texts = {
   },
 
   employees: {
+    job: 'الوظيفة',
     title: 'الموظفون',
     add: 'إضافة موظف',
     edit: 'تعديل الموظف',
@@ -571,6 +581,7 @@ export const ar: Texts = {
   },
 
   users: {
+    login: 'الحساب',
     title: 'الحسابات',
     create: 'إنشاء حساب',
     creating: 'جارٍ الإنشاء…',

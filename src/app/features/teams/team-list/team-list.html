@@ -59,7 +59,7 @@
                 }
               </td>
               <td>{{ team.memberCount }}</td>
-              <td>{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}</td>
+              <td><span class="pill" [class.good]="team.isActive">{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}</span></td>
             </tr>
           }
         </tbody>
@@ -68,8 +68,8 @@
     <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
                (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
   }
-</div>
 
-@if (adding()) {
-  <app-team-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
-}
+  @if (adding()) {
+    <app-team-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
+  }
+</div>

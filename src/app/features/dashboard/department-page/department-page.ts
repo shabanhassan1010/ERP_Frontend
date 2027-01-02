@@ -14,7 +14,6 @@ import { PeoplePart } from '../people-part/people-part';
   selector: 'app-department-page',
   imports: [Folder, PeoplePart, RouterLink],
   templateUrl: './department-page.html',
-  styles: '.state { padding: 28px; border: 0; border-radius: 10px; background: var(--sheet); }',
 })
 export class DepartmentPage implements OnInit {
   readonly t = texts;

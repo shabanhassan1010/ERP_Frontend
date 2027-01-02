@@ -75,6 +75,12 @@ export class EmployeeList implements OnInit {
 
   private request?: Subscription;
 
+  // From the form. Both have their own questions, such as the last day.
+  changeStatus(employee: Employee): void {
+    this.editing.set(null);
+    (employee.isActive ? this.leaving : this.returning).set(employee);
+  }
+
   ngOnInit(): void {
     this.load();
     this.loadFilterChoices();

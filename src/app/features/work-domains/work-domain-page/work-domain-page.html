@@ -11,6 +11,7 @@
   } @else if (domain(); as domain) {
     <div class="page-head title">
       <h1><bdi>{{ names()[0] }}</bdi></h1>
+      <span class="pill" [class.good]="domain.isActive">{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}</span>
       <span class="spacer"></span>
       @if (domain.canEdit) {
         <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().workDomains.edit }}</button>
@@ -18,7 +19,7 @@
     </div>
     @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
     <p class="muted">
-      <bdi>{{ domain.departmentName }}</bdi>{{ t().comma }}<bdi>{{ domain.companyName }}</bdi>{{ t().comma }}{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}
+      <bdi>{{ domain.departmentName }}</bdi>{{ t().comma }}<bdi>{{ domain.companyName }}</bdi>
     </p>
 
     @if (!domain.isActive) {
@@ -88,8 +89,8 @@
       <div class="state"><h3>{{ t().workDomains.nobody }}</h3></div>
     }
 
-    <h2 class="part">{{ t().workDomains.settings }}</h2>
-    <dl class="settings">
+    <h2 class="section-title part">{{ t().workDomains.settings }}</h2>
+    <dl class="settings card">
       <div>
         <dt>{{ t().common.code }}<br><span class="muted small">{{ t().workDomains.codeHint }}</span></dt>
         <dd><bdi>{{ domain.code }}</bdi></dd>

@@ -50,10 +50,10 @@ describe('the language', () => {
     const harness = await RouterTestingHarness.create('/x');
     harness.detectChanges();
     TestBed.tick();
-    expect(TestBed.inject(Title).getTitle()).toBe('No access - ERP');
+    expect(TestBed.inject(Title).getTitle()).toBe('No access - ERP System');
     setLanguage('ar');
     TestBed.tick();
-    expect(TestBed.inject(Title).getTitle()).toBe('غير مسموح - ERP');
+    expect(TestBed.inject(Title).getTitle()).toBe('غير مسموح - نظام ERP');
   });
 
   it('shows the Arabic name first, or the English one when there is no Arabic name', () => {

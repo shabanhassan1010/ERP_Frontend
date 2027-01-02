@@ -8,8 +8,9 @@
   top: 0;
   z-index: 10;
   margin-inline-start: var(--menu-width);
-  background: var(--ground);
-  --display-hover: var(--green-pale);
+  border-bottom: 1px solid var(--line);
+  background: var(--sheet);
+  --display-hover: var(--accent-pale);
 }
 
 .bar {
@@ -25,23 +26,6 @@ main {
   margin-inline-start: var(--menu-width);
 }
 
-/* A line under the header, only when the page has gone under it. Without this the browser shows no line. */
-@supports (animation-timeline: scroll()) {
-  .top {
-    border-bottom: 1px solid transparent;
-    margin-bottom: -1px;
-    animation: line linear both;
-    animation-timeline: scroll();
-    animation-range: 0 12px;
-  }
-}
-
-@keyframes line {
-  to {
-    border-color: var(--line);
-  }
-}
-
 .arrow,
 .menu-button {
   display: grid;
@@ -52,12 +36,12 @@ main {
   border: 1px solid var(--line);
   border-radius: 6px;
   background: none;
-  color: var(--green-ink);
+  color: inherit;
   cursor: pointer;
 }
 
 .arrow:hover {
-  background: var(--green-pale);
+  background: var(--accent-pale);
 }
 
 .turned {
@@ -65,26 +49,57 @@ main {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: inherit;
-  font-weight: 750;
-  font-size: 21px;
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* People / Employees */
+.place {
+  display: flex;
+  color: var(--text-2);
+}
+
+.place span:last-child {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.place span + span::before {
+  content: '/' / '';
+  margin-inline: 8px;
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+.place .link {
+  padding: 0;
+  color: inherit;
+  font-weight: 400;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-pale);
+  color: var(--accent-ink);
+  font-weight: 600;
   text-decoration: none;
 }
 
-/* ---------- a small screen: a green header, and the menu over the page ---------- */
+/* ---------- a small screen: the menu lies over the page ---------- */
 @media (max-width: 900px) {
   :host {
     --menu-width: 0px;
-  }
-
-  .top {
-    margin-bottom: 0;
-    border: 0;
-    background: var(--green);
-    color: #fff;
-    animation: none;
-    --focus: var(--buff);
-    --display-hover: var(--green-dark);
   }
 
   .bar {
@@ -92,11 +107,15 @@ main {
     padding-inline: 8px max(8px, var(--page-side) - 8px);
   }
 
+  .brand {
+    gap: 7px;
+    font-size: 17px;
+  }
+
   .menu-button {
     width: 40px;
     height: 40px;
     border: 0;
-    color: inherit;
   }
 
   .shade {

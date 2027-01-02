@@ -36,10 +36,10 @@ export class CompanyNumbersPart {
   figures = computed<Figure[]>(() => {
     const t = texts().dashboard;
     return [
-      { label: t.people, value: this.people() },
-      { label: t.joinedThisMonth, value: this.sum('joined') },
-      { label: t.leftThisMonth, value: this.sum('left') },
-      { label: t.withoutManager, value: this.sum('departmentsWithoutManager'), attention: true },
+      { icon: 'people', label: t.people, value: this.people() },
+      { icon: 'joined', label: t.joinedThisMonth, value: this.sum('joined') },
+      { icon: 'left', label: t.leftThisMonth, value: this.sum('left') },
+      { icon: 'missing', label: t.withoutManager, value: this.sum('departmentsWithoutManager'), attention: true },
     ];
   });
 

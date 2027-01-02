@@ -4,18 +4,17 @@ import { errorText } from '../../../core/http-error';
 import { texts } from '../../../core/i18n/language';
 import { Employee } from '../../../core/models/employee.model';
 import { User } from '../../../core/models/user.model';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { UserService } from '../../../core/services/user.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
-import { Modal } from '../../../shared/components/modal/modal';
+import { FormPage } from '../../../shared/components/form-page/form-page';
 import { EmployeePicker } from '../employee-picker/employee-picker';
 import { PasswordField, passwordRules } from '../password-field/password-field';
 
-// One dialog for both kinds of login: of an employee (with the choice of the employee),
+// One form for both kinds of login: of an employee (with the choice of the employee),
 // and of the first person in HR, who can't have an employee record yet.
 @Component({
   selector: 'app-login-form',
-  imports: [EmployeePicker, FormError, Modal, PasswordField, ReactiveFormsModule],
+  imports: [EmployeePicker, FormError, FormPage, PasswordField, ReactiveFormsModule],
   templateUrl: './login-form.html',
 })
 export class LoginForm implements OnInit {
@@ -26,7 +25,6 @@ export class LoginForm implements OnInit {
 
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
-  private confirm = inject(ConfirmService);
   private picker = viewChild(EmployeePicker);
 
   readonly t = texts;
@@ -89,11 +87,5 @@ export class LoginForm implements OnInit {
         if (error.status === 409 || error.status === 422) this.picker()?.reload();
       },
     });
-  }
-
-  async close(): Promise<void> {
-    if (this.submitting()) return; // the answer of the server closes it
-    if ((this.form.dirty || this.employee() !== this.forEmployee()) && !(await this.confirm.askToDiscard())) return;
-    this.closed.emit();
   }
 }

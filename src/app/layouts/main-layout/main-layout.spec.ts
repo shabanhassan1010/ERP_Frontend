@@ -73,12 +73,22 @@ describe('The menu', () => {
     expect(lists()).toEqual([]);
   });
 
-  it('marks People when its lists are closed on one of them', async () => {
+  it('marks People on each of its lists, also when they are closed', async () => {
     await open('/people/employees');
-    expect(people().classList).not.toContain('active');
+    expect(people().classList).toContain('active');
 
     click();
     expect(people().classList).toContain('active');
+  });
+
+  it('says in the bar at the top where the person is', async () => {
+    const place = () => [...harness.routeNativeElement!.querySelectorAll('.place span')].map((name) => name.textContent);
+    await open('/people/employees');
+    expect(place()).toEqual(['People', 'Employees']);
+
+    await harness.navigateByUrl('/dashboard');
+    harness.detectChanges();
+    expect(place()).toEqual(['Dashboard']);
   });
 
   it('closes the lists when another page opens', async () => {

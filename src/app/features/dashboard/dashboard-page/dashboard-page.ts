@@ -45,9 +45,9 @@ export class DashboardPage implements OnInit {
     const all = logins.active + logins.locked + logins.disabled; // a login has one status
 
     const figures: Figure[] = [
-      { label: t.allLogins, value: all },
-      { label: t.locked, value: logins.locked, attention: true },
-      { label: t.withoutLogin, value: logins.employeesWithoutLogin, attention: true },
+      { icon: 'logins', label: t.allLogins, value: all },
+      { icon: 'locked', label: t.locked, value: logins.locked, attention: true },
+      { icon: 'missing', label: t.withoutLogin, value: logins.employeesWithoutLogin, attention: true },
     ];
     const status: Share[] = [
       { label: t.active, value: logins.active, color: 'first' },

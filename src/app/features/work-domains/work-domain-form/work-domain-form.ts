@@ -8,20 +8,19 @@ import { nameOf, serverText, texts } from '../../../core/i18n/language';
 import { DEFAULT_DEPARTMENT_FILTERS, Department } from '../../../core/models/department.model';
 import { FOR_DROPDOWN } from '../../../core/models/paged-result.model';
 import { OFFERS, WORK_RULES, WorkDomainDetails } from '../../../core/models/work-domain.model';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { DepartmentService } from '../../../core/services/department.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { WorkDomainService } from '../../../core/services/work-domain.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
-import { Modal } from '../../../shared/components/modal/modal';
+import { FormPage } from '../../../shared/components/form-page/form-page';
 
 const oneOffer = (form: AbstractControl): ValidationErrors | null =>
   OFFERS.some((key) => form.get(key)?.value) ? null : { noOffer: true };
 
-// One dialog to add a department, and to edit its names and switches. Only for the system admin.
+// One form to add a department, and to edit its names and switches. Only for the system admin.
 @Component({
   selector: 'app-work-domain-form',
-  imports: [FormError, Modal, ReactiveFormsModule],
+  imports: [FormError, FormPage, ReactiveFormsModule],
   templateUrl: './work-domain-form.html',
   styleUrl: '../choices.css',
 })
@@ -32,7 +31,6 @@ export class WorkDomainForm implements OnInit {
 
   private workDomainService = inject(WorkDomainService);
   private departmentService = inject(DepartmentService);
-  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
 
   readonly t = texts;
@@ -122,18 +120,12 @@ export class WorkDomainForm implements OnInit {
         this.saved.emit(response.data);
       },
       error: (error: HttpErrorResponse) => {
-        // Such as 409: the code is taken. The dialog stays open, with what was typed.
+        // Such as 409: the code is taken. The form stays open, with what was typed.
         this.errorMessage.set(errorText(error));
         this.submitting.set(false);
         if (!domain && [409, 422].includes(error.status)) this.loadDepartments();
       },
     });
-  }
-
-  async close(): Promise<void> {
-    if (this.submitting()) return; // the answer of the server closes it
-    if (this.form.dirty && !(await this.confirm.askToDiscard())) return;
-    this.closed.emit();
   }
 
   // The names and the code of the department are a good start. What the person typed stays.

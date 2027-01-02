@@ -1,0 +1,46 @@
+/* Stays under the bar at the top, so a long form always shows its Save button. */
+.head {
+  position: sticky;
+  top: 57px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: -20px calc(var(--page-side) * -1) 20px;
+  padding: 14px var(--page-side);
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: inherit;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  border-color: var(--accent-ink);
+}
+
+:host-context([dir='rtl']) .arrow svg {
+  transform: scaleX(-1);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .buttons { width: 100%; }
+  .buttons .btn-main { flex: 1; }
+}

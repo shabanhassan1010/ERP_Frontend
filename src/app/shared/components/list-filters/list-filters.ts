@@ -23,6 +23,7 @@ export class ListFiltersBar {
     return this.statusLabels() ?? [t.list.anyStatus, t.common.active, t.common.inactive];
   });
   readonly t = texts;
+  readonly STATUSES = ['', 'true', 'false'] as const; // in the order of the labels
 
   private typed = new Subject<string>();
 

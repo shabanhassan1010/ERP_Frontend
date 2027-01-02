@@ -1,0 +1,77 @@
+/* ---------- what moves ---------- */
+.drift { animation: drift 150s linear infinite; }
+.drift.two { animation-duration: 210s; animation-delay: -90s; }
+.drift.three { animation-duration: 180s; animation-delay: -125s; }
+@keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(1700px); } }
+
+.blink { animation: blink 15s steps(1) infinite; }
+@keyframes blink { 45% { opacity: 0; } }
+
+.typing { transform-origin: -2px -46px; animation: type .5s ease-in-out infinite alternate; }
+@keyframes type { to { transform: rotate(5deg); } }
+
+.nod { animation: nod 3.4s ease-in-out infinite; }
+.nod.late { animation-delay: -1.5s; }
+@keyframes nod { 30%, 50% { transform: rotate(2.5deg); } 40% { transform: rotate(-1deg); } }
+
+.leg { transform-origin: 0 -28px; animation: step .55s ease-in-out infinite alternate; }
+.leg.back { animation-direction: alternate-reverse; }
+@keyframes step { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+
+.bar { animation: grow 9s ease-in-out infinite; }
+.bar.two { animation-delay: -2s; }
+.bar.three { animation-delay: -4s; }
+.bar.four { animation-delay: -6s; }
+@keyframes grow { 50% { transform: scaleY(.45); } }
+
+.steam { animation: steam 2.6s ease-out infinite; }
+@keyframes steam { from { opacity: .9; } to { opacity: 0; transform: translateY(-9px); } }
+
+/* It waits at each floor. */
+.lift { transform: translateY(798px); animation: lift 24s ease-in-out infinite; }
+@keyframes lift {
+  0%, 14% { transform: translateY(798px); }
+  24%, 38% { transform: translateY(568px); }
+  50%, 64% { transform: translateY(683px); }
+  76%, 86% { transform: translateY(568px); }
+  100% { transform: translateY(798px); }
+}
+
+.carry { transform: translateX(345px); animation: carry 16s linear infinite; }
+@keyframes carry {
+  0% { transform: translateX(345px); }
+  48% { transform: translateX(500px); }
+  50% { transform: translateX(500px) scaleX(-1); }
+  98% { transform: translateX(345px) scaleX(-1); }
+}
+
+.store { transform: translateX(690px); animation: store 13s linear infinite; }
+@keyframes store {
+  0% { transform: translateX(688px); }
+  48% { transform: translateX(726px); }
+  50% { transform: translateX(764px) scaleX(-1); }
+  98% { transform: translateX(726px) scaleX(-1); }
+}
+
+/* In through the door and to the lift. */
+.enter { transform: translateX(430px); animation: enter 14s linear infinite; }
+@keyframes enter {
+  0%, 12% { transform: translateX(428px); opacity: 0; }
+  16% { transform: translateX(428px); opacity: 1; }
+  50% { transform: translateX(518px); opacity: 1; }
+  54%, 100% { transform: translateX(526px); opacity: 0; }
+}
+
+.van { transform: translate(980px, 850px); animation: van 26s linear infinite; }
+@keyframes van { from { transform: translate(-400px, 850px); } to { transform: translate(2100px, 850px); } }
+
+.bike { transform: translate(300px, 888px) scaleX(-1); animation: bike 48s linear infinite; }
+@keyframes bike { from { transform: translate(1900px, 888px) scaleX(-1); } to { transform: translate(-300px, 888px) scaleX(-1); } }
+
+/* The button under the form stops everything where it is. */
+:host(.stopped) * { animation-play-state: paused; }
+
+/* Who asks the computer for less movement gets a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}

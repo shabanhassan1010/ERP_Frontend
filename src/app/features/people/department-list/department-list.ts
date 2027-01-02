@@ -41,7 +41,7 @@ export class DepartmentList implements OnInit {
   loading = signal(true);
   errorMessage = signal('');
 
-  // The form dialog: 'new', the row to edit, or null = closed.
+  // The form: 'new', the row to edit, or null = closed.
   editing = signal<Department | 'new' | null>(null);
   // The row whose status is being changed, so its button can't be pressed twice.
   busyId = signal<number | null>(null);
@@ -150,6 +150,7 @@ export class DepartmentList implements OnInit {
       if (!sure) return;
     }
 
+    this.editing.set(null); // the button is also in the form
     this.busyId.set(department.departmentId);
     this.departmentService.setActive(department.departmentId, isActive).subscribe({
       next: (response) => {

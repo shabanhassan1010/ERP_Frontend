@@ -160,8 +160,17 @@ There is no state library. Signals and services are enough:
 not, and both call `load()`. The page has four states: error, loading, empty and data. `<app-list-filters>` is the row
 with the search and the status, and `<app-pager>` is the footer.
 
-**Form dialog** (copy `company-form`): one component for add and edit, inside `<app-modal>`. The list opens it with
-`@if` and closes it on `(saved)` or `(closed)`. It asks before it throws typed data away.
+**Form** (copy `company-form`): one component for add and edit, inside `<app-form-page>`. The list opens it with `@if` and
+closes it on `(saved)` or `(closed)`. It takes the place of the list, and a rule in `styles.css` hides the list behind it, so the
+filters and the page of the list are still there afterwards. Two things are needed:
+
+- The form is a direct part of the list's own element or its `.wrap`, and its `<form>` has `id="page-form"`. The Save button is in the
+  head of the page, outside the form.
+- The route of the list has `canDeactivate: [openFormGuard]`. A form has no address of its own: the Back button of the browser only
+  closes it, and another page asks first when something was typed. When a save goes on to another page, the list
+  clears `OpenFormService.current` before it navigates.
+
+**Small task for one row** (copy `change-position`): a panel at the side, `<app-modal>`, such as Transfer or Reset password.
 
 **Where an error shows.** Every error reaches the person, once:
 
@@ -255,7 +264,7 @@ button on their own row: they use Change password. `password-field` has the fiel
 the same enable. Admins have no Disable on their own row. The answer replaces only that row, so it stays in its place.
 
 **The dashboard** (`features/dashboard`): the page draws every part that is not null, and never checks a role or a position.
-Each part is one `<app-folder>`: the name on a buff tab, white paper under it, on the `.desk`. Only the dashboard looks like this.
+Each part is one `<app-folder>`: a white card with its name at the top. Only the dashboard looks like this.
 `company-numbers` is for HR and for an owner, `people-part` for a department and for a team, and `figures` is the line of numbers on top.
 The sum over companies is made on the screen. The choice of a company changes everything in its folder: the numbers, the charts and
 the table. `peopleTree()` puts everybody under their manager, and nobody disappears when the manager is not in the list. A new story
@@ -283,7 +292,7 @@ adds its numbers as a new part.
 - `LOGIN_STILL_DISABLED` opens `/users?loginOf=<employeeId>`: the list searches for the code of that employee, and the row has Enable.
 
 **Form page** (copy `change-password`): check the simple rules on the page, show the server's message at the
-form, and disable the button while sending. If leaving would lose typed data, add `unsavedChangesGuard` to the route.
+form, and disable the button while sending. If leaving would lose typed data, add `openFormGuard` to the route.
 
 **Dialogs:** use `<app-modal>`. For yes/no questions use `ConfirmService.ask()`, never the browser's `confirm()`.
 
@@ -299,31 +308,41 @@ form, and disable the button while sending. If leaving would lose typed data, ad
 
 ## 8. Design and wording
 
-**The idea** is a filing cabinet: green metal, buff folders, white paper. The menu at the left is green and goes up to
-the top. The open page is a white tab in it, joined to the page. The lists of a module are under its name in the menu. The sign-in page has a drawing of an open drawer at
-the left and the form at the right; it is in `auth-layout`, so the change password page has it too. Keep the rest plain, so these two stay special.
+**The idea:** a pale menu, a white bar at the top, and white cards with a thin line on a pale grey page, close to the ERP that the
+company knows (Manzuma), with our own sign and drawing. Violet is the one colour for what a person can do. Green, yellow and red only
+say how something is.
 
-- **The menu** (`layouts/main-layout`, its CSS in `menu.css`) closes with the arrow in the header to icons with small names. The lists of
+- **The sign-in page** (`layouts/auth-layout`, also for the change password page) says what the system is, beside the form, on a moving
+  picture: `layouts/office-picture`. It is one SVG that moves with CSS (`movement.css`), so there is no video to load. A button stops
+  it, and it stands still for who asks the computer for less movement. In the dark mode it is evening.
+- The name of the system is `appName` in the word files, and once in `index.html` for the moment before the app starts.
+- **The menu** (`layouts/main-layout`, its CSS in `menu.css`) has its own `--menu-...` colours. It closes with the arrow in the header to icons with small names. The lists of
   a module are then beside it, with the mouse or a click. The browser remembers it (`menu` in `localStorage`). Under 900 px it
-  lies over the page and a button in a green header opens it. The person's name and "Sign out" are at the bottom of it.
-- The header, the open tab and the page have the colour `--ground`. A page on another ground sets it, as `.desk` does in `styles.css`.
+  lies over the page and a button in the header opens it. The person's name and "Sign out" are at the bottom of it.
+- **The bar at the top** says where the person is ("People / Employees"). It comes from `MENU`, so a new page gets it by itself. An open form adds its own name.
+  The first letter of the person's name opens their profile.
 - Colours, the font and the shared classes are in `src/styles.css`. Use them first. A component gets its own CSS file
   only for layout that no other page needs.
-- Green (`--green`) is for navigation, main buttons and links. Buff (`--buff`) is for something new, such as unread
-  messages and "the login is ready", and behind something that waits for somebody (`.attention`), such as "No manager". Red (`--late`) is only for errors and destructive buttons.
-- One font, Mada, for English and Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
-- **A list page:** `.page-head` with the title, the number of rows and one main button. Then the filters, then the table
-  straight on the page. No box around it and no text that explains the page.
+- Violet (`--accent`) is for main buttons, links and the open page of the menu. Yellow (`--note`) is for something new, such as
+  "the login is ready", and behind something that waits for somebody (`.attention`), such as "No manager". Red (`--late`) is only for errors and destructive buttons.
+- **A status** is a `.pill`: grey for off, `.good` for active or open, `.warn` for locked. The word always says it too, never only the colour.
+- **White paper** is `.card`. A table gets its card from `.table-wrap`, and an error or an empty list from `.state`.
+  A part of a page has its name as `.section-title`, or as an `h2` in a `.page-head`, with a short violet line under it.
+- One font, IBM Plex Sans, for English and its Arabic sister for Arabic, in `public/fonts`. Text typed by users gets `dir="auto"`.
+- **A list page:** `.page-head` with the title, the number of rows and one main button. Then the search, the
+  statuses as buttons (`<app-list-filters>`), and the table in its card. A click on a name opens the row: its page, or else its form. No text that explains the page.
 - **The button of a row is always in sight.** A table fits a laptop of 1280 px without sliding sideways, so put a detail as a
   `.second` line under another one before you add a column. Every row has one
-  button, Actions, that opens Edit, Deactivate and the others (`<app-row-menu>`). `td.actions` also sticks to the right side, for smaller screens.
+  button that opens Edit, Deactivate and the others (`<app-row-menu>`): three dots, and the word Actions when the mouse or the keyboard reaches the row. `td.actions` also sticks to the right side, for smaller screens.
 - **Names:** `<app-names [of]="row" />` shows both names of a row. The one in the language of the screen comes first, and the other
   is at the other end of the same line, like a letterhead. When there is no room for that (employees), `below` puts it under the first.
 - **A row that is not active** gets the class `off` and turns grey.
 - **The page of one row** (a team, a department) has the link `.back`, and then the same `.page-head` as a list. Every page in the menu
   has the name of the menu as its title.
-- **A form** opens in a panel at the side (`<app-modal>`), so the list stays in sight. A question opens in the middle
-  (`<app-modal small>`), and only `ConfirmService` does that.
+- **A form** opens as a page (`<app-form-page>`): the arrow back, the name, "Not saved yet", and Cancel and Save at the top. The
+  fields are in cards (`.card.part`) with a name, in two columns (`.fields`; `.whole` takes both). Edit also has Deactivate or Activate (`headButton`).
+- A small task for one row opens in a panel at the side (`<app-modal>`). A question opens in the middle (`<app-modal small>`), and
+  only `ConfirmService` does that.
 - A page with a new address gets `title: titleOf('<key>')` in its route, for the browser tab. The key is in `titles` of the two word files.
 
 **Arabic and English.** The button in the header, and above the sign-in form, changes the whole page at once without a reload.
@@ -345,9 +364,9 @@ the left and the form at the right; it is in `auth-layout`, so the change passwo
 **Dark mode.** The button next to the language. The first time it follows the computer.
 
 - The colours are variables in `src/styles.css`, and `:root[data-theme='dark']` has the dark ones. Never write a colour in a
-  component: it would be right in only one of the two. White words on the green frame are the exception.
-- `--green` is the frame. Green words are `--green-ink` and main buttons are `--button`, because the green of the frame is too dark on a
-  dark page. Red has the same pair: `--late` behind white words, `--late-ink` for red words.
+  component: it would be right in only one of the two. White words on violet and the picture of the sign-in page are the exceptions.
+- `--accent` has white text on it. Words in violet are `--accent-ink`, because `--accent` is too dark on a dark page. Red has the
+  same pair: `--late` behind white words, `--late-ink` for red words.
 
 **Words.** Write as you would say it to a colleague.
 

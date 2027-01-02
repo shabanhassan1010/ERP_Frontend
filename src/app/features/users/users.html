@@ -1,4 +1,12 @@
 <div class="wrap content">
+  <div class="page-head">
+    <h1>{{ t().users.title }}</h1>
+    @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
+    <span class="spacer"></span>
+    <button type="button" class="btn" (click)="openForm('hr')">{{ t().users.createHr }}</button>
+    <button type="button" class="btn btn-main" (click)="openForm('employee')">{{ t().users.create }}</button>
+  </div>
+
   <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
   <div role="status">
     @if (passOn(); as done) {
@@ -11,14 +19,6 @@
         <button type="button" class="btn btn-small btn-quiet" (click)="passOn.set(null)">{{ t().common.close }}</button>
       </div>
     }
-  </div>
-
-  <div class="page-head">
-    <h1>{{ t().users.title }}</h1>
-    @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
-    <span class="spacer"></span>
-    <button type="button" class="btn" (click)="openForm('hr')">{{ t().users.createHr }}</button>
-    <button type="button" class="btn btn-main" (click)="openForm('employee')">{{ t().users.create }}</button>
   </div>
 
   <!-- A locked login opens by itself after some minutes, so the server counts it as not disabled. -->
@@ -77,14 +77,14 @@
               <td>
                 @switch (user.status) {
                   @case ('Locked') {
-                    {{ t().users.locked }}
+                    <span class="pill warn">{{ t().users.locked }}</span>
                     <span class="second note">{{ t().users.lockedText }}</span>
                     <button type="button" class="link below" [disabled]="busyId() === user.id"
                             [attr.aria-label]="t().users.unlockOf(user.userName)"
                             (click)="setEnabled(user, true)">{{ t().users.unlock }}</button>
                   }
-                  @case ('Disabled') { {{ t().users.disabled }} }
-                  @default { {{ t().common.active }} }
+                  @case ('Disabled') { <span class="pill">{{ t().users.disabled }}</span> }
+                  @default { <span class="pill good">{{ t().common.active }}</span> }
                 }
                 @if (user.mustChangePassword) {
                   <span class="second note">{{ t().users.firstPassword }}</span>
@@ -114,11 +114,11 @@
     <app-pager [pageNumber]="filters().page" [pageSize]="filters().pageSize" [totalCount]="totalCount()"
                (pageChange)="goToPage($event)" (pageSizeChange)="patchFilters({ pageSize: $event })" />
   }
-</div>
 
-@if (creating(); as kind) {
-  <app-login-form [kind]="kind" [forEmployee]="newEmployee()" (created)="onCreated($event)" (closed)="creating.set(null)" />
-}
+  @if (creating(); as kind) {
+    <app-login-form [kind]="kind" [forEmployee]="newEmployee()" (created)="onCreated($event)" (closed)="creating.set(null)" />
+  }
+</div>
 @if (linking(); as user) {
   <app-link-employee [user]="user" (linked)="onLinked($event)" (outdated)="load()" (closed)="linking.set(null)" />
 }

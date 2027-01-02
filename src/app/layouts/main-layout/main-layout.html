@@ -16,23 +16,36 @@
           <path [attr.d]="isOver() ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'" />
         </svg>
       </button>
-      <a class="brand" routerLink="/">ERP</a>
+      <a class="brand" routerLink="/"><app-brand-mark />{{ t().appName }}</a>
+    }
+    @if (isWide()) {
+      <p class="place">
+        @for (name of place(); track $index) {
+          @if (openForm.current() && $last) {
+            <span><button type="button" class="link" (click)="openForm.current()?.close()">{{ name }}</button></span>
+          } @else {
+            <span>{{ name }}</span>
+          }
+        }
+        @if (openForm.current(); as form) { <span>{{ form.heading() }}</span> }
+      </p>
     }
     <span class="spacer"></span>
     <app-display-options />
     <app-notification-bell />
+    <a class="avatar" routerLink="/profile" [attr.aria-label]="t().menu.profile" [title]="displayName()">{{ initial() }}</a>
   </div>
 </header>
 
 @if (isWide() || isOver()) {
   <div class="side">
-    @if (isWide()) { <a class="brand" routerLink="/">ERP</a> }
+    @if (isWide()) { <a class="brand" routerLink="/"><app-brand-mark />@if (!isNarrow()) { {{ t().appName }} }</a> }
     <nav class="menu" [attr.aria-label]="t().menu.label" (click)="afterClick($event)" (scroll)="beside.set(null)">
       @for (item of menu(); track item.page) {
         @if (item.lists; as lists) {
           <div class="group" (pointerenter)="pointAt($event, item.page)" (pointerleave)="pointAt($event, null)"
                (focusout)="leave($event)">
-            <button type="button" [class.active]="pageWithLists() === item.page && (isNarrow() || shownPage() !== item.page)"
+            <button type="button" [class.active]="pageWithLists() === item.page"
                     [class.shown]="isNarrow() && shownPage() === item.page" [attr.aria-expanded]="shownPage() === item.page"
                     (click)="toggle(item.page, $event)">
               <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: item.icon }" />

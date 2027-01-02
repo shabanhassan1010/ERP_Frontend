@@ -5,6 +5,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { language, remember, texts } from '../../core/i18n/language';
 import { AuthService } from '../../core/services/auth.service';
+import { OpenFormService } from '../../core/services/open-form.service';
+import { BrandMark } from '../brand-mark/brand-mark';
 import { MENU, MenuPage } from '../menu';
 import { DisplayOptions } from '../display-options/display-options';
 import { NotificationBell } from '../notification-bell/notification-bell';
@@ -24,7 +26,7 @@ function wasClosed(): boolean {
 // open beside the page, closed to icons with small names, and on a small screen over the page.
 @Component({
   selector: 'app-main-layout',
-  imports: [NgTemplateOutlet, DisplayOptions, NotificationBell, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [BrandMark, NgTemplateOutlet, DisplayOptions, NotificationBell, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.css', './menu.css'],
   host: {
@@ -37,6 +39,7 @@ export class MainLayout {
   readonly t = texts;
   private auth = inject(AuthService);
   private router = inject(Router);
+  readonly openForm = inject(OpenFormService);
 
   displayName = this.auth.displayName;
   menu = computed(() => MENU.filter((item) => this.auth.can(item.page)));
@@ -53,6 +56,15 @@ export class MainLayout {
   pageWithLists = computed(
     () => MENU.find((item) => item.lists?.some((list) => this.url().startsWith(list.path)))?.page ?? null,
   );
+
+  // Where the person is, in the bar at the top: the page of the menu, and its list when it has one.
+  place = computed(() => {
+    const item = MENU.find((one) => this.url().startsWith(one.path));
+    const list = item?.lists?.find((one) => this.url().startsWith(one.path));
+    return item ? [texts().menu[item.page], ...(list ? [texts().titles[list.title]] : [])] : [];
+  });
+
+  initial = computed(() => [...this.displayName().trim()][0]?.toUpperCase() ?? '');
 
   // The page whose lists are open in the menu. It follows the address, and a click can change it until the next page.
   openPage = linkedSignal<string, MenuPage | null>({ source: this.url, computation: () => this.pageWithLists() });
@@ -121,9 +133,11 @@ export class MainLayout {
     if (next && !(event.currentTarget as HTMLElement).contains(next)) this.beside.set(null);
   }
 
-  // A link can be the page that is open already, and then the address does not change.
+  // A link can be the page that is open already, and then the address does not change. A form on it closes.
   afterClick(event: Event): void {
-    if (!(event.target as HTMLElement).closest('a')) return;
+    const link = (event.target as HTMLElement).closest('a');
+    if (!link) return;
+    if (link.getAttribute('href') === this.url()) this.openForm.current()?.close();
     this.isOver.set(false);
     this.beside.set(null);
   }

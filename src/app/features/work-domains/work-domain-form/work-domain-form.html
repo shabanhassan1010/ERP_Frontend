@@ -1,95 +1,97 @@
-<app-modal [heading]="domain() ? t().workDomains.edit : t().workDomains.add" (dismissed)="close()">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+<app-form-page [heading]="domain() ? t().workDomains.edit : t().workDomains.add" [saveLabel]="domain() ? t().common.saveChanges : t().workDomains.add"
+               [dirty]="form.dirty" [saving]="submitting()" [waiting]="loading()" (closed)="closed.emit()">
+  <form id="page-form" class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
-    @if (domain(); as current) {
-      <p>
-        <span class="muted">{{ t().common.department }}:</span>&ngsp;<bdi>{{ current.departmentName }}</bdi>{{ t().comma }}<bdi>{{ current.companyName }}</bdi><br>
-        <span class="muted">{{ t().common.code }}:</span>&ngsp;<bdi>{{ current.code }}</bdi>
-      </p>
-    } @else {
-      <div class="field">
-        <label for="departmentId">{{ t().common.department }}</label>
-        <select id="departmentId" class="input" formControlName="departmentId"
-                [class.invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
-          <option value="">{{ loading() ? t().common.loading : t().workDomains.chooseDepartment }}</option>
-          @for (department of departments(); track department.departmentId) {
-            <option [value]="department.departmentId">{{ nameOf(department) }}{{ t().comma }}{{ department.companyName }}</option>
-          }
-        </select>
-        @if (loadError()) {
-          <div role="alert">
-            <p class="field-error">{{ t().workDomains.departmentsFailed(loadError()) }}</p>
-            <button type="button" class="btn btn-small" style="margin-top:10px" (click)="loadDepartments()">{{ t().common.tryAgain }}</button>
-          </div>
-        } @else if (!loading() && departments().length === 0) {
-          <span class="field-hint">{{ t().workDomains.allAdded }}</span>
-        } @else if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
-          <span class="field-error">{{ t().workDomains.departmentMissing }}</span>
+    <section class="card part">
+      <h2>{{ t().form.basics }}</h2>
+      <div class="fields">
+        @if (domain(); as current) {
+          <p>
+            <span class="muted">{{ t().common.department }}:</span>&ngsp;<bdi>{{ current.departmentName }}</bdi>{{ t().comma }}<bdi>{{ current.companyName }}</bdi><br>
+            <span class="muted">{{ t().common.code }}:</span>&ngsp;<bdi>{{ current.code }}</bdi>
+          </p>
         } @else {
-          <span class="field-hint">{{ t().form.cantChangeLater }}</span>
+          <div class="field">
+            <label for="departmentId">{{ t().common.department }}</label>
+            <select id="departmentId" class="input" formControlName="departmentId"
+                    [class.invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
+              <option value="">{{ loading() ? t().common.loading : t().workDomains.chooseDepartment }}</option>
+              @for (department of departments(); track department.departmentId) {
+                <option [value]="department.departmentId">{{ nameOf(department) }}{{ t().comma }}{{ department.companyName }}</option>
+              }
+            </select>
+            @if (loadError()) {
+              <div role="alert">
+                <p class="field-error">{{ t().workDomains.departmentsFailed(loadError()) }}</p>
+                <button type="button" class="btn btn-small" style="margin-top:10px" (click)="loadDepartments()">{{ t().common.tryAgain }}</button>
+              </div>
+            } @else if (!loading() && departments().length === 0) {
+              <span class="field-hint">{{ t().workDomains.allAdded }}</span>
+            } @else if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+              <span class="field-error">{{ t().workDomains.departmentMissing }}</span>
+            } @else {
+              <span class="field-hint">{{ t().form.cantChangeLater }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="code">{{ t().common.code }}</label>
+            <input id="code" class="input" dir="ltr" formControlName="code" autocomplete="off"
+                   [class.invalid]="form.controls.code.touched && form.controls.code.invalid">
+            @if (form.controls.code.touched && form.controls.code.invalid) {
+              <span class="field-error">{{ t().workDomains.codeInvalid }}</span>
+            }
+            <span class="field-hint">{{ t().workDomains.codeHint }}</span>
+          </div>
         }
+
+        <div class="field">
+          <label for="nameEn">{{ t().form.nameEn }}</label>
+          <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
+                 [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+          @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+                 [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+          @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
+          }
+        </div>
       </div>
+    </section>
 
-      <div class="field">
-        <label for="code">{{ t().common.code }}</label>
-        <input id="code" class="input" dir="ltr" formControlName="code" autocomplete="off"
-               [class.invalid]="form.controls.code.touched && form.controls.code.invalid">
-        @if (form.controls.code.touched && form.controls.code.invalid) {
-          <span class="field-error">{{ t().workDomains.codeInvalid }}</span>
-        }
-        <span class="field-hint">{{ t().workDomains.codeHint }}</span>
+    <section class="card part">
+      <h2>{{ t().workDomains.setup }}</h2>
+      <div class="fields">
+        <fieldset [attr.aria-describedby]="form.hasError('noOffer') ? 'offer-error' : null">
+          <legend class="field-label">{{ t().workDomains.offers }}</legend>
+          @for (key of offers; track key) {
+            <label class="choice">
+              <input type="checkbox" [id]="key" [formControlName]="key">
+              <span>{{ t().workDomains.switches[key] }}</span>
+            </label>
+          }
+          @if (form.hasError('noOffer')) {
+            <span id="offer-error" class="field-error" role="alert">{{ t().workDomains.offerMissing }}</span>
+          }
+        </fieldset>
+
+        <fieldset>
+          <legend class="field-label">{{ t().workDomains.rules }}</legend>
+          @for (key of rules; track key) {
+            <label class="choice">
+              <input type="checkbox" [id]="key" [formControlName]="key">
+              <span>{{ t().workDomains.switches[key] }}</span>
+            </label>
+          }
+        </fieldset>
       </div>
-    }
-
-    <div class="pair">
-      <div class="field">
-        <label for="nameEn">{{ t().form.nameEn }}</label>
-        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
-               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
-        }
-      </div>
-
-      <div class="field">
-        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
-        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
-        }
-      </div>
-    </div>
-
-    <fieldset [attr.aria-describedby]="form.hasError('noOffer') ? 'offer-error' : null">
-      <legend class="field-label">{{ t().workDomains.offers }}</legend>
-      @for (key of offers; track key) {
-        <label class="choice">
-          <input type="checkbox" [id]="key" [formControlName]="key">
-          <span>{{ t().workDomains.switches[key] }}</span>
-        </label>
-      }
-      @if (form.hasError('noOffer')) {
-        <span id="offer-error" class="field-error" role="alert">{{ t().workDomains.offerMissing }}</span>
-      }
-    </fieldset>
-
-    <fieldset>
-      <legend class="field-label">{{ t().workDomains.rules }}</legend>
-      @for (key of rules; track key) {
-        <label class="choice">
-          <input type="checkbox" [id]="key" [formControlName]="key">
-          <span>{{ t().workDomains.switches[key] }}</span>
-        </label>
-      }
-    </fieldset>
-
-    <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting() || loading()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ domain() ? t().common.saveChanges : t().workDomains.add }} }
-      </button>
-    </div>
+    </section>
   </form>
-</app-modal>
+</app-form-page>

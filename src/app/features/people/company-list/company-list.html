@@ -49,11 +49,15 @@
           <tr [class.off]="!company.isActive">
             <td class="code">{{ company.code }}</td>
             <td>
-              <app-names [of]="company" />
+              @if (canEdit()) {
+                <button type="button" class="name-link" (click)="editing.set(company)"><app-names [of]="company" /></button>
+              } @else {
+                <app-names [of]="company" />
+              }
             </td>
             <td><bdi>{{ company.parentCompanyName || t().none }}</bdi></td>
             <td>
-              {{ company.isActive ? t().common.active : t().common.inactive }}
+              <span class="pill" [class.good]="company.isActive">{{ company.isActive ? t().common.active : t().common.inactive }}</span>
             </td>
             @if (canEdit()) {
               <td class="actions">
@@ -78,5 +82,6 @@
 }
 
 @if (editing(); as row) {
-  <app-company-form [company]="row === 'new' ? null : row" (saved)="onSaved()" (closed)="editing.set(null)" />
+  <app-company-form [company]="row === 'new' ? null : row" (saved)="onSaved()"
+                    (statusChange)="row !== 'new' && setActive(row, !row.isActive)" (closed)="editing.set(null)" />
 }

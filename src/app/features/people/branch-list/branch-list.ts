@@ -38,7 +38,7 @@ export class BranchList implements OnInit {
   loading = signal(true);
   errorMessage = signal('');
 
-  // The form dialog: 'new', the row to edit, or null = closed.
+  // The form: 'new', the row to edit, or null = closed.
   editing = signal<Branch | 'new' | null>(null);
   // The row whose status is being changed, so its button can't be pressed twice.
   busyId = signal<number | null>(null);
@@ -124,6 +124,7 @@ export class BranchList implements OnInit {
       if (!sure) return;
     }
 
+    this.editing.set(null); // the button is also in the form
     this.busyId.set(branch.branchId);
     this.branchService.setActive(branch.branchId, isActive).subscribe({
       next: (response) => {
