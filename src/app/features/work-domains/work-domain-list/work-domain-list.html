@@ -1,0 +1,57 @@
+<div class="wrap content">
+  <div class="page-head">
+    <h1>{{ t().workDomains.title }}</h1>
+    @if (items().length) { <span class="count">{{ items().length }}</span> }
+    <span class="spacer"></span>
+    @if (canAdd()) {
+      <button type="button" class="btn btn-main" (click)="adding.set(true)">{{ t().workDomains.add }}</button>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="state" role="alert">
+      <h2>{{ t().workDomains.loadFailed }}</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
+    </div>
+  } @else if (loading()) {
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().workDomains.loading }}</span></div>
+  } @else if (items().length === 0) {
+    <div class="state">
+      <h2>{{ t().workDomains.empty }}</h2>
+      @if (canAdd()) { <p>{{ t().workDomains.emptyText }}</p> }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table" [attr.aria-label]="t().workDomains.title">
+        <thead>
+          <tr>
+            <th>{{ t().common.name }}</th>
+            <th>{{ t().common.code }}</th>
+            <th>{{ t().common.department }}</th>
+            <th>{{ t().workDomains.offers }}</th>
+            <th>{{ t().common.status }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (domain of items(); track domain.workDomainId) {
+            <tr [class.off]="!domain.isActive">
+              <td><a class="name-link" [routerLink]="['/work-domains', domain.workDomainId]"><app-names [of]="domain" /></a></td>
+              <td class="code"><bdi>{{ domain.code }}</bdi></td>
+              <td>
+                <span dir="auto">{{ domain.departmentName }}</span>
+                <span class="second" dir="auto">{{ domain.companyName }}</span>
+              </td>
+              <td>{{ offersOf(domain) }}</td>
+              <td>{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (adding()) {
+  <app-work-domain-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
+}

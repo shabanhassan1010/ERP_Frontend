@@ -1,0 +1,59 @@
+/* The other name and the department belong to the title. */
+.title {
+  margin-bottom: 2px;
+}
+
+.missing {
+  max-width: 640px;
+  margin-top: 20px;
+}
+
+.missing li {
+  padding: 2px 0;
+}
+
+.missing .ready {
+  color: var(--text-2);
+}
+
+.missing .ready::after {
+  content: ' ✓' / '';
+  color: var(--green-ink);
+  font-weight: 700;
+}
+
+.part {
+  margin: 32px 0 8px;
+}
+
+.settings {
+  max-width: 640px;
+  margin: 0;
+}
+
+.settings div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings dd {
+  flex: none;
+  margin: 0;
+  font-weight: 600;
+}
+
+.settings .off {
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+.first-another {
+  max-width: 240px;
+  padding: 6px 12px;
+  color: var(--text-2);
+  text-align: start;
+  white-space: normal;
+}

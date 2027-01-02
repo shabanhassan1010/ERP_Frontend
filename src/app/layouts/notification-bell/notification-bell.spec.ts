@@ -202,6 +202,14 @@ describe('the bell', () => {
     expect(navigate).toHaveBeenCalledWith(['/teams', 7], { onSameUrlNavigation: 'reload' });
   });
 
+  it.each(['DOMAIN_ROLE', 'SETUP_ADMIN_MISSING'])('opens the department of %s', (type) => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    vi.spyOn(auth, 'can').mockReturnValue(true);
+    open(0, list([message(1, { type, pageKey: 'work-domains', recordId: 5, readAt: '2026-12-29T11:00:00Z' })]));
+    click(rows()[0]);
+    expect(navigate).toHaveBeenCalledWith(['/work-domains', 5], { onSameUrlNavigation: 'reload' });
+  });
+
   it('opens the profile for a new position or manager, and nothing for NEW_REPORT', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
     const read = { readAt: '2026-12-29T11:00:00Z' };

@@ -49,7 +49,7 @@ export const en = {
     darkMode: 'Dark mode',
   },
 
-  menu: { label: 'Main menu', open: 'Open the menu', close: 'Close the menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', users: 'Logins' },
+  menu: { label: 'Main menu', open: 'Open the menu', close: 'Close the menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', 'work-domains': 'Work domains', users: 'Logins' },
 
   // The browser tab. " - ERP" comes after it.
   titles: {
@@ -65,6 +65,8 @@ export const en = {
     employees: 'Employees',
     teams: 'Teams',
     team: 'Team',
+    workDomains: 'Work domains',
+    workDomain: 'Work domain',
     users: 'Logins',
     forbidden: 'No access',
     notFound: 'Page not found',
@@ -382,6 +384,85 @@ export const en = {
     chosen: (count: number) => (count === 1 ? '1 person chosen' : `${count} people chosen`),
     personMissing: 'Choose at least one person.',
     tooMany: (max: number) => `Add at most ${max} people at a time.`,
+  },
+
+  // The departments that offer a service, and who has a role in it.
+  workDomains: {
+    title: 'Work domains',
+    add: 'Add department',
+    edit: 'Edit settings',
+    loadFailed: "Couldn't load the work domains",
+    loading: 'Loading work domains…',
+    empty: 'No department offers a service yet',
+    emptyText: 'Add a department, such as IT, that should get tickets, tasks or projects.',
+    open: 'Open',
+    closed: 'Closed',
+
+    // The switches, in the form and on the page.
+    offers: 'What it offers',
+    rules: 'How it works',
+    switches: {
+      ticketsEnabled: 'Tickets',
+      tasksEnabled: 'Tasks',
+      projectsEnabled: 'Projects',
+      evaluationEnabled: 'A ticket closes when the requester has rated it',
+      allowSelfClaim: "A member may take a ticket from the team's queue",
+      requireReassignReason: 'Giving a ticket to somebody else needs a reason',
+    },
+    offerMissing: 'Turn on at least one of tickets, tasks and projects.',
+    on: 'On',
+    off: 'Off',
+
+    // The form.
+    chooseDepartment: 'Choose a department',
+    departmentMissing: 'Choose the department.',
+    departmentsFailed: (reason: string) => `Couldn't load the departments. ${reason}`,
+    allAdded: 'Every active department is added already.',
+    codeInvalid: 'Use 2 to 10 English letters or numbers.',
+    codeHint: 'Every ticket number starts with it, like IT-T-2027-000001. It can never change.',
+
+    // The page of one department.
+    back: 'Back to work domains',
+    openFailed: "Couldn't open this department",
+    loadingOne: 'Loading the department…',
+    closedTitle: 'This department is closed',
+    closedText: 'Nobody can send it work yet. Before it can open, it needs:',
+    checklist: {
+      PEOPLE: 'Somebody who can do the work: an active team with a member, or a supervisor',
+      SETUP_ADMIN: 'A setup admin',
+      STATUSES: 'Statuses, and the moves between them',
+      PRIORITIES: 'Priorities',
+      CATEGORIES: 'At least one category and one ticket type',
+    },
+    done: 'Done.',
+    comesLater: 'comes later',
+    settings: 'Settings',
+
+    // The people with a role.
+    people: 'Who runs the service',
+    nobody: 'Nobody has a role here yet.',
+    onlyManager: 'Only the manager of the department and the system administrator give roles.',
+    role: 'Role',
+    roles: { Admin: 'Setup admin', Triage: 'Triage', Viewer: 'Viewer' },
+    roleHints: {
+      Admin: 'Sets up the statuses, priorities and categories. The department needs one before it can open.',
+      Triage: 'Sends tickets without a team to the right team.',
+      Viewer: 'Reads the tickets and reports, and changes nothing.',
+    },
+    roleMissing: 'Choose the role.',
+    giveRole: 'Give a role',
+    person: 'Person',
+    personHint: 'The active employees of the department.',
+    personMissing: 'Choose the person.',
+    peopleFailed: (reason: string) => `Couldn't load the people. ${reason}`,
+    nobodyLeft: 'Everyone in the department has this role already.',
+    nobodyWorksHere: 'Nobody works in this department at the moment.',
+    endRole: 'End role',
+    endRoleOf: (name: string, role: string) => `End the role of ${n(name)}: ${role}`,
+    endRoleTitle: (name: string, role: string) => `End the role of ${n(name)}: ${role}?`,
+    endRoleText: 'They stay in the department and get a notification. You can give the role again later.',
+    keepRole: 'Keep role',
+    nameAnotherFirst: 'An open department needs a setup admin. Name another one first.',
   },
 
   jobTitles: {

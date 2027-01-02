@@ -35,5 +35,6 @@ export const MENU: MenuItem[] = [
     path: '/teams',
     icon: 'M5.5 8.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14.7 9.5a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0M2.5 19.5c.3-3.7 2.5-5.5 6-5.5s5.7 1.8 6 5.5M16 14.5c3.3-.3 5.2 1.3 5.5 4.5',
   },
+  { page: 'work-domains', path: '/work-domains', icon: 'M3.5 13 6.5 5h11l3 8v6h-17zM3.5 13h5l1.5 2.5h4l1.5-2.5h5' },
   { page: 'users', path: '/users', icon: 'M4 15a4 4 0 1 0 8 0 4 4 0 1 0-8 0M11 12l9-9M16 7l3 3M13.5 9.5l2 2' },
 ];

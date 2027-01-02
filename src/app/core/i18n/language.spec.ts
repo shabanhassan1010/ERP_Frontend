@@ -139,6 +139,16 @@ describe('the messages of the server', () => {
     expect(shown(serverText('Tarek is not in the team any more. Choose another Key Person.'))).toBe('لم يعد Tarek في الفريق. اختر مسؤولًا آخر.');
   });
 
+  it('about the work domains are in Arabic', () => {
+    setLanguage('ar');
+    expect(shown(serverText('You are the setup admin of IT'))).toBe('أصبحت مسؤول الإعداد في IT');
+    expect(shown(serverText('You are not triage of IT any more'))).toBe('لم تعد موزّع التذاكر في IT');
+    expect(shown(serverText('IT has no setup admin'))).toBe('IT بلا مسؤول إعداد');
+    expect(shown(serverText('Ahmed does not work in the department any more. Name another one.'))).toBe('لم يعد Ahmed يعمل في القسم. اختر مسؤولًا آخر.');
+    expect(shown(serverText('The code IT is used by another department. Choose another one: it is the start of every ticket number.'))).toContain('الكود IT مستخدم لقسم آخر.');
+    expect(shown(serverText('The code HR-CAIRO does not fit in a ticket number. Type one of 2 to 10 English letters or digits.'))).toContain('الكود HR-CAIRO لا يصلح');
+  });
+
   it('show in English when they are new, and are never lost', () => {
     setLanguage('ar');
     expect(shown(serverText('A new rule says no.'))).toBe('A new rule says no.');

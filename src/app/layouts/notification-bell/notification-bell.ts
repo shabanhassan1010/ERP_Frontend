@@ -175,8 +175,8 @@ export class NotificationBell {
     if (!path) return;
 
     this.close();
-    // Every message with the page Teams is about one team, and that has its own page. It may be open already, so the navigation must also run for the same address.
-    if (item.pageKey === 'teams' && item.recordId) {
+    // Every message with one of these pages is about one team or one department, and that has its own page. It may be open already, so the navigation must also run for the same address.
+    if ((item.pageKey === 'teams' || item.pageKey === 'work-domains') && item.recordId) {
       this.router.navigate([path, item.recordId], { onSameUrlNavigation: 'reload' });
       return;
     }

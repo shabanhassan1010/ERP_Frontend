@@ -1,0 +1,117 @@
+<div class="wrap content">
+  <p class="back"><a routerLink="/work-domains">{{ t().workDomains.back }}</a></p>
+
+  @if (errorMessage()) {
+    <div class="page-head"><h1>{{ t().titles.workDomain }}</h1></div>
+    <div class="state" role="alert">
+      <h2>{{ t().workDomains.openFailed }}</h2>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn" (click)="load()">{{ t().common.tryAgain }}</button>
+    </div>
+  } @else if (domain(); as domain) {
+    <div class="page-head title">
+      <h1><bdi>{{ names()[0] }}</bdi></h1>
+      <span class="spacer"></span>
+      @if (domain.canEdit) {
+        <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().workDomains.edit }}</button>
+      }
+    </div>
+    @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
+    <p class="muted">
+      <bdi>{{ domain.departmentName }}</bdi>{{ t().comma }}<bdi>{{ domain.companyName }}</bdi>{{ t().comma }}{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}
+    </p>
+
+    @if (!domain.isActive) {
+      <section class="notice missing" aria-labelledby="missing-title">
+        <h2 id="missing-title">{{ t().workDomains.closedTitle }}</h2>
+        <p>{{ t().workDomains.closedText }}</p>
+        <ul>
+          @for (item of domain.checklist; track item.key) {
+            <li [class.ready]="item.isDone">
+              {{ checklistText(item) }}
+              @if (item.isDone) { <span class="visually-hidden">{{ t().workDomains.done }}</span> }
+              @if (comesLater(item)) { <span class="muted">({{ t().workDomains.comesLater }})</span> }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="page-head part">
+      <h2>{{ t().workDomains.people }}</h2>
+      <span class="spacer"></span>
+      @if (domain.canEditStaff) {
+        <button type="button" class="btn" [class.btn-main]="!domain.staff.length" (click)="dialog.set('role')">{{ t().workDomains.giveRole }}</button>
+      } @else {
+        <span class="muted">{{ t().workDomains.onlyManager }}</span>
+      }
+    </div>
+
+    @if (staff().length) {
+      <div class="table-wrap">
+        <table class="table" [attr.aria-label]="t().workDomains.people">
+          <thead>
+            <tr>
+              <th>{{ t().common.name }}</th>
+              <th>{{ t().common.jobTitle }}</th>
+              <th>{{ t().workDomains.role }}</th>
+              @if (domain.canEditStaff) { <th><span class="visually-hidden">{{ t().common.actions }}</span></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (person of staff(); track person.workDomainStaffId) {
+              <tr>
+                <td>
+                  <span class="main" dir="auto">{{ person.nameEn }}</span>
+                  <span class="second">{{ person.employeeCode }}</span>
+                </td>
+                <td><span dir="auto">{{ person.jobTitleName }}</span></td>
+                <td>{{ t().workDomains.roles[person.role] }}</td>
+                @if (domain.canEditStaff) {
+                  <td class="actions">
+                    <app-row-menu [name]="person.nameEn">
+                      @if (isLastSetupAdmin(person)) {
+                        <p class="first-another">{{ t().workDomains.nameAnotherFirst }}</p>
+                      } @else {
+                        <button type="button" [disabled]="saving()" (click)="endRole(person)"
+                                [attr.aria-label]="t().workDomains.endRoleOf(person.nameEn, t().workDomains.roles[person.role])">{{ t().workDomains.endRole }}</button>
+                      }
+                    </app-row-menu>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="state"><h3>{{ t().workDomains.nobody }}</h3></div>
+    }
+
+    <h2 class="part">{{ t().workDomains.settings }}</h2>
+    <dl class="settings">
+      <div>
+        <dt>{{ t().common.code }}<br><span class="muted small">{{ t().workDomains.codeHint }}</span></dt>
+        <dd><bdi>{{ domain.code }}</bdi></dd>
+      </div>
+      @for (key of switches; track key) {
+        <div>
+          <dt>{{ t().workDomains.switches[key] }}</dt>
+          <dd [class.off]="!domain[key]">{{ domain[key] ? t().workDomains.on : t().workDomains.off }}</dd>
+        </div>
+      }
+    </dl>
+
+    @switch (dialog()) {
+      @case ('role') {
+        <app-give-role [domain]="domain" (saved)="onSaved($event)" (outdated)="load()" (closed)="dialog.set(null)" />
+      }
+      @case ('edit') {
+        <app-work-domain-form [domain]="domain" (saved)="onSaved($event)" (closed)="dialog.set(null)" />
+      }
+    }
+  } @else {
+    <div class="page-head"><h1>{{ t().titles.workDomain }}</h1></div>
+    <div class="state muted"><span class="spinner"></span> <span>{{ t().workDomains.loadingOne }}</span></div>
+  }
+</div>
