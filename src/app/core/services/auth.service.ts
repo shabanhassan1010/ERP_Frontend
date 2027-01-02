@@ -42,6 +42,9 @@ export class AuthService {
   // It draws or hides the buttons. The server checks every request again.
   canEditOrganisation = computed(() => this.myAccess()?.roles.includes('HrAdmin') ?? false);
 
+  // Only the system admin adds a department to the work domains. The other buttons there come with the row, as canEdit.
+  canAddWorkDomains = computed(() => this.myAccess()?.roles.includes('SystemAdmin') ?? false);
+
   private refreshInFlight: Observable<LoginResponse> | null = null;
 
   get accessToken(): string | null {

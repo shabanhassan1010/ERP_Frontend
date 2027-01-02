@@ -1,0 +1,51 @@
+<app-modal [heading]="t().workDomains.giveRole" (dismissed)="close()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-error [message]="errorMessage()" />
+
+    <fieldset [attr.aria-describedby]="form.controls.role.touched && form.controls.role.invalid ? 'role-error' : null">
+      <legend class="field-label">{{ t().workDomains.role }}</legend>
+      @for (role of roles; track role) {
+        <label class="choice">
+          <input type="radio" [id]="role" formControlName="role" [value]="role">
+          <span>
+            {{ t().workDomains.roles[role] }}
+            <span class="field-hint">{{ t().workDomains.roleHints[role] }}</span>
+          </span>
+        </label>
+      }
+      @if (form.controls.role.touched && form.controls.role.invalid) {
+        <span id="role-error" class="field-error" role="alert">{{ t().workDomains.roleMissing }}</span>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="employeeId">{{ t().workDomains.person }}</label>
+      <select id="employeeId" class="input" formControlName="employeeId"
+              [class.invalid]="form.controls.employeeId.touched && form.controls.employeeId.invalid">
+        <option value="">{{ loading() ? t().common.loading : t().form.choosePerson }}</option>
+        @for (person of available(); track person.employeeId) {
+          <option [value]="person.employeeId">{{ personText(person) }}</option>
+        }
+      </select>
+      @if (loadError()) {
+        <div role="alert">
+          <p class="field-error">{{ t().workDomains.peopleFailed(loadError()) }}</p>
+          <button type="button" class="btn btn-small" style="margin-top:10px" (click)="load()">{{ t().common.tryAgain }}</button>
+        </div>
+      } @else if (!loading() && available().length === 0) {
+        <span class="field-hint">{{ people().length ? t().workDomains.nobodyLeft : t().workDomains.nobodyWorksHere }}</span>
+      } @else if (form.controls.employeeId.touched && form.controls.employeeId.invalid) {
+        <span class="field-error">{{ t().workDomains.personMissing }}</span>
+      } @else {
+        <span class="field-hint">{{ t().workDomains.personHint }}</span>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
+      <button type="submit" class="btn btn-main" [disabled]="submitting() || loading()">
+        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ t().workDomains.giveRole }} }
+      </button>
+    </div>
+  </form>
+</app-modal>

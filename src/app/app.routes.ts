@@ -57,6 +57,11 @@ export const routes: Routes = [
         loadChildren: () => import('./features/teams/teams.routes').then((m) => m.teamsRoutes),
       },
       {
+        path: 'work-domains',
+        canActivate: [pageGuard('work-domains')],
+        loadChildren: () => import('./features/work-domains/work-domains.routes').then((m) => m.workDomainsRoutes),
+      },
+      {
         path: 'users',
         title: titleOf('users'),
         canActivate: [pageGuard('users')],

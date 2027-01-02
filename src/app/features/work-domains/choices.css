@@ -1,0 +1,38 @@
+/* The check boxes and radio buttons of the two forms. */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--green-ink);
+}
+
+.choice .field-hint {
+  display: block;
+}
+
+fieldset .field-error {
+  display: block;
+  margin-top: 6px;
+}

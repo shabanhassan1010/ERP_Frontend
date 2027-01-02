@@ -4,7 +4,7 @@ Angular 21, standalone components, signals and reactive forms, for the backend `
 
 **The main rule: the app has only what the backend has finished.** No page, service, model or sample data is
 added before its endpoint exists. Today that is sign-in, the pages of each person,
-the dashboard, companies, branches, departments, job titles, employees, the logins of employees and HR, and the bell.
+the dashboard, companies, branches, departments, job titles, employees, teams, work domains, the logins of employees and HR, and the bell.
 
 This file explains where code goes and why. To run the project, see [README.md](README.md).
 
@@ -54,6 +54,7 @@ the same thing, move it to `core` or `shared`.
 | Profile: the login roles, the position, and the link to change the password | `features/profile` | `GET /me/profile`, each time it opens. The roles are in the access token |
 | People (`people`): five lists, each with a form dialog. Their links are under People in the menu | `features/people` | `/companies`, `/branches`, `/departments`, `/job-titles`, `/employees` |
 | Teams (`teams`): the list, and the page of one team | `features/teams` | `/teams` |
+| Work domains (`work-domains`): the departments that offer a service, and the page of one: what is missing, who has a role, and its settings | `features/work-domains` | `/work-domains`, and `/departments` for the choice of a new one |
 | Logins (`users`): the list, a new login for an employee or for HR, the link of a login to an employee, change roles, reset a password, and disable or enable a login | `features/users` | `/users`, and `/employees?hasLogin=false` for the choice of the employee |
 
 The first page after sign-in is `homePage` from `GET /me/access`: the dashboard, or the profile for a regular employee. The backend can also change the
@@ -228,6 +229,14 @@ open already: then the page loads again. After a 404, 409 or 422 the team loads 
 the description. "Remove from team" is not there for the Key Person of an active team: the menu says to choose another one first. "Close team"
 asks for the reason; everybody leaves the team. Not active with `deactivatedAt` is a closed team, without it a new one. A closed team is opened again with the
 steps of a new team and the same `/activate`. A member does not see a closed team.
+
+**Work domains** (`features/work-domains`): a department that offers a service, such as IT. Only the system admin adds one (`canAddWorkDomains`) and changes
+its switches (`canEdit`). The manager of the department also gives the roles (`canEditStaff`), and the setup admin only reads. The list has no pages
+and no filters, because the server sends every row that the person may see. Every new department is closed, and its page shows what it still needs. Statuses,
+priorities and categories say "comes later" (`COMES_LATER` in `work-domain-page.ts`), and there is no button to open it: both come with the next story of the
+backend. The form fills the code and the names of the chosen department, and never replaces what the admin typed. A code that does not fit in a
+ticket number shows its error at once. In the API the setup admin is the role `Admin`; the screen always says "Setup admin". A message in the bell with the page
+`work-domains` opens `/work-domains/<id>`, as for a team.
 
 **A login for an employee** (`features/users`): `employee-picker` searches in the active people without a login. It is a
 search and not a dropdown, because at the first setup that is everybody. The form fills the email of the chosen employee,
@@ -419,6 +428,18 @@ and from `NotificationsController.cs` on branch `feature/0012-notifications`. Al
 | `PUT /teams/{id}` | `{ nameEn, nameAr, description, rowVersion }`: all four, `rowVersion` as it came with the team | `TeamDetails`, with a new `rowVersion`. 409 with the code `CHANGED_BY_SOMEBODY_ELSE`: somebody else saved it first (`feature/0025-teams-conflict`). 409 without a code: the name is taken. This and the next two are from `feature/0023-teams-edit` |
 | `POST /teams/{id}/members/{employeeId}/remove` | none | `TeamDetails`. 409: not in the team any more. 422: the Key Person of an active team |
 | `POST /teams/{id}/deactivate` | `{ reason }`, at most 500 | `TeamDetails`, without members. 409: not active |
+
+- Work domains, read from `WorkDomainsController.cs` on 2027-01-02, on `feature/0024-work-domains`:
+
+| Request | Body | Success |
+|---|---|---|
+| `GET /work-domains` | none | `WorkDomain[]`, without pages. All of them for the system admin, their own for the manager and the setup admin. 403 for everybody else |
+| `GET /work-domains/{id}` | none | `WorkDomainDetails`, with `staff` and `checklist`. 404: not there, or not for this person |
+| `POST /work-domains` | `{ departmentId, code, nameEn, nameAr }` and the six switches | `WorkDomainDetails`, closed. Only the system admin. 409: added already, or the code is taken. 422: not active |
+| `PUT /work-domains/{id}` | the same without `departmentId` and `code` | `WorkDomainDetails`. Only the system admin |
+| `GET /work-domains/{id}/possible-staff` | none | `PossibleStaff[]`: the active employees of the department |
+| `POST /work-domains/{id}/staff` | `{ employeeId, role }` | `WorkDomainDetails`. 409: has this role already. 422: not of this department |
+| `POST /work-domains/{id}/staff/{staffId}/end` | none | `WorkDomainDetails`. 409: ended already. 422: the last setup admin of an open department |
 
 - Nothing is deleted, only deactivated. 422 says what still uses the row, and 409 that the code or the name is taken.
 - A branch and a department never move to another company, so their PUT has no `companyId`.

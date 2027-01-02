@@ -184,6 +184,26 @@ const SENTENCES: Record<string, string> = {
   'Only the manager and the supervisors of the department can change its teams.': 'مدير القسم ومشرفوه فقط يعدّلون فرقه.',
   'Only the manager and the supervisors of a department can make a team.': 'مدير القسم ومشرفوه فقط ينشئون فريقًا.',
 
+  // Work domains: the departments that offer a service
+  'Department added. It is closed until its setup is complete.': 'تمت إضافة القسم. يظل مغلقًا حتى يكتمل إعداده.',
+  'Settings saved.': 'تم حفظ الإعدادات.',
+  'Role given.': 'تم إسناد الدور.',
+  'Role ended.': 'تم إنهاء الدور.',
+  'The department and its company must be active.': 'يجب أن يكون القسم وشركته نشطين.',
+  'This department is in the list already.': 'هذا القسم موجود في القائمة بالفعل.',
+  'This department does not exist here.': 'هذا القسم غير موجود هنا.',
+  'The code must be 2 to 10 English letters or digits.': 'يجب أن يكون الكود من 2 إلى 10 من الحروف الإنجليزية أو الأرقام.',
+  'Turn on at least one of tickets, tasks and projects.': 'شغّل واحدًا على الأقل من التذاكر والمهام والمشروعات.',
+  'Choose the person.': 'اختر الشخص.',
+  'Choose the role.': 'اختر الدور.',
+  'Choose an active employee of the same department.': 'اختر موظفًا نشطًا من نفس القسم.',
+  'This person has this role already.': 'هذا الشخص لديه هذا الدور بالفعل.',
+  'This person does not have this role any more. Open the department again.': 'لم يعد لهذا الشخص هذا الدور. افتح القسم مرة أخرى.',
+  'An open department needs a setup admin. Name another one first.': 'القسم المفتوح يحتاج إلى مسؤول إعداد. اختر مسؤولًا آخر أولًا.',
+  'Only the system admin, and the manager and setup admin of a department, can see this.':
+    'هذا متاح فقط لمسؤول النظام، ولمدير القسم ومسؤول إعداده.',
+  'Only the manager of the department and the system admin can name these people.': 'مدير القسم ومسؤول النظام فقط يسندان هذه الأدوار.',
+
   // The bell
   'This notification does not exist.': 'هذا الإشعار غير موجود.',
   'New employee needs a login': 'موظف جديد يحتاج إلى حساب',
@@ -199,9 +219,14 @@ const SENTENCES: Record<string, string> = {
   'You still work in the same department.': 'ما زلت تعمل في نفس القسم.',
   'You are not in it any more. You still work in the same department.': 'لم تعد عضوًا فيه. ما زلت تعمل في نفس القسم.',
   'You stay in the team as a member.': 'تبقى عضوًا في الفريق.',
+  'You set up its statuses, priorities and categories.': 'تجهّز حالاته وأولوياته وتصنيفاته.',
+  'You send the tickets without a team to the right team.': 'ترسل التذاكر التي بلا فريق إلى الفريق المناسب.',
+  'You can read its tickets and reports.': 'يمكنك قراءة تذاكره وتقاريره.',
+  'Your work in the department stays the same.': 'عملك في القسم يبقى كما هو.',
 };
 
 const POSITIONS: Record<string, string> = { Owner: 'مالك', Manager: 'مدير', Supervisor: 'مشرف', Employee: 'موظف' };
+const SERVICE_ROLES: Record<string, string> = { 'the setup admin': 'مسؤول الإعداد', triage: 'موزّع التذاكر', 'a viewer': 'مُطّلعًا' };
 const USES: Record<string, string> = {
   'companies under it': 'شركات تابعة',
   branches: 'فروع',
@@ -250,6 +275,12 @@ const PATTERNS: [RegExp, (...parts: string[]) => string][] = [
   [/^The team (.+) was closed$/, (team) => `أُغلق فريق ${n(team)}`],
   [/^(.+) has no Key Person$/, (team) => `فريق ${n(team)} بلا مسؤول`],
   [/^(.+) is not in the team any more\. Choose another Key Person\.$/, (name) => `لم يعد ${n(name)} في الفريق. اختر مسؤولًا آخر.`],
+  [/^The code (.+) is used by another department\. Choose another one: it is the start of every ticket number\.$/, (code) => `الكود ${n(code)} مستخدم لقسم آخر. اختر كودًا آخر، لأن رقم كل تذكرة يبدأ به.`],
+  [/^The code (.+) does not fit in a ticket number\. Type one of 2 to 10 English letters or digits\.$/, (code) => `الكود ${n(code)} لا يصلح لرقم التذكرة. اكتب كودًا من 2 إلى 10 من الحروف الإنجليزية أو الأرقام.`],
+  [/^You are (the setup admin|triage|a viewer) of (.+)$/, (role, domain) => `أصبحت ${SERVICE_ROLES[role]} في ${n(domain)}`],
+  [/^You are not (the setup admin|triage|a viewer) of (.+) any more$/, (role, domain) => `لم تعد ${SERVICE_ROLES[role]} في ${n(domain)}`],
+  [/^(.+) has no setup admin$/, (domain) => `${n(domain)} بلا مسؤول إعداد`],
+  [/^(.+) does not work in the department any more\. Name another one\.$/, (name) => `لم يعد ${n(name)} يعمل في القسم. اختر مسؤولًا آخر.`],
 ];
 
 export function toArabic(message: string): string {

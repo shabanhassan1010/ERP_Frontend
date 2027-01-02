@@ -77,4 +77,11 @@ export const API = {
     activate:        (id: number) => `${base}/teams/${id}/activate`,
     deactivate:      (id: number) => `${base}/teams/${id}/deactivate`,
   },
+  workDomains: {
+    all:           `${base}/work-domains`,
+    one:           (id: number) => `${base}/work-domains/${id}`,
+    possibleStaff: (id: number) => `${base}/work-domains/${id}/possible-staff`,
+    staff:         (id: number) => `${base}/work-domains/${id}/staff`,
+    endStaff:      (id: number, staffId: number) => `${base}/work-domains/${id}/staff/${staffId}/end`,
+  },
 };
