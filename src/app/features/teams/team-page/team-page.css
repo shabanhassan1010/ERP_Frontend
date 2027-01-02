@@ -30,7 +30,7 @@
 
 .steps .ready::after {
   content: ' ✓' / '';
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -56,5 +56,5 @@
 }
 
 .people-head {
-  margin: 32px 0 8px;
+  margin: 32px 0 12px;
 }

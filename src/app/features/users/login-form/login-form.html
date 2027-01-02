@@ -1,43 +1,42 @@
-<app-modal [heading]="kind() === 'hr' ? t().users.createHr : t().users.create" (dismissed)="close()">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+<app-form-page [heading]="kind() === 'hr' ? t().users.createHr : t().users.create" [saveLabel]="t().users.create"
+               [dirty]="form.dirty || employee() !== forEmployee()" [saving]="submitting()" [savingLabel]="t().users.creating" (closed)="closed.emit()">
+  <form id="page-form" class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
-    @if (kind() === 'hr') {
-      <p class="muted">
-        {{ t().users.hrText }}
-      </p>
-    } @else {
-      <app-employee-picker [chosen]="employee()" (chosenChange)="chooseEmployee($event)" [missing]="submitted()" />
-    }
+    <section class="card part">
+      <h2>{{ t().users.login }}</h2>
+      <div class="fields">
+        @if (kind() === 'hr') {
+          <p class="muted">
+            {{ t().users.hrText }}
+          </p>
+        } @else {
+          <app-employee-picker [chosen]="employee()" (chosenChange)="chooseEmployee($event)" [missing]="submitted()" />
+        }
 
-    <div class="field">
-      <label for="userName">{{ t().common.userName }}</label>
-      <input id="userName" class="input" dir="ltr" formControlName="userName" autocomplete="off"
-             [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid">
-      @if (form.controls.userName.touched && form.controls.userName.invalid) {
-        <span class="field-error">{{ t().users.userNameInvalid }}</span>
-      }
-    </div>
+        <div class="field">
+          <label for="userName">{{ t().common.userName }}</label>
+          <input id="userName" class="input" dir="ltr" formControlName="userName" autocomplete="off"
+                 [class.invalid]="form.controls.userName.touched && form.controls.userName.invalid">
+          @if (form.controls.userName.touched && form.controls.userName.invalid) {
+            <span class="field-error">{{ t().users.userNameInvalid }}</span>
+          }
+        </div>
 
-    <div class="field">
-      <label for="email">{{ t().common.email }} <span class="optional">{{ t().common.optional }}</span></label>
-      <input id="email" class="input" dir="ltr" type="email" formControlName="email" autocomplete="off"
-             [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <span class="field-error">{{ t().common.emailInvalid }}</span>
-      } @else if (employee()?.email && form.controls.email.value === employee()?.email) {
-        <span class="field-hint">{{ t().users.emailFilled }}</span>
-      }
-    </div>
+        <div class="field">
+          <label for="email">{{ t().common.email }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="email" class="input" dir="ltr" type="email" formControlName="email" autocomplete="off"
+                 [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">{{ t().common.emailInvalid }}</span>
+          } @else if (employee()?.email && form.controls.email.value === employee()?.email) {
+            <span class="field-hint">{{ t().users.emailFilled }}</span>
+          }
+        </div>
 
-    <app-password-field [label]="t().users.firstPasswordLabel" [control]="form.controls.password"
-                        [hint]="t().users.firstPasswordHint" />
-
-    <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().users.creating }} } @else { {{ t().users.create }} }
-      </button>
-    </div>
+        <app-password-field [label]="t().users.firstPasswordLabel" [control]="form.controls.password"
+                            [hint]="t().users.firstPasswordHint" />
+      </div>
+    </section>
   </form>
-</app-modal>
+</app-form-page>

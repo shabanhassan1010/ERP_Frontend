@@ -5,6 +5,7 @@ import { errorText } from '../../../core/http-error';
 import { texts } from '../../../core/i18n/language';
 import { OFFERS, WorkDomain, WorkDomainDetails } from '../../../core/models/work-domain.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { OpenFormService } from '../../../core/services/open-form.service';
 import { WorkDomainService } from '../../../core/services/work-domain.service';
 import { Names } from '../../../shared/components/names/names';
 import { WorkDomainForm } from '../work-domain-form/work-domain-form';
@@ -18,6 +19,7 @@ import { WorkDomainForm } from '../work-domain-form/work-domain-form';
 export class WorkDomainList implements OnInit {
   private workDomainService = inject(WorkDomainService);
   private router = inject(Router);
+  private openForm = inject(OpenFormService);
 
   readonly t = texts;
   readonly canAdd = inject(AuthService).canAddWorkDomains;
@@ -54,6 +56,7 @@ export class WorkDomainList implements OnInit {
 
   // What is still missing is on the page of the department.
   onAdded(domain: WorkDomainDetails): void {
+    this.openForm.current.set(null); // it is saved, so openFormGuard has nothing to ask
     this.router.navigate(['/work-domains', domain.workDomainId]);
   }
 }

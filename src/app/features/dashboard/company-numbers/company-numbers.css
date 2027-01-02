@@ -1,7 +1,7 @@
 select { margin-bottom: 8px; }
 
 .hire-date { margin-top: 14px; }
-.all { margin: 36px 0 4px; }
+.all { margin: 36px 0 12px; }
 
 .stack {
   display: grid;
@@ -19,7 +19,7 @@ select { margin-bottom: 8px; }
 .table .company th,
 .table .company td {
   padding-top: 26px;
-  border-bottom-color: var(--green-ink);
+  border-bottom-color: var(--accent-ink);
   color: var(--text);
   font-size: 16px;
   font-weight: 650;

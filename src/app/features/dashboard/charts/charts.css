@@ -28,9 +28,9 @@ h3 { margin-bottom: 12px; }
 
 a.bar-row,
 button.bar-row { cursor: pointer; }
-.bar-row:hover { background: var(--green-pale); }
+.bar-row:hover { background: var(--accent-pale); }
 a.bar-row:hover .label,
-button.bar-row:hover .label { color: var(--green-ink); text-decoration: underline; text-underline-offset: 3px; }
+button.bar-row:hover .label { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 .label { overflow-wrap: anywhere; }
 
@@ -51,8 +51,8 @@ button.bar-row:hover .label { color: var(--green-ink); text-decoration: underlin
   flex: none;
   height: 16px;
   background: var(--chart);
-  border-start-end-radius: 4px;
-  border-end-end-radius: 4px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
   transition: width .25s ease-out;
   animation: grow .45s ease-out;
   forced-color-adjust: none;
@@ -77,8 +77,8 @@ button.bar-row:hover .label { color: var(--green-ink); text-decoration: underlin
 .sides .out {
   background: var(--chart-2);
   border-radius: 0;
-  border-start-start-radius: 4px;
-  border-end-start-radius: 4px;
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
 }
 
 .head { min-height: 0; color: var(--text-2); font-size: 15px; }
@@ -91,7 +91,7 @@ button.bar-row:hover .label { color: var(--green-ink); text-decoration: underlin
   width: 12px;
   height: 12px;
   margin-inline-end: 6px;
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--chart);
   forced-color-adjust: none;
 }
@@ -109,14 +109,14 @@ button.bar-row:hover .label { color: var(--green-ink); text-decoration: underlin
 
 .part {
   min-width: 4px;
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--chart);
   forced-color-adjust: none;
 }
 
 .part.second { background: var(--chart-2); }
 .part.off { background: var(--chart-off); }
-.empty { flex: 1; border-radius: 4px; background: var(--chart-track); }
+.empty { flex: 1; border-radius: 3px; background: var(--chart-track); }
 
 .parts li {
   display: flex;

@@ -5,26 +5,24 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { changedBySomebodyElse, errorText } from '../../../core/http-error';
 import { serverText, texts } from '../../../core/i18n/language';
 import { TeamDetails } from '../../../core/models/team.model';
-import { ConfirmService } from '../../../core/services/confirm.service';
 import { TeamService } from '../../../core/services/team.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { FormError } from '../../../shared/components/form-error/form-error';
-import { Modal } from '../../../shared/components/modal/modal';
+import { FormPage } from '../../../shared/components/form-page/form-page';
 
-// One dialog for the first step of a new team, and for an edit of its names and description.
+// One form for the first step of a new team, and for an edit of its names and description.
 @Component({
   selector: 'app-team-form',
-  imports: [FormError, Modal, ReactiveFormsModule],
+  imports: [FormError, FormPage, ReactiveFormsModule],
   templateUrl: './team-form.html',
 })
 export class TeamForm implements OnInit {
   team = input<TeamDetails | null>(null); // null = a new one
   saved = output<TeamDetails>();
-  reloaded = output<TeamDetails>(); // the dialog stays open, with the values of now
+  reloaded = output<TeamDetails>(); // the form stays open, with the values of now
   closed = output<void>();
 
   private teamService = inject(TeamService);
-  private confirm = inject(ConfirmService);
   private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   private firstField = viewChild.required<ElementRef<HTMLInputElement>>('firstField');
@@ -73,7 +71,7 @@ export class TeamForm implements OnInit {
         this.saved.emit(response.data);
       },
       error: (error: HttpErrorResponse) => {
-        // Such as 409: an active team of the department has the name. The dialog stays open, with what was typed.
+        // Such as 409: an active team of the department has the name. The form stays open, with what was typed.
         this.errorMessage.set(errorText(error));
         this.outdated.set(changedBySomebodyElse(error));
         this.submitting.set(false);
@@ -101,12 +99,6 @@ export class TeamForm implements OnInit {
           this.errorMessage.set(errorText(error)); // the button stays, to try once more
         },
       });
-  }
-
-  async close(): Promise<void> {
-    if (this.submitting()) return; // the answer of the server closes it
-    if (this.form.dirty && !(await this.confirm.askToDiscard())) return;
-    this.closed.emit();
   }
 
   private fill(team: TeamDetails): void {

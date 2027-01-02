@@ -19,7 +19,7 @@ export class PageTitle extends TitleStrategy {
     super();
     effect(() => {
       const key = this.key();
-      this.title.setTitle(key ? `${texts().titles[key]} - ERP` : 'ERP');
+      this.title.setTitle(key ? `${texts().titles[key]} - ${texts().appName}` : texts().appName);
     });
   }
 

@@ -4,7 +4,7 @@ dl {
   column-gap: 0;
   max-width: 620px;
   margin: 0;
-  border-bottom: 1px solid var(--line);
+  padding: 4px 18px;
 }
 
 dt, dd {
@@ -15,3 +15,6 @@ dt, dd {
 }
 
 dt { color: var(--text-2); }
+
+dt:first-child,
+dt:first-child + dd { border: 0; }

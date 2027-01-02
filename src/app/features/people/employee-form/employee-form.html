@@ -1,144 +1,151 @@
-<app-modal [heading]="employee() ? t().employees.edit : t().employees.add" (dismissed)="close()">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+<app-form-page [heading]="employee() ? t().employees.edit : t().employees.add" [saveLabel]="employee() ? t().common.saveChanges : t().employees.add"
+               [dirty]="form.dirty" [saving]="submitting()" [waiting]="loadingManagers()" (closed)="closed.emit()">
+  @if (canChangeStatus() && employee(); as current) {
+    <!-- Not while something is typed: the button would throw it away. -->
+    <button headButton type="button" class="btn" [class.btn-stop]="current.isActive" [disabled]="form.dirty || submitting()"
+            (click)="statusChange.emit()">{{ current.isActive ? t().list.deactivate : t().list.activate }}</button>
+  }
+  <form id="page-form" class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
-    @if (employee(); as current) {
-      <!-- An edit does not change the code and does not move the person, so there is nothing to choose. -->
-      <div>
-        <p><span class="muted">{{ t().common.code }}:</span>&ngsp;{{ current.employeeCode }}</p>
-        <p>
-          <span class="muted">{{ t().common.department }}:</span>&ngsp;<bdi>{{ current.departmentName }}</bdi>{{ t().comma }}<bdi>{{ current.companyName }}</bdi>
-        </p>
-      </div>
-    }
-
-    <div class="pair">
-      <div class="field">
-        <label for="nameEn">{{ t().form.nameEn }}</label>
-        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
-               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
-        }
-      </div>
-
-      <div class="field">
-        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
-        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
-        }
-      </div>
-    </div>
-
-    @if (!employee()) {
-      <div class="field">
-        <label for="companyId">{{ t().common.company }}</label>
-        <select id="companyId" class="input" formControlName="companyId"
-                [class.invalid]="form.controls.companyId.touched && form.controls.companyId.invalid">
-          <option value="">{{ t().form.chooseCompany }}</option>
-          @for (company of companies(); track company.companyId) {
-            <option [value]="company.companyId">{{ nameOf(company) }}</option>
+    <section class="card part">
+      <h2>{{ t().form.basics }}</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="nameEn">{{ t().form.nameEn }}</label>
+          <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
+                 [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+          @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="field-error">{{ t().form.nameEnInvalid(150) }}</span>
           }
-        </select>
-        @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
-          <span class="field-error">{{ t().form.companyMissing }}</span>
-        }
-      </div>
+        </div>
 
-      <div class="field">
-        <label for="departmentId">{{ t().common.department }}</label>
-        <select id="departmentId" class="input" formControlName="departmentId"
-                [class.invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
-          <option value="">{{ t().employees.chooseDepartment }}</option>
-          @for (department of departments(); track department.departmentId) {
-            <option [value]="department.departmentId">{{ nameOf(department) }}</option>
+        <div class="field">
+          <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+                 [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+          @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="field-error">{{ t().form.nameArInvalid(150) }}</span>
           }
-        </select>
-        @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
-          <span class="field-error">{{ t().employees.departmentMissing }}</span>
-        } @else if (!form.controls.companyId.value) {
-          <span class="field-hint">{{ t().employees.chooseCompanyFirst }}</span>
-        } @else {
-          <span class="field-hint">{{ t().employees.codeHint }}</span>
-        }
-      </div>
-    }
+        </div>
 
-    <div class="field">
-      <label for="jobTitleId">{{ t().common.jobTitle }}</label>
-      <select id="jobTitleId" class="input" formControlName="jobTitleId"
-              [class.invalid]="form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid">
-        <option value="">{{ t().employees.chooseJobTitle }}</option>
-        <!-- The title of today may be inactive, and then it is not in the list of active ones. -->
+        <div class="field">
+          <label for="email">{{ t().common.email }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="email" class="input" dir="ltr" type="email" formControlName="email" autocomplete="off"
+                 [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">{{ t().common.emailInvalid }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="hireDate">{{ t().employees.hireDate }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="hireDate" class="input" type="date" max="9999-12-31" formControlName="hireDate">
+        </div>
+      </div>
+    </section>
+
+    <section class="card part">
+      <h2>{{ t().employees.job }}</h2>
+      <div class="fields">
         @if (employee(); as current) {
-          @if (!hasJobTitle(current.jobTitleId)) {
-            <option [value]="current.jobTitleId">{{ current.jobTitleName }}</option>
-          }
+          <!-- An edit does not change the code and does not move the person, so there is nothing to choose. -->
+          <div>
+            <p><span class="muted">{{ t().common.code }}:</span>&ngsp;{{ current.employeeCode }}</p>
+            <p>
+              <span class="muted">{{ t().common.department }}:</span>&ngsp;<bdi>{{ current.departmentName }}</bdi>{{ t().comma }}<bdi>{{ current.companyName }}</bdi>
+            </p>
+          </div>
         }
-        @for (title of jobTitles(); track title.jobTitleId) {
-          <option [value]="title.jobTitleId">{{ nameOf(title) }} ({{ t().positions[title.positionLevel] }})</option>
-        }
-      </select>
-      @if (form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid) {
-        <span class="field-error">{{ t().employees.jobTitleMissing }}</span>
-      } @else if (isOwner()) {
-        <span class="field-hint">{{ t().employees.ownerHint }}</span>
-      } @else if (employee(); as current) {
-        <span class="field-hint">{{ t().employees.samePosition(t().positions[current.positionLevel]) }}@if (current.positionLevel !== 'Owner') { {{ t().employees.forPromotion }}}</span>
-      }
-    </div>
 
-    @if (!isOwner()) {
-      <div class="field">
-        <label for="managerEmployeeId">{{ t().common.reportsTo }}</label>
-        <select id="managerEmployeeId" class="input" formControlName="managerEmployeeId"
-                [class.invalid]="form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid">
-          <option value="">{{ loadingManagers() ? t().common.loading : t().form.choosePerson }}</option>
-          <!-- The manager of today may have left the list, and can still stay. -->
-          @if (employee(); as current) {
-            @if (current.managerEmployeeId && !hasManager(current.managerEmployeeId)) {
-              <option [value]="current.managerEmployeeId">{{ current.managerName }}</option>
+        @if (!employee()) {
+          <div class="field">
+            <label for="companyId">{{ t().common.company }}</label>
+            <select id="companyId" class="input" formControlName="companyId"
+                    [class.invalid]="form.controls.companyId.touched && form.controls.companyId.invalid">
+              <option value="">{{ t().form.chooseCompany }}</option>
+              @for (company of companies(); track company.companyId) {
+                <option [value]="company.companyId">{{ nameOf(company) }}</option>
+              }
+            </select>
+            @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
+              <span class="field-error">{{ t().form.companyMissing }}</span>
             }
+          </div>
+
+          <div class="field">
+            <label for="departmentId">{{ t().common.department }}</label>
+            <select id="departmentId" class="input" formControlName="departmentId"
+                    [class.invalid]="form.controls.departmentId.touched && form.controls.departmentId.invalid">
+              <option value="">{{ t().employees.chooseDepartment }}</option>
+              @for (department of departments(); track department.departmentId) {
+                <option [value]="department.departmentId">{{ nameOf(department) }}</option>
+              }
+            </select>
+            @if (form.controls.departmentId.touched && form.controls.departmentId.invalid) {
+              <span class="field-error">{{ t().employees.departmentMissing }}</span>
+            } @else if (!form.controls.companyId.value) {
+              <span class="field-hint">{{ t().employees.chooseCompanyFirst }}</span>
+            } @else {
+              <span class="field-hint">{{ t().employees.codeHint }}</span>
+            }
+          </div>
+        }
+
+        <div class="field">
+          <label for="jobTitleId">{{ t().common.jobTitle }}</label>
+          <select id="jobTitleId" class="input" formControlName="jobTitleId"
+                  [class.invalid]="form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid">
+            <option value="">{{ t().employees.chooseJobTitle }}</option>
+            <!-- The title of today may be inactive, and then it is not in the list of active ones. -->
+            @if (employee(); as current) {
+              @if (!hasJobTitle(current.jobTitleId)) {
+                <option [value]="current.jobTitleId">{{ current.jobTitleName }}</option>
+              }
+            }
+            @for (title of jobTitles(); track title.jobTitleId) {
+              <option [value]="title.jobTitleId">{{ nameOf(title) }} ({{ t().positions[title.positionLevel] }})</option>
+            }
+          </select>
+          @if (form.controls.jobTitleId.touched && form.controls.jobTitleId.invalid) {
+            <span class="field-error">{{ t().employees.jobTitleMissing }}</span>
+          } @else if (isOwner()) {
+            <span class="field-hint">{{ t().employees.ownerHint }}</span>
+          } @else if (employee(); as current) {
+            <span class="field-hint">{{ t().employees.samePosition(t().positions[current.positionLevel]) }}@if (current.positionLevel !== 'Owner') { {{ t().employees.forPromotion }}}</span>
           }
-          @for (manager of managers(); track manager.employeeId) {
-            <option [value]="manager.employeeId">
-              {{ personText(manager) }} ({{ t().positions[manager.positionLevel] }})
-            </option>
-          }
-        </select>
-        @if (managersError()) {
-          <span class="field-error" role="alert">{{ managersError() }}</span>
-        } @else if (form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid) {
-          <span class="field-error">{{ t().employees.managerMissing }}</span>
-        } @else if (!form.controls.departmentId.value || !form.controls.jobTitleId.value) {
-          <span class="field-hint">{{ t().employees.chooseBothFirst }}</span>
-        } @else if (!employee() && managers().length === 1) {
-          <span class="field-hint">{{ t().employees.managerFilled }}</span>
+        </div>
+
+        @if (!isOwner()) {
+          <div class="field">
+            <label for="managerEmployeeId">{{ t().common.reportsTo }}</label>
+            <select id="managerEmployeeId" class="input" formControlName="managerEmployeeId"
+                    [class.invalid]="form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid">
+              <option value="">{{ loadingManagers() ? t().common.loading : t().form.choosePerson }}</option>
+              <!-- The manager of today may have left the list, and can still stay. -->
+              @if (employee(); as current) {
+                @if (current.managerEmployeeId && !hasManager(current.managerEmployeeId)) {
+                  <option [value]="current.managerEmployeeId">{{ current.managerName }}</option>
+                }
+              }
+              @for (manager of managers(); track manager.employeeId) {
+                <option [value]="manager.employeeId">
+                  {{ personText(manager) }} ({{ t().positions[manager.positionLevel] }})
+                </option>
+              }
+            </select>
+            @if (managersError()) {
+              <span class="field-error" role="alert">{{ managersError() }}</span>
+            } @else if (form.controls.managerEmployeeId.touched && form.controls.managerEmployeeId.invalid) {
+              <span class="field-error">{{ t().employees.managerMissing }}</span>
+            } @else if (!form.controls.departmentId.value || !form.controls.jobTitleId.value) {
+              <span class="field-hint">{{ t().employees.chooseBothFirst }}</span>
+            } @else if (!employee() && managers().length === 1) {
+              <span class="field-hint">{{ t().employees.managerFilled }}</span>
+            }
+          </div>
         }
       </div>
-    }
-
-    <div class="field">
-      <label for="email">{{ t().common.email }} <span class="optional">{{ t().common.optional }}</span></label>
-      <input id="email" class="input" dir="ltr" type="email" formControlName="email" autocomplete="off"
-             [class.invalid]="form.controls.email.touched && form.controls.email.invalid">
-      @if (form.controls.email.touched && form.controls.email.invalid) {
-        <span class="field-error">{{ t().common.emailInvalid }}</span>
-      }
-    </div>
-
-    <div class="field">
-      <label for="hireDate">{{ t().employees.hireDate }} <span class="optional">{{ t().common.optional }}</span></label>
-      <input id="hireDate" class="input" type="date" max="9999-12-31" formControlName="hireDate">
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting() || loadingManagers()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ employee() ? t().common.saveChanges : t().employees.add }} }
-      </button>
-    </div>
+    </section>
   </form>
-</app-modal>
+</app-form-page>

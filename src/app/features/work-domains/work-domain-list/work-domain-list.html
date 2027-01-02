@@ -43,15 +43,15 @@
                 <span class="second" dir="auto">{{ domain.companyName }}</span>
               </td>
               <td>{{ offersOf(domain) }}</td>
-              <td>{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}</td>
+              <td><span class="pill" [class.good]="domain.isActive">{{ domain.isActive ? t().workDomains.open : t().workDomains.closed }}</span></td>
             </tr>
           }
         </tbody>
       </table>
     </div>
   }
-</div>
 
-@if (adding()) {
-  <app-work-domain-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
-}
+  @if (adding()) {
+    <app-work-domain-form (saved)="onAdded($event)" (closed)="adding.set(false)" />
+  }
+</div>

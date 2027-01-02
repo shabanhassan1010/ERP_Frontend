@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { openFormGuard } from './core/guards/open-form-guard';
 import { pageGuard } from './core/guards/page-guard';
 import { authGuard, signedInGuard } from './core/guards/auth-guard';
 import { titleOf } from './core/i18n/page-title';
@@ -65,6 +66,7 @@ export const routes: Routes = [
         path: 'users',
         title: titleOf('users'),
         canActivate: [pageGuard('users')],
+        canDeactivate: [openFormGuard],
         loadComponent: () => import('./features/users/users').then((m) => m.Users),
       },
     ],

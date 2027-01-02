@@ -1,42 +1,39 @@
-<app-modal [heading]="team() ? t().teams.edit : t().teams.add" (dismissed)="close()">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+<app-form-page [heading]="team() ? t().teams.edit : t().teams.add" [saveLabel]="team() ? t().common.saveChanges : t().teams.add"
+               [dirty]="form.dirty" [saving]="submitting()" [waiting]="loading()" (closed)="closed.emit()">
+  <form id="page-form" class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" [outdated]="outdated()" [loading]="loading()" (loadAgain)="loadAgain()" />
 
-    <div class="pair">
-      <div class="field">
-        <label for="nameEn">{{ t().form.nameEn }}</label>
-        <input #firstField id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
-               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
-        }
+    <section class="card part">
+      <h2>{{ t().form.basics }}</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="nameEn">{{ t().form.nameEn }}</label>
+          <input #firstField id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
+                 [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+          @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+                 [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+          @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="field-error">{{ t().form.nameArInvalid(100) }}</span>
+          }
+        </div>
+        @if (!team()) { <span class="field-hint whole">{{ t().teams.nameHint }}</span> }
+
+        <div class="field whole">
+          <label for="description">{{ t().teams.description }} <span class="optional">{{ t().common.optional }}</span></label>
+          <textarea id="description" class="input" dir="auto" formControlName="description"
+                    [class.invalid]="form.controls.description.touched && form.controls.description.invalid"></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <span class="field-error">{{ t().teams.descriptionInvalid(500) }}</span>
+          }
+        </div>
       </div>
-
-      <div class="field">
-        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
-        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">{{ t().form.nameArInvalid(100) }}</span>
-        }
-      </div>
-    </div>
-    @if (!team()) { <span class="field-hint">{{ t().teams.nameHint }}</span> }
-
-    <div class="field">
-      <label for="description">{{ t().teams.description }} <span class="optional">{{ t().common.optional }}</span></label>
-      <textarea id="description" class="input" dir="auto" formControlName="description"
-                [class.invalid]="form.controls.description.touched && form.controls.description.invalid"></textarea>
-      @if (form.controls.description.touched && form.controls.description.invalid) {
-        <span class="field-error">{{ t().teams.descriptionInvalid(500) }}</span>
-      }
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting() || loading()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ team() ? t().common.saveChanges : t().teams.add }} }
-      </button>
-    </div>
+    </section>
   </form>
-</app-modal>
+</app-form-page>

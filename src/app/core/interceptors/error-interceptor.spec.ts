@@ -11,7 +11,7 @@ import { inBackground } from './background';
 import { errorInterceptor } from './error-interceptor';
 import { shownOnPage } from './shown-on-page';
 
-const NOT_ANSWERING = "The ERP server isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.";
+const NOT_ANSWERING = "ERP System isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.";
 
 // The two interceptors together, in the order of app.config.ts.
 describe('every error reaches the person', () => {

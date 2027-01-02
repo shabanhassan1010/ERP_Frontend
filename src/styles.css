@@ -1,97 +1,126 @@
 /* ==========================================================================
    ERP design system
 
-   A filing cabinet: green metal, buff folders, white paper. The green holds the navigation,
-   and buff marks what is new. Everything else stays plain.
+   A pale menu, a white bar at the top, and white cards with a thin line on a pale grey page. Violet is the one
+   colour for what a person can do. Green, yellow and red only say how something is.
    ========================================================================== */
 
-/* ---------- font: Mada, one family for English and Arabic (public/fonts, so it also works offline) ---------- */
-@font-face { font-family: Mada; font-weight: 200 900; font-display: swap; src: url('/fonts/mada-latin-wght-normal.woff2') format('woff2'); }
-@font-face { font-family: Mada; font-weight: 200 900; font-display: swap; src: url('/fonts/mada-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
-@font-face { font-family: Mada; font-weight: 200 900; font-display: swap; src: url('/fonts/mada-arabic-wght-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF; }
+/* ---------- font: IBM Plex Sans, drawn for English and Arabic together (public/fonts, so it also works offline) ---------- */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 100 700; font-display: swap; src: url('/fonts/plex-sans-latin.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 100 700; font-display: swap; src: url('/fonts/plex-sans-latin-ext.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url('/fonts/plex-sans-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-display: swap; src: url('/fonts/plex-sans-arabic-500.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-display: swap; src: url('/fonts/plex-sans-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-display: swap; src: url('/fonts/plex-sans-arabic-700.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC; }
 
 /* ---------- tokens ---------- */
 /* Never write a colour in a component when it lies on the page: the dark mode only changes the tokens. */
 :root {
   color-scheme: light;     /* what the browser draws itself: scrollbars, check boxes, the calendar of a date */
 
-  --green: #1d4d3f;        /* the metal: header and menu. White text on it */
-  --green-dark: #153a2f;   /* on the metal: hover, and the open page in the menu */
-  --green-ink: #1d4d3f;    /* green ON the page: links, focus, bars */
-  --green-pale: #edf3ef;   /* the row under the mouse */
-  --button: #1d4d3f;
-  --button-hover: #153a2f;
-  --buff: #ecc983;         /* folders and new things */
-  --buff-dark: #d9ab57;
-  --buff-pale: #fbf1da;
-  --on-buff: #222222;      /* text on buff, also in the dark */
+  --accent: #6c3bdc;       /* main buttons. White text on it */
+  --accent-dark: #5729ba;
+  --accent-ink: #6232cf;   /* violet ON the page: links, focus */
+  --accent-pale: #f3effe;  /* the row under the mouse */
 
-  --text: #222222;
-  --text-2: #5f6663;
-  --line: #dfe3e0;
-  --field-line: #8d9792;
-  --sheet: #ffffff;
-  --desk: #e9eeeb;         /* under the folders of the dashboard */
-  --field-off: #f1f3f2;    /* a field that can't be changed */
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235f6663' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  --menu: #fafafc;
+  --menu-text: #4b5365;
+  --menu-icon: #6c3bdc;
+  --menu-open: #ece6fb;    /* the page on the screen */
+  --menu-hover: #f0f1f5;
+  --menu-line: #e3e6ec;
+
+  --page: #f5f6f8;
+  --sheet: #ffffff;        /* cards, the bar at the top, fields */
+  --head: #f8f9fb;         /* the head of a table */
+  --text: #1d2433;
+  --text-2: #596275;
+  --line: #e3e6ec;
+  --field-line: #8f97a6;
+  --field-off: #f0f2f5;    /* a field that can't be changed */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23596275' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+
+  /* How something is. Each pair is words on a pale ground. */
+  --good: #0c6b43;
+  --good-pale: #def5e9;
+  --note: #ffe2a3;         /* new things, and what waits for somebody */
+  --note-dark: #c98500;
+  --note-pale: #fff5dc;
+  --on-note: #6b4300;
+  --info: #1f5fae;
+  --info-pale: #e3effc;
+  --off: #525b6c;
+  --off-pale: #eaecf1;
 
   --late: #b3261e;         /* text and lines of errors */
-  --late-soft: #fbeceb;
-  --late-ink: #7d1a14;     /* text on late-soft */
+  --late-soft: #fdeceb;
+  --late-ink: #8c1d16;     /* text on late-soft */
   --danger: #b3261e;       /* destructive buttons and error toasts. White text on it */
   --danger-hover: #8f1c16;
 
-  --shadow: rgb(21 58 47 / .22);
-  --backdrop: rgb(21 58 47 / .38);
+  --shadow: rgb(26 26 46 / .18);
+  --backdrop: rgb(26 26 46 / .45);
 
   /* Only for charts. Tested together: also people who can't tell red from green see two colours. */
-  --chart: #1f8a6b;
-  --chart-2: #c77f1a;
-  --chart-off: #a9b2ae;    /* a part that is only context */
-  --chart-track: #e3ece8;  /* the rest of the whole */
+  --chart: #7c4be6;
+  --chart-2: #d98a1f;
+  --chart-off: #aab1be;    /* a part that is only context */
+  --chart-track: #eaecf1;  /* the rest of the whole */
 
-  --ground: var(--sheet);  /* what the page lies on. The header and the open tab of the menu have it too */
-
-  --font: Mada, 'Segoe UI', sans-serif;
+  --font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
 
   --page-width: 1400px;
-  --menu-width: 196px;     /* the side menu. Closed it is narrower, and a small screen has it over the page (main-layout.css) */
-  --page-side: 32px;
+  --menu-width: 224px;     /* the side menu. Closed it is narrower, and a small screen has it over the page (main-layout.css) */
+  --page-side: 24px;
 }
 
-/* The same cabinet in a dark room: the paper is dark, and the metal and the buff stay. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --green: #1b463a;
-  --green-dark: #102e26;
-  --green-ink: #8ccbb2;
-  --green-pale: #222d29;
-  --button: #2c7560;
-  --button-hover: #256350;
-  --buff: #dcb868;
-  --buff-pale: #3a3120;
+  --accent: #7547dd;
+  --accent-dark: #6438c8;
+  --accent-ink: #b9a0ff;
+  --accent-pale: #2b2545;
 
-  --text: #e4e9e6;
-  --text-2: #a4aea9;
-  --line: #313a36;
-  --field-line: #6f7c76;
-  --sheet: #181d1b;
-  --desk: #101412;
-  --field-off: #232a27;
-  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a4aea9' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  --menu: #191826;
+  --menu-text: #c3c4d4;
+  --menu-icon: #a98bf7;
+  --menu-open: #33295a;
+  --menu-hover: #26253a;
+  --menu-line: #33324a;
+
+  --page: #13121d;
+  --sheet: #1d1c2b;
+  --head: #242336;
+  --text: #e8e8f1;
+  --text-2: #a8a9bd;
+  --line: #33324a;
+  --field-line: #6f7089;
+  --field-off: #28273a;
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a8a9bd' stroke-width='1.8'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+
+  --good: #7fdcb0;
+  --good-pale: #17382b;
+  --note: #57420f;
+  --note-dark: #e2ad3f;
+  --note-pale: #352c17;
+  --on-note: #ffdf97;
+  --info: #9cc6fb;
+  --info-pale: #1d3250;
+  --off: #b4b6c8;
+  --off-pale: #2f2e43;
 
   --late: #ff9b90;
-  --late-soft: #40211e;
+  --late-soft: #43211f;
   --late-ink: #ffc9c2;
 
   --shadow: rgb(0 0 0 / .55);
-  --backdrop: rgb(0 0 0 / .55);
+  --backdrop: rgb(0 0 0 / .6);
 
-  --chart: #2ba37f;
-  --chart-2: #bd8424;
-  --chart-off: #66716c;
-  --chart-track: #26332e;
+  --chart: #9069f0;
+  --chart-2: #cf8a2b;
+  --chart-off: #6c6e85;
+  --chart-track: #302f45;
 }
 
 /* ---------- base ---------- */
@@ -102,34 +131,46 @@ html { scroll-padding-top: 72px; }   /* what the keyboard or an error scrolls to
 
 body {
   margin: 0;
-  background: var(--sheet);
+  background: var(--page);
   color: var(--text);
-  font: 400 16px/1.45 var(--font);
+  font: 400 15px/1.45 var(--font);
 }
-[lang='ar'] body { font-size: 17px; }   /* Arabic letters look smaller than English ones of the same size */
+[lang='ar'] body { font-size: 16px; }   /* Arabic letters look smaller than English ones of the same size */
 
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-weight: 650; line-height: 1.25; }
-h1 { font-size: 26px; }
-h2 { font-size: 20px; }
+h1, h2, h3 { font-weight: 600; line-height: 1.25; }
+h1 { font-size: 23px; }
+h2 { font-size: 17px; }
 h3 { font-size: 16px; }
-a { color: var(--green-ink); }
+a { color: var(--accent-ink); }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
-:focus-visible { outline: 3px solid var(--focus, var(--green-ink)); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus, var(--accent-ink)); outline-offset: 2px; }
 
 /* ---------- page ---------- */
 .wrap {
   width: 100%; max-width: var(--page-width);
   padding-inline: var(--page-side);
 }
-.content { padding-top: 28px; padding-bottom: 64px; }
+.content { padding-top: 20px; padding-bottom: 64px; }
 
 /* The name of the page, how many rows there are, and the main button. */
 .page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 40px; margin-bottom: 16px; }
-.page-head .count { color: var(--text-2); font-size: 26px; line-height: 1.25; }
+.page-head .count { padding: 2px 9px; border-radius: 6px; background: var(--accent-pale); color: var(--accent-ink); font-size: 14px; font-weight: 500; }
 
-.back { margin-bottom: 8px; }             /* the link above the title: "Back to teams" */
+/* The main button above a list always adds something. */
+.page-head .btn-main::before {
+  content: ''; width: 14px; height: 14px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M7 1.500v11M1.500 7h11'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A part of a page or of a form has a short violet line under its name. */
+.page-head h2, .section-title, .part > h2 { position: relative; padding-bottom: 7px; }
+.page-head h2::after, .section-title::after, .part > h2::after {
+  content: ''; position: absolute; bottom: 0; inset-inline-start: 0; width: 28px; height: 2px; background: var(--accent);
+}
+
+.back { margin-bottom: 6px; }             /* the link above the title: "Back to teams" */
 .after-title { margin: 4px 0 18px; }       /* a line under a title without a list */
 
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -137,11 +178,17 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .muted { color: var(--text-2); }
 .small { font-size: 14px; }
 .nowrap { white-space: nowrap; }
-.attention { display: inline-block; padding: 1px 8px; border-radius: 5px; background: var(--buff); color: var(--on-buff); }   /* somebody has to act: "No manager" */
+.attention { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--note); color: var(--on-note); }   /* somebody has to act: "No manager" */
 
-/* The dashboard: folders on a desk, and in each folder its charts side by side. */
-.desk { min-height: calc(100dvh - 56px); background: var(--desk); }
-app-main-layout:has(.desk) { --ground: var(--desk); }
+/* How a row is: active, locked, closed. Without a second class it is off. */
+.pill { display: inline-block; padding: 1px 9px; border-radius: 6px; background: var(--off-pale); color: var(--off); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.pill.good { background: var(--good-pale); color: var(--good); }
+.pill.warn { background: var(--note); color: var(--on-note); }
+
+/* White paper for what belongs together. */
+.card { border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
+
+/* The charts of a card of the dashboard, side by side. */
 .chart-columns {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px;
   margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);
@@ -153,20 +200,22 @@ app-main-layout:has(.desk) { --ground: var(--desk); }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 40px; padding: 0 16px; border-radius: 6px;
   border: 1px solid var(--field-line); background: var(--sheet); color: var(--text);
-  font: 600 16px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
+  font: 500 15px/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.btn:hover:not(:disabled) { border-color: var(--green-ink); background: var(--green-pale); }
+.btn:hover:not(:disabled) { border-color: var(--accent-ink); background: var(--accent-pale); }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn-main { border-color: var(--button); background: var(--button); color: #fff; }
-.btn-main:hover:not(:disabled) { border-color: var(--button-hover); background: var(--button-hover); }
+.btn-main { border-color: var(--accent); background: var(--accent); color: #fff; }
+.btn-main:hover:not(:disabled) { border-color: var(--accent-dark); background: var(--accent-dark); }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-danger:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
+.btn-stop:not(:disabled) { border-color: var(--late); color: var(--late); }   /* opens the question before a danger */
+.btn-stop:hover:not(:disabled) { border-color: var(--late); background: var(--late-soft); }
 .btn-quiet { border-color: transparent; background: none; }
-.btn-small { min-height: 32px; padding: 0 12px; font-size: 15px; }
+.btn-small { min-height: 32px; padding: 0 12px; font-size: 14px; }
 
 /* A button that reads as a link: in a table row, or next to a label. */
 .link {
-  padding: 4px 0; border: 0; background: none; color: var(--green-ink);
+  padding: 4px 0; border: 0; background: none; color: var(--accent-ink);
   font: 500 15px/1.4 var(--font); cursor: pointer; white-space: nowrap;
 }
 .link:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
@@ -192,7 +241,7 @@ select.input {
 [dir='rtl'] .input[dir='ltr'] { text-align: right; }   /* a code or an email reads from the left, but stands under its Arabic label */
 .input.filter { width: auto; max-width: 100%; }   /* a dropdown in the row above a list */
 textarea.input { min-height: 110px; resize: vertical; }
-.input:focus { outline: 2px solid var(--green-ink); outline-offset: -1px; border-color: var(--green-ink); }
+.input:focus { outline: 2px solid var(--accent-ink); outline-offset: -1px; border-color: var(--accent-ink); }
 .input.invalid { border-color: var(--late); }
 .input:disabled { background-color: var(--field-off); color: var(--text-2); }
 .field-error { color: var(--late); font-size: 15px; font-weight: 500; }
@@ -201,65 +250,80 @@ textarea.input { min-height: 110px; resize: vertical; }
 .form { display: grid; align-content: start; gap: 18px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 14px; }   /* two short fields that belong together */
 
+/* A form that takes the place of its list (<app-form-page>). The list stays behind it, hidden. */
+:has(> * > app-form-page) > :not(:has(> app-form-page)) { display: none !important; }
+.part { padding: 20px 24px 24px; }
+.part > .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin-top: 18px; }
+.fields > .whole { grid-column: 1 / -1; }
+
 /* Stays at the bottom of the panel, so a long form always shows its button. */
 .form-actions {
   position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px;
   margin: 4px -28px 0; padding: 14px 28px; border-top: 1px solid var(--line); background: var(--sheet);
 }
 
-/* ---------- tables: straight on the page, no box around them ---------- */
-.table-wrap { position: relative; margin-inline: -10px; overflow-x: auto; container: table / inline-size; }   /* the lines reach a little past the text */
+/* ---------- tables: each one is a white card ---------- */
+.table-wrap { position: relative; overflow-x: auto; container: table / inline-size; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
 .table-wrap[aria-busy='true'] { opacity: .55; }
 .table { width: 100%; border-collapse: collapse; }
-.table th, .table td { padding-block: 9px; padding-inline: 0 20px; border-bottom: 1px solid var(--line); text-align: start; }
-.table th { white-space: nowrap; font-weight: 500; font-size: 15px; color: var(--text-2); }
+.table th, .table td { padding-block: 9px; padding-inline: 0 18px; border-bottom: 1px solid var(--line); text-align: start; }
+.table tbody:last-child tr:last-child > * { border-bottom: 0; }
+.table th { white-space: nowrap; font-weight: 500; font-size: 14px; color: var(--text-2); }
+.table thead th { background: var(--head); }
 .table td { vertical-align: top; }
-.table th:first-child, .table td:first-child { padding-inline-start: 10px; }
-.table th:last-child, .table td:last-child { padding-inline-end: 10px; }
-.table tbody tr:hover { background: var(--green-pale); }
+.table th:first-child, .table td:first-child { padding-inline-start: 16px; }
+.table th:last-child, .table td:last-child { padding-inline-end: 16px; }
+.table tbody tr:hover { background: var(--accent-pale); }
 .table .code { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .table .main { font-weight: 600; white-space: nowrap; }
-.table .name-link { text-decoration: none; }   /* a name that opens a page: only the first of the two names is the link */
-.table .name-link .main { text-decoration: underline; text-underline-offset: 2px; }
+.table .name-link { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }   /* a name that opens a page: only the first of the two names is the link */
+.table .name-link:hover .main { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 .table .name-link span:not(.main) { color: var(--text); }
 .table .off .name-link span:not(.main) { color: var(--text-2); }
 .table .note { min-width: 24ch; }
-.table .second { display: block; color: var(--text-2); font-size: 15px; }
+.table .second { display: block; color: var(--text-2); font-size: 14px; }
 .table .actions { text-align: end; white-space: nowrap; }
 
 /* When a table is still wider than the page, the other columns slide under the buttons and the buttons stay in sight.
    The fade beside them has the colour of the page, so it only shows then. */
 .table .actions, .table th:last-child:has(.visually-hidden) { position: sticky; inset-inline-end: 0; z-index: 1; background: var(--sheet); }
-.table tbody tr:hover .actions { background: var(--green-pale); }
+.table tbody tr:hover .actions { background: var(--accent-pale); }
 .table .actions { padding-inline-start: 12px; }
+.table thead th:last-child:has(.visually-hidden) { background: var(--head); }
 .table .actions::before {
   content: ''; position: absolute; inset-block: 0; inset-inline-end: 100%; width: 16px;
   --fade: var(--sheet); background: linear-gradient(to left, var(--fade), transparent); pointer-events: none;
 }
-.table tbody tr:hover .actions::before { --fade: var(--green-pale); }
+.table tbody tr:hover .actions::before { --fade: var(--accent-pale); }
 [dir='rtl'] .table .actions::before { background: linear-gradient(to right, var(--fade), transparent); }
 .table .link { padding: 0; font-size: inherit; line-height: inherit; }
 
-/* The list that "Actions" opens (<app-row-menu>). */
+/* The button of a row (<app-row-menu>): three dots, and its name when the mouse or the keyboard reaches the row. */
+.row-button { display: inline-grid; justify-items: end; align-items: center; min-width: 64px; padding-inline: 6px; border-color: transparent; background: none; }
+.row-button > * { grid-area: 1 / 1; }
+.row-button .word, tr:hover .row-button .dots, .row-button:is(:focus-visible, .open) .dots { opacity: 0; }
+tr:hover .row-button .word, .row-button:is(:focus-visible, .open) .word { opacity: 1; }
+
+/* The list that "Actions" opens. */
 .row-menu {
-  inset: auto; min-width: 176px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px;
+  inset: auto; min-width: 176px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 6px;
   background: var(--sheet); color: var(--text); box-shadow: 0 6px 24px var(--shadow);
 }
 .row-menu button {
-  display: block; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 5px;
-  background: none; color: inherit; font: 500 16px/1.4 var(--font); text-align: start; cursor: pointer;
+  display: block; width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: 400 15px/1.4 var(--font); text-align: start; cursor: pointer;
 }
-.row-menu button:hover:not(:disabled) { background: var(--green-pale); }
+.row-menu button:hover:not(:disabled) { background: var(--accent-pale); }
 .row-menu button:disabled { opacity: .5; cursor: default; }
 .table .off td { color: var(--text-2); }
 .table .off .main { font-weight: 400; }
 
 /* English at one side and Arabic at the other, like a letterhead (<app-names>). */
 .names { display: flex; justify-content: space-between; gap: 4px 28px; max-width: 460px; }
-.table [lang='ar'] { font-size: 17px; }
+.table [lang='ar'] { font-size: 15px; }
 
 /* ---------- messages and states ---------- */
-.notice { padding: 12px 16px; border-radius: 6px; background: var(--buff-pale); }
+.notice { padding: 14px 18px; border-radius: 6px; background: var(--note-pale); }
 .notice ul { margin-top: 4px; padding-inline-start: 20px; list-style: disc; }
 .notice-error { background: var(--late-soft); color: var(--late-ink); }
 
@@ -268,7 +332,7 @@ textarea.input { min-height: 110px; resize: vertical; }
 .done > :first-child { max-width: 75ch; }
 .done > :last-child { margin-inline-start: auto; }
 
-.state { padding: 36px 0; border-top: 1px solid var(--line); }
+.state { padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); }
 .state p { max-width: 60ch; margin-top: 4px; color: var(--text-2); }
 .state .btn { margin-top: 16px; }
 
@@ -286,8 +350,10 @@ textarea.input { min-height: 110px; resize: vertical; }
 
 @media (max-width: 700px) {
   :root { --page-side: 16px; }
-  .page-head:not(.title):has(.btn + .btn) .spacer { flex-basis: 100%; }   /* two buttons go under the title of a list */
-  h1, .page-head .count { font-size: 23px; }
+  .part { padding: 16px; }
+  .part > .fields { grid-template-columns: minmax(0, 1fr); }
+  .page-head:has(.btn + .btn) .spacer { flex-basis: 100%; }   /* two buttons go under the title */
+  h1 { font-size: 21px; }
   .names { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {

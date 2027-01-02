@@ -2,18 +2,51 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 14px;
 }
 
 .search {
-  flex: 0 1 380px;
+  position: relative;
+  flex: 1 1 320px;
 }
 
-select {
-  width: auto;
-  max-width: 100%;
+.search svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 12px;
+  margin-block: auto;
+  color: var(--text-2);
+  pointer-events: none;
 }
 
-@media (max-width: 700px) {
-  .search { flex-basis: 100%; }
+.search .input {
+  padding-inline-start: 38px;
+}
+
+/* One click for the most used filter. */
+.statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px 14px;
+}
+
+.statuses button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--text-2);
+  font: 500 14px/1 var(--font);
+  cursor: pointer;
+}
+
+.statuses button:hover {
+  border-color: var(--accent-ink);
+}
+
+.statuses button[aria-pressed='true'] {
+  border-color: var(--accent-ink);
+  background: var(--accent-pale);
+  color: var(--accent-ink);
 }

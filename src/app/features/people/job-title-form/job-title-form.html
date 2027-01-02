@@ -1,48 +1,50 @@
-<app-modal [heading]="jobTitle() ? t().jobTitles.edit : t().jobTitles.add" (dismissed)="close()">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+<app-form-page [heading]="jobTitle() ? t().jobTitles.edit : t().jobTitles.add" [saveLabel]="jobTitle() ? t().common.saveChanges : t().jobTitles.add"
+               [dirty]="form.dirty" [saving]="submitting()" (closed)="closed.emit()">
+  @if (jobTitle(); as current) {
+    <!-- Not while something is typed: the button would throw it away. -->
+    <button headButton type="button" class="btn" [class.btn-stop]="current.isActive" [disabled]="form.dirty || submitting()"
+            (click)="statusChange.emit()">{{ current.isActive ? t().list.deactivate : t().list.activate }}</button>
+  }
+  <form id="page-form" class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-error [message]="errorMessage()" />
 
-    <div class="pair">
-      <div class="field">
-        <label for="nameEn">{{ t().form.nameEn }}</label>
-        <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
-               [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
-        @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
-          <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
-        }
+    <section class="card part">
+      <h2>{{ t().form.basics }}</h2>
+      <div class="fields">
+        <div class="field">
+          <label for="nameEn">{{ t().form.nameEn }}</label>
+          <input id="nameEn" class="input" dir="ltr" formControlName="nameEn" autocomplete="off"
+                 [class.invalid]="form.controls.nameEn.touched && form.controls.nameEn.invalid">
+          @if (form.controls.nameEn.touched && form.controls.nameEn.invalid) {
+            <span class="field-error">{{ t().form.nameEnInvalid(100) }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
+          <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
+                 [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
+          @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
+            <span class="field-error">{{ t().form.nameArInvalid(100) }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="positionLevel">{{ t().common.position }}</label>
+          <select id="positionLevel" class="input" formControlName="positionLevel"
+                  [class.invalid]="form.controls.positionLevel.touched && form.controls.positionLevel.invalid">
+            <option value="">{{ t().jobTitles.choosePosition }}</option>
+            @for (level of positionLevels; track level) {
+              <option [value]="level">{{ t().positions[level] }}</option>
+            }
+          </select>
+          @if (form.controls.positionLevel.touched && form.controls.positionLevel.invalid) {
+            <span class="field-error">{{ t().jobTitles.positionMissing }}</span>
+          } @else {
+            <span class="field-hint">{{ t().jobTitles.positionHint }}</span>
+          }
+        </div>
       </div>
-
-      <div class="field">
-        <label for="nameAr">{{ t().form.nameAr }} <span class="optional">{{ t().common.optional }}</span></label>
-        <input id="nameAr" class="input" dir="rtl" lang="ar" formControlName="nameAr" autocomplete="off"
-               [class.invalid]="form.controls.nameAr.touched && form.controls.nameAr.invalid">
-        @if (form.controls.nameAr.touched && form.controls.nameAr.invalid) {
-          <span class="field-error">{{ t().form.nameArInvalid(100) }}</span>
-        }
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="positionLevel">{{ t().common.position }}</label>
-      <select id="positionLevel" class="input" formControlName="positionLevel"
-              [class.invalid]="form.controls.positionLevel.touched && form.controls.positionLevel.invalid">
-        <option value="">{{ t().jobTitles.choosePosition }}</option>
-        @for (level of positionLevels; track level) {
-          <option [value]="level">{{ t().positions[level] }}</option>
-        }
-      </select>
-      @if (form.controls.positionLevel.touched && form.controls.positionLevel.invalid) {
-        <span class="field-error">{{ t().jobTitles.positionMissing }}</span>
-      } @else {
-        <span class="field-hint">{{ t().jobTitles.positionHint }}</span>
-      }
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="btn btn-quiet" (click)="close()">{{ t().common.cancel }}</button>
-      <button type="submit" class="btn btn-main" [disabled]="submitting()">
-        @if (submitting()) { <span class="spinner"></span> {{ t().common.saving }} } @else { {{ jobTitle() ? t().common.saveChanges : t().jobTitles.add }} }
-      </button>
-    </div>
+    </section>
   </form>
-</app-modal>
+</app-form-page>

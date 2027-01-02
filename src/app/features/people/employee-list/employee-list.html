@@ -1,3 +1,14 @@
+<div class="page-head">
+  <h1>{{ t().employees.title }}</h1>
+  @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
+  <span class="spacer"></span>
+  @if (canEdit()) {
+    <button type="button" class="btn btn-main" (click)="editing.set('new')">{{ t().employees.add }}</button>
+  } @else {
+    <span class="muted">{{ t().list.onlyHr }}</span>
+  }
+</div>
+
 <!-- The status box is always there: a screen reader only speaks a change inside a box that it knows. -->
 <div role="status">
   @if (done(); as result) {
@@ -41,17 +52,6 @@
       </div>
       <button type="button" class="btn btn-small btn-quiet" (click)="done.set(null)">{{ t().common.close }}</button>
     </div>
-  }
-</div>
-
-<div class="page-head">
-  <h1>{{ t().employees.title }}</h1>
-  @if (totalCount()) { <span class="count">{{ totalCount() }}</span> }
-  <span class="spacer"></span>
-  @if (canEdit()) {
-    <button type="button" class="btn btn-main" (click)="editing.set('new')">{{ t().employees.add }}</button>
-  } @else {
-    <span class="muted">{{ t().list.onlyHr }}</span>
   }
 </div>
 
@@ -127,7 +127,11 @@
               @for (code of employee.oldCodes; track code) { <span class="second nowrap">{{ t().employees.oldCode(code) }}</span> }
             </td>
             <td>
-              <app-names [of]="employee" below />
+              @if (canEdit()) {
+                <button type="button" class="name-link" (click)="editing.set(employee)"><app-names [of]="employee" below /></button>
+              } @else {
+                <app-names [of]="employee" below />
+              }
               @if (employee.email) { <span class="second">{{ employee.email }}</span> }
             </td>
             <td>
@@ -141,10 +145,10 @@
             <td><bdi>{{ employee.managerName || t().none }}</bdi></td>
             <td>
               @if (employee.isActive) {
-                {{ t().common.active }}
+                <span class="pill good">{{ t().common.active }}</span>
                 @if (!employee.hasLogin) { <span class="second nowrap">{{ t().employees.noLogin }}</span> }
               } @else {
-                {{ t().common.inactive }}
+                <span class="pill">{{ t().common.inactive }}</span>
                 @if (employee.leftOn) { <span class="second nowrap">{{ t().employees.left(dateText(employee.leftOn)) }}</span> }
               }
               @if (employee.hireDate) { <span class="second nowrap">{{ t().employees.hired(dateText(employee.hireDate)) }}</span> }
@@ -183,7 +187,8 @@
 
 @if (editing(); as row) {
   <app-employee-form [employee]="row === 'new' ? null : row" (created)="onDone('added', $event)" (saved)="onSaved()"
-                     (outdated)="load()" (closed)="editing.set(null)" />
+                     [canChangeStatus]="row !== 'new' && row.positionLevel !== 'Owner' && row.employeeId !== myEmployeeId()"
+                     (statusChange)="row !== 'new' && changeStatus(row)" (outdated)="load()" (closed)="editing.set(null)" />
 }
 
 @if (moving(); as employee) {

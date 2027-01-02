@@ -14,7 +14,7 @@
 
 .bell:hover,
 .bell[aria-expanded='true'] {
-  background: var(--display-hover, var(--green-dark));
+  background: var(--display-hover, var(--accent-dark));
 }
 
 .badge {
@@ -24,22 +24,21 @@
   min-width: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--buff);
-  color: var(--on-buff);
+  background: var(--danger);
+  color: #fff;
   font: 600 12px/18px var(--font);
   text-align: center;
 }
 
 /* Placed by the bar of the header, not by the bell: on a phone the bell can be anywhere in the row. */
 .panel {
-  --focus: var(--green-ink); /* the header of a phone is green, the panel never */
   position: absolute;
-  top: 100%;
+  top: calc(100% + 4px);
   inset-inline-end: var(--page-side);
   z-index: 20;
   width: min(400px, calc(100% - 2 * var(--page-side)));
   border: 1px solid var(--line);
-  border-radius: 0 0 10px 10px;
+  border-radius: 10px;
   background: var(--sheet);
   color: var(--text);
   box-shadow: 0 6px 24px var(--shadow);
@@ -76,7 +75,7 @@ li + li {
 }
 
 .message:hover {
-  background: var(--green-pale);
+  background: var(--accent-pale);
 }
 
 .message:focus-visible {
@@ -95,7 +94,7 @@ li + li {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--buff-dark);
+  background: var(--accent-ink);
 }
 
 .text,

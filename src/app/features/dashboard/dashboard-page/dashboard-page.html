@@ -1,4 +1,3 @@
-<div class="desk">
 <div class="wrap content">
   <div class="page-head">
     <h1>{{ t().dashboard.title }}</h1>
@@ -26,13 +25,13 @@
       <a class="btn" routerLink="/profile">{{ t().common.toProfile }}</a>
     </div>
   } @else if (dashboard(); as d) {
-    <!-- The person's own people first, then what they look after for everybody. Each part is one folder. -->
+    <!-- The person's own people first, then what they look after for everybody. Each part is one card. -->
     @if (d.myCompanies; as companies) {
       <app-company-numbers [heading]="t().dashboard.yourCompanies" [companies]="companies" />
     }
     @if (d.myDepartment; as department) {
       <app-folder [heading]="department.departmentName">
-        <span folderAction class="muted beside"><bdi>{{ department.companyName }}</bdi></span>
+        <span folderAction class="muted"><bdi>{{ department.companyName }}</bdi></span>
         <app-people-part [part]="department" showTopManager />
       </app-folder>
     }
@@ -44,7 +43,7 @@
     }
     @if (logins(); as logins) {
       <app-folder [heading]="t().dashboard.logins">
-        @if (canOpenLogins()) { <a folderAction class="beside" routerLink="/users">{{ t().dashboard.openLogins }}</a> }
+        @if (canOpenLogins()) { <a folderAction routerLink="/users">{{ t().dashboard.openLogins }}</a> }
         <app-figures [items]="logins.figures" />
         <div class="chart-columns">
           <app-share-chart [heading]="t().dashboard.status" [parts]="logins.status" />
@@ -53,5 +52,4 @@
       </app-folder>
     }
   }
-</div>
 </div>

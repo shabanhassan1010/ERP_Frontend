@@ -182,7 +182,7 @@ describe('work domains', () => {
     const save = next('PUT', API.workDomains.one(5));
     expect(save.request.body).toEqual({ ...names, ...switches, allowSelfClaim: true });
     answer(save, ok(domain({ allowSelfClaim: true }), 'Settings saved.'));
-    expect(field('dialog')).toBeNull();
+    expect(field('dialog, app-form-page')).toBeNull();
   });
 
   it('gives a role, and offers nobody the same role twice', async () => {
@@ -213,7 +213,7 @@ describe('work domains', () => {
     choose('#employeeId', '1');
     submit();
     answer(next('POST', API.workDomains.staff(5)), ok(domain({ staff: [setupAdmin, { ...ahmed, workDomainStaffId: 13, role: 'Viewer' }] }), 'Role given.'));
-    expect(field('dialog')).toBeNull();
+    expect(field('dialog, app-form-page')).toBeNull();
     expect(root().querySelectorAll('tbody tr').length).toBe(2);
   });
 

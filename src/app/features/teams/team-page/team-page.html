@@ -11,6 +11,7 @@
   } @else if (team(); as team) {
     <div class="page-head title">
       <h1><bdi>{{ names()[0] }}</bdi></h1>
+      <span class="pill" [class.good]="team.isActive">{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}</span>
       <span class="spacer"></span>
       @if (team.canEdit) {
         <button type="button" class="btn" (click)="dialog.set('edit')">{{ t().list.edit }}</button>
@@ -21,7 +22,7 @@
     </div>
     @if (names()[1]; as other) { <p class="muted"><bdi>{{ other }}</bdi></p> }
     <p class="muted">
-      <bdi>{{ team.departmentName }}</bdi>{{ t().comma }}<bdi>{{ team.companyName }}</bdi>{{ t().comma }}{{ team.isActive ? t().common.active : team.deactivatedAt ? t().teams.closed : t().teams.isNew }}
+      <bdi>{{ team.departmentName }}</bdi>{{ t().comma }}<bdi>{{ team.companyName }}</bdi>
     </p>
     @if (team.description) { <p class="description"><bdi>{{ team.description }}</bdi></p> }
 

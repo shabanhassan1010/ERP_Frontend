@@ -18,17 +18,18 @@
 
 .missing .ready::after {
   content: ' ✓' / '';
-  color: var(--green-ink);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
 .part {
-  margin: 32px 0 8px;
+  margin: 32px 0 12px;
 }
 
 .settings {
   max-width: 640px;
   margin: 0;
+  padding: 6px 18px;
 }
 
 .settings div {
@@ -37,6 +38,10 @@
   gap: 20px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
+}
+
+.settings div:last-child {
+  border: 0;
 }
 
 .settings dd {

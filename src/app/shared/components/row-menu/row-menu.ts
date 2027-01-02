@@ -9,11 +9,12 @@ let nextId = 1;
 @Component({
   selector: 'app-row-menu',
   template: `
-    <button #opener type="button" class="btn btn-small" [attr.popovertarget]="id" [attr.aria-label]="t().common.actionsFor(name())">
-      {{ t().common.actions }}
-      <svg width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
+    <button #opener type="button" class="btn btn-small row-button" [class.open]="isOpen()" [attr.popovertarget]="id"
+            [attr.aria-label]="t().common.actionsFor(name())">
+      <svg class="dots" width="20" height="5" fill="currentColor" aria-hidden="true">
+        <circle cx="2.5" cy="2.5" r="2" /><circle cx="10" cy="2.5" r="2" /><circle cx="17.5" cy="2.5" r="2" />
       </svg>
+      <span class="word">{{ t().common.actions }}</span>
     </button>
     <div #list [id]="id" popover class="row-menu" (beforetoggle)="onToggle($event)" (click)="close()">
       <ng-content />
@@ -28,7 +29,7 @@ export class RowMenu {
 
   private opener = viewChild.required<ElementRef<HTMLElement>>('opener');
   private list = viewChild.required<ElementRef<HTMLElement>>('list');
-  private isOpen = signal(false);
+  readonly isOpen = signal(false);
 
   constructor() {
     // The list has a fixed place on the screen, so it would lose its row. true = also when only the table slides:

@@ -103,7 +103,7 @@ describe('teams', () => {
     const refused = next('POST', API.teams.all);
     expect(refused.request.body).toEqual({ nameEn: 'Tech Support', nameAr: null, description: null });
     answer(refused, { success: false, message: 'This department already has an active team with the name Tech Support.' }, 409);
-    expect(root().querySelector('dialog')!.textContent).toContain('already has an active team');
+    expect(root().querySelector('app-form-page')!.textContent).toContain('already has an active team');
 
     submit();
     answer(next('POST', API.teams.all), ok(team(), 'Team added.'), 201);
@@ -165,7 +165,7 @@ describe('teams', () => {
     const add = next('POST', API.teams.members(7));
     expect(add.request.body).toEqual({ employeeIds: [1, 2] });
     answer(add, ok(team({}, [ali, tarek]), 'Members added.'));
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(button('Activate team').disabled).toBe(true);
 
     press('Make Tarek the Key Person'); // the first one: no question
@@ -209,7 +209,7 @@ describe('teams', () => {
     const save = next('PUT', API.teams.one(7));
     expect(save.request.body).toEqual({ nameEn: 'IT Support', nameAr: 'الدعم', description: null, rowVersion: 'AAE=' });
     answer(save, ok(withTarek({ isActive: true, nameEn: 'IT Support' }), 'Team saved.'));
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     expect(root().querySelector('h1')!.textContent).toBe('IT Support');
   });
 

@@ -6,6 +6,7 @@ import { texts } from '../../../core/i18n/language';
 import { DEFAULT_LIST_FILTERS, ListFilters } from '../../../core/models/paged-result.model';
 import { Team, TeamDetails } from '../../../core/models/team.model';
 import { ProfileService } from '../../../core/services/profile.service';
+import { OpenFormService } from '../../../core/services/open-form.service';
 import { TeamService } from '../../../core/services/team.service';
 import { ListFiltersBar } from '../../../shared/components/list-filters/list-filters';
 import { Names } from '../../../shared/components/names/names';
@@ -23,6 +24,7 @@ export class TeamList implements OnInit {
   private teamService = inject(TeamService);
   private profileService = inject(ProfileService);
   private router = inject(Router);
+  private openForm = inject(OpenFormService);
 
   readonly t = texts;
 
@@ -90,6 +92,7 @@ export class TeamList implements OnInit {
 
   // The next steps, people and the Key Person, are on the page of the team.
   onAdded(team: TeamDetails): void {
+    this.openForm.current.set(null); // it is saved, so openFormGuard has nothing to ask
     this.router.navigate(['/teams', team.teamId]);
   }
 }

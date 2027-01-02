@@ -162,7 +162,7 @@ describe('people and departments', () => {
     const request = next('PUT', API.companies.one(2));
     expect(request.request.body).toEqual({ code: 'ALX', nameEn: 'Alex', nameAr: 'الإسكندرية', parentCompanyId: 1 });
     answer(request, { success: true, message: 'Company saved.', data: company });
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     answer(next('GET', API.companies.all), page([company]));
   });
 
@@ -260,7 +260,7 @@ describe('people and departments', () => {
     }, 201);
     answer(next('GET', API.employees.all), page([employee]));
 
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     const added = root().querySelector('[role=status]')!;
     expect(added.textContent).toContain('ALX-IT-002');
     expect(added.textContent).toContain('Karim');
@@ -339,7 +339,7 @@ describe('people and departments', () => {
     submit();
     const message = 'The department still has a manager: Yasser. The place must be free first.';
     answer(next('POST', API.employees.all), { success: false, message }, 422);
-    expect(root().querySelector('dialog .notice-error')!.textContent).toContain(message);
+    expect(root().querySelector('app-form-page .notice-error')!.textContent).toContain(message);
     expect(root().querySelector<HTMLInputElement>('#nameEn')!.value).toBe('Nada');
   });
 
@@ -382,7 +382,7 @@ describe('people and departments', () => {
     expect(save.request.body).toEqual({ jobTitleId: 4, managerEmployeeId: 13, reports: [] });
     answer(save, { data: { employee: { ...employee, jobTitleName: 'IT supervisor', managerName: 'Yasser' }, movedEmployees: [karim] } });
     answer(next('GET', API.employees.all), page([employee]));
-    expect(root().querySelector('dialog')).toBeNull();
+    expect(root().querySelector('dialog, app-form-page')).toBeNull();
     const status = root().querySelector('[role=status]')!.textContent;
     expect(status).toContain('IT supervisor');
     expect(status).toContain('Karim');

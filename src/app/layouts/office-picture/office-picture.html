@@ -1,0 +1,107 @@
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMinYMax slice">
+  <defs>
+    <!-- People: the colours of the shirt, the hair and the skin come from where they are used. -->
+    <g id="head"><path d="M-3-58h6v8h-6z" fill="var(--skin)" /><circle cy="-64" r="9" fill="var(--skin)" /><path d="M-10-62c-1-9 4-13 10-13 7 0 11 5 10 11-5 0-9-2-11-5-2 4-5 6-9 7z" fill="var(--hair)" /></g>
+    <g id="head-scarf"><path d="M-10-50c-2-5-2-25 10-25s12 20 10 25z" fill="var(--hair)" /><ellipse cx="1.5" cy="-64" rx="6.5" ry="7.5" fill="var(--skin)" /></g>
+    <g id="legs"><path class="leg" d="M-3-28V-3h4" /><path class="leg back" d="M3-28V-3h4" /></g>
+    <g id="stand"><path class="still" d="M-4-28V-3h4M4-28V-3h4" /><rect x="-10" y="-54" width="20" height="30" rx="7" fill="var(--shirt)" /><path class="arm" d="M1-47v17" /><use href="#head" /></g>
+    <g id="walk"><use href="#legs" /><rect x="-10" y="-54" width="20" height="30" rx="7" fill="var(--shirt)" /><path class="arm" d="M0-46l9 12" /><use href="#head" /></g>
+    <g id="sit"><path class="chair" d="M-15-48v25H8M-4-23V-2M-12-2H4" /><path class="still" d="M-4-27h18V-3h5" /><rect x="-12" y="-54" width="19" height="30" rx="7" fill="var(--shirt)" /><path class="arm typing" d="M-2-46l8 10h12" /><use href="#head" /></g>
+    <g id="stand-scarf"><path class="still" d="M-4-28V-3h4M4-28V-3h4" /><rect x="-10" y="-54" width="20" height="30" rx="7" fill="var(--shirt)" /><path class="arm" d="M1-47v17" /><use href="#head-scarf" /></g>
+    <g id="walk-scarf"><use href="#legs" /><rect x="-10" y="-54" width="20" height="30" rx="7" fill="var(--shirt)" /><path class="arm" d="M0-46l9 12" /><use href="#head-scarf" /></g>
+    <g id="sit-scarf"><path class="chair" d="M-15-48v25H8M-4-23V-2M-12-2H4" /><path class="still" d="M-4-27h18V-3h5" /><rect x="-12" y="-54" width="19" height="30" rx="7" fill="var(--shirt)" /><path class="arm typing" d="M-2-46l8 10h12" /><use href="#head-scarf" /></g>
+    <g id="desk"><path class="wood" d="M0-35h70" /><path class="wood thin" d="M8-33V0M62-33V0" /><path class="metal" d="M46-37v-6M39-37h14" /><rect x="30" y="-65" width="32" height="22" rx="2" class="screen" /><path class="lines" d="M35-58h16M35-53h20M35-48h11" /></g>
+    <g id="plant"><path d="M-7-14H7L5 0H-5z" class="pot" /><path d="M0-14c-2-12-9-16-14-17 0 8 4 15 14 17 0-14 3-24 9-29 4 11 1 22-9 29 8-9 15-10 19-9-3 7-9 11-19 9" class="leaf" /></g>
+    <g id="box"><rect x="-13" y="-22" width="26" height="22" class="carton" /><path d="M-4-22v8h8v-8" class="tape" /></g>
+    <g id="tree"><path class="trunk" d="M0 0v-64M0-34l14-16M0-26l-13-14" /><path class="crown" d="M0-132c26 0 40 20 36 40 10 16-4 40-36 40s-46-24-36-40c-4-20 10-40 36-40z" /></g>
+    <g id="cloud"><path class="cloud" d="M0 0c-16 0-18-22 0-24 4-20 34-22 42-6 18-8 36 4 32 18 12 2 10 12 0 12z" /></g>
+    <clipPath id="shaft"><path d="M536 461h62v339h-62z" /></clipPath>
+  </defs>
+
+  <rect width="1600" height="900" class="sky" />
+  <g class="drift one"><use href="#cloud" x="0" y="130" /></g>
+  <g class="drift two"><use href="#cloud" x="0" y="250" /></g>
+  <g class="drift three"><use href="#cloud" x="0" y="70" /></g>
+
+  <!-- The town behind. -->
+  <path class="far" d="M0 800V560h90v-70h110v50h70v-120h130v90h60v60h120V500h150v-90h90v130h80v-60h140v-110h60v-40h50v150h90v-50h120v110h80v-60h90v320z" />
+  <path class="near" d="M840 800V590h110v-46h120v90h70V470h130v120h60v-36h120v80h70v-54h80v220z" />
+  <g class="window">
+    <rect x="858" y="612" width="11" height="16" class="blink" style="animation-delay: -1.7s" />
+    <rect x="882" y="612" width="11" height="16" />
+    <rect x="858" y="646" width="11" height="16" />
+    <rect x="882" y="646" width="11" height="16" />
+    <rect x="858" y="714" width="11" height="16" class="blink" style="animation-delay: -3.4s" />
+    <rect x="968" y="566" width="11" height="16" class="blink" style="animation-delay: -5.1s" />
+    <rect x="992" y="566" width="11" height="16" />
+    <rect x="1016" y="566" width="11" height="16" class="blink" style="animation-delay: -6.8s" />
+    <rect x="1040" y="600" width="11" height="16" class="blink" style="animation-delay: -8.5s" />
+    <rect x="992" y="668" width="11" height="16" />
+    <rect x="992" y="702" width="11" height="16" class="blink" style="animation-delay: -10.2s" />
+    <rect x="1040" y="702" width="11" height="16" />
+    <rect x="1158" y="560" width="11" height="16" class="blink" style="animation-delay: -11.9s" />
+    <rect x="1230" y="560" width="11" height="16" />
+    <rect x="1158" y="594" width="11" height="16" />
+    <rect x="1230" y="628" width="11" height="16" class="blink" style="animation-delay: -13.6s" />
+    <rect x="1182" y="662" width="11" height="16" class="blink" style="animation-delay: -15.3s" />
+    <rect x="1182" y="730" width="11" height="16" />
+    <rect x="1206" y="730" width="11" height="16" />
+    <rect x="1394" y="610" width="11" height="16" />
+    <rect x="1346" y="678" width="11" height="16" />
+    <rect x="1564" y="636" width="11" height="16" />
+    <rect x="1564" y="704" width="11" height="16" />
+    <rect x="1540" y="738" width="11" height="16" />
+  </g>
+  <use href="#tree" transform="translate(1010 802) scale(1)" />
+  <use href="#tree" transform="translate(1330 802) scale(1.15)" />
+  <use href="#tree" transform="translate(1480 802) scale(0.9)" />
+  <use href="#tree" transform="translate(46 802) scale(0.95)" />
+
+  <!-- The office, open at the front: three floors with a lift. -->
+  <rect x="84" y="442" width="732" height="364" class="wall" />
+  <path class="roof" d="M150 442v-26h64v26M640 442v-16h110v16M690 426v-34" />
+  <rect x="92" y="461" width="216" height="109" class="room a" />
+  <rect x="314" y="461" width="216" height="109" class="room b" />
+  <rect x="604" y="461" width="204" height="109" class="room c" />
+  <rect x="92" y="576" width="216" height="109" class="room c" />
+  <rect x="314" y="576" width="216" height="109" class="room a" />
+  <rect x="604" y="576" width="204" height="109" class="room d" />
+  <rect x="92" y="691" width="216" height="109" class="room d" />
+  <rect x="314" y="691" width="216" height="109" class="room c" />
+  <rect x="604" y="691" width="204" height="109" class="room a" />
+  <rect x="536" y="461" width="62" height="339" class="shaft" />
+  <g clip-path="url(#shaft)"><g class="lift"><path class="rope" d="M567-360v264" /><rect x="540" y="-98" width="54" height="98" class="cabin" /><g transform="translate(567 -2)" style="--shirt: #3f78c4; --hair: #2c2233; --skin: #c68d66"><use href="#stand" /></g></g></g>
+
+  <!-- Top floor: a team meets, somebody types, and the manager. -->
+  <rect x="160" y="478" width="76" height="44" class="paper" /><path class="bar" d="M176 514v-12" /><path class="bar two" d="M192 514v-22" /><path class="bar three" d="M208 514v-16" /><path class="bar four" d="M224 514v-28" />
+  <g transform="translate(132 570)" style="--shirt: #7a4fe0; --hair: #2c2233; --skin: #e9b894"><use href="#sit" class="nod" /></g>
+  <g transform="translate(272 570) scale(-1 1)" style="--shirt: #2f9a7c; --hair: #7a4fe0; --skin: #c68d66"><use href="#sit-scarf" class="nod late" /></g>
+  <path class="wood" d="M152 537h100" /><path class="wood thin" d="M202 539v29M184 568h36" /><path class="cup" d="M176 533v-8h8v8zM216 533h22" />
+  <g transform="translate(374 570)" style="--shirt: #e6a532; --hair: #5a3b2a; --skin: #e9b894"><use href="#sit" /></g><use href="#desk" x="390" y="570" /><use href="#plant" x="504" y="570" />
+  <path class="shelf" d="M618 500h74M618 530h74M618 560h74" /><path class="books" d="M626 498v-17M634 498v-21M642 498v-14M668 498v-19M676 498v-16M630 528v-19M638 528v-15M658 528v-21M666 528v-17M674 528v-14M682 528v-18" />
+  <g transform="translate(722 570)" style="--shirt: #dc6c55; --hair: #2c2233; --skin: #93603f"><use href="#stand" /></g><use href="#plant" x="778" y="570" />
+
+  <!-- Middle floor: two desks, the files, and the coffee. -->
+  <g transform="translate(118 685)" style="--shirt: #dc6c55; --hair: #dc6c55; --skin: #e9b894"><use href="#sit-scarf" /></g><use href="#desk" x="132" y="685" />
+  <g transform="translate(222 685)" style="--shirt: #3f78c4; --hair: #8a5a2e; --skin: #e9b894"><use href="#sit" /></g><use href="#desk" x="236" y="685" />
+  <path class="shelf" d="M324 614h196M324 648h196" /><path class="books wide" d="M334 612v-20M346 612v-20M358 612v-20M384 612v-20M396 612v-20M436 612v-20M448 612v-20M460 612v-20M472 612v-20M498 612v-20M334 646v-20M360 646v-20M372 646v-20M384 646v-20M424 646v-20M436 646v-20M474 646v-20M486 646v-20M498 646v-20" />
+  <g class="carry"><g transform="translate(0 685)" style="--shirt: #2f9a7c; --hair: #2c2233; --skin: #c68d66"><use href="#walk" /></g><use href="#box" transform="translate(16 659) scale(.8)" /></g>
+  <path class="wood" d="M622 650h62" /><path class="counter" d="M626 653h54v30h-54z" /><rect x="632" y="623" width="24" height="25" rx="3" class="machine" /><path class="steam" d="M668 641c-5-5 5-8 0-14" /><path class="cup" d="M663 648v-7h10v7z" />
+  <g transform="translate(708 685) scale(-1 1)" style="--shirt: #7a4fe0; --hair: #e6a532; --skin: #c68d66"><use href="#stand-scarf" class="nod" /></g>
+  <g transform="translate(752 685) scale(-1 1)" style="--shirt: #e6a532; --hair: #2c2233; --skin: #93603f"><use href="#stand" class="nod late" /></g>
+
+  <!-- Ground floor: the desk at the door, somebody comes in, and the store. -->
+  <path class="counter" d="M176 762h80v36h-80z" /><path class="wood" d="M170 760h92" /><use href="#plant" x="116" y="800" />
+  <g transform="translate(216 800)" style="--shirt: #2f9a7c; --hair: #5a3b2a; --skin: #e9b894"><use href="#stand" class="behind" /></g><path class="counter" d="M176 764h80v34h-80z" /><path class="wood" d="M170 762h92" />
+  <path class="door" d="M392 716h72v84h-72zM428 716v84" />
+  <g class="enter"><g transform="translate(0 800)" style="--shirt: #dc6c55; --hair: #2c2233; --skin: #c68d66"><use href="#walk" /></g></g>
+  <use href="#box" x="628" y="800" /><use href="#box" x="656" y="800" /><use href="#box" x="642" y="778" /><use href="#box" x="790" y="800" /><use href="#box" x="790" y="778" />
+  <g class="store"><g transform="translate(0 800)" style="--shirt: #3f78c4; --hair: #8a5a2e; --skin: #e9b894"><use href="#walk" /></g><path class="metal" d="M12 762l6 32h28" /><circle cx="22" cy="797" r="4" class="wheel" /><circle cx="42" cy="797" r="4" class="wheel" /><use href="#box" x="34" y="793" /></g>
+
+  <!-- The street. -->
+  <path class="pavement" d="M0 800h1600v24H0z" />
+  <path class="road" d="M0 824h1600v76H0z" />
+  <path class="stripe" d="M0 866h1600" />
+  <g class="van"><path class="van-body" d="M0 0v-46a6 6 0 0 1 6-6h84v52zM94 0v-44h20c6 0 9 3 12 9l7 13 9 4v18z" /><path class="van-glass" d="M100-38h13c4 0 6 2 8 6l5 11h-26z" /><circle cx="28" r="11" class="wheel" /><circle cx="112" r="11" class="wheel" /><circle cx="28" r="4" class="hub" /><circle cx="112" r="4" class="hub" /></g>
+  <g class="bike"><path class="metal" d="M0-12l14-20h22L22-12zM14-32l8 20M36-32l10 20M32-40h8l-4 8" /><circle cx="0" cy="-12" r="12" class="tyre" /><circle cx="46" cy="-12" r="12" class="tyre" /><g transform="translate(14 -14) scale(.9)" style="--shirt: #e6a532; --hair: #2c2233; --skin: #c68d66"><path class="still" d="M0-26l12 10-2 14" /><path d="M-9-28c0-14 4-24 12-27 8 2 10 8 8 14L8-26z" fill="var(--shirt)" /><path class="arm" d="M5-46l16 18" /><g transform="translate(9 3)"><use href="#head" /></g></g></g>
+</svg>

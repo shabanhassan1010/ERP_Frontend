@@ -1,4 +1,4 @@
-/* The colour comes from the place where it stands: white in the green header of a phone, dark on a page. */
+/* The colour comes from the place where it stands: the header or the sign-in page. */
 :host {
   display: flex;
   align-items: center;
@@ -17,7 +17,7 @@ button {
 }
 
 button:hover {
-  background: var(--display-hover, var(--green-dark));
+  background: var(--display-hover, var(--accent-dark));
 }
 
 .icon {

@@ -35,7 +35,7 @@ export class CompanyList implements OnInit {
   loading = signal(true);
   errorMessage = signal('');
 
-  // The form dialog: 'new', the row to edit, or null = closed.
+  // The form: 'new', the row to edit, or null = closed.
   editing = signal<Company | 'new' | null>(null);
   // The row whose status is being changed, so its button can't be pressed twice.
   busyId = signal<number | null>(null);
@@ -105,6 +105,7 @@ export class CompanyList implements OnInit {
       if (!sure) return;
     }
 
+    this.editing.set(null); // the button is also in the form
     this.busyId.set(company.companyId);
     this.companyService.setActive(company.companyId, isActive).subscribe({
       next: (response) => {

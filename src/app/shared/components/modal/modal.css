@@ -24,7 +24,7 @@ dialog.small {
   width: min(440px, calc(100vw - 32px));
   height: fit-content;
   margin: auto;
-  border-radius: 10px;
+  border-radius: 6px;
   animation: none;
 }
 

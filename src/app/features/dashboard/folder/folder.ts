@@ -1,18 +1,18 @@
 import { Component, input } from '@angular/core';
 
-// One part of the dashboard: a folder with its name on the tab, and white paper under it.
-// A control for the whole folder gets the attribute folderAction, and stands next to the tab.
+// One part of the dashboard: a white card with its name at the top.
+// A control for the whole part gets the attribute folderAction, and stands beside the name.
 @Component({
   selector: 'app-folder',
   template: `
-    <section>
+    <section class="card">
       @if (heading()) {
         <div class="top">
-          <h2><bdi>{{ heading() }}</bdi></h2>
+          <h2 class="section-title"><bdi>{{ heading() }}</bdi></h2>
           <ng-content select="[folderAction]" />
         </div>
       }
-      <div class="paper" [class.with-tab]="heading()"><ng-content /></div>
+      <ng-content />
     </section>
   `,
   styleUrl: './folder.css',

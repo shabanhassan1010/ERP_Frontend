@@ -47,11 +47,15 @@
         @for (jobTitle of items(); track jobTitle.jobTitleId) {
           <tr [class.off]="!jobTitle.isActive">
             <td>
-              <app-names [of]="jobTitle" />
+              @if (canEdit()) {
+                <button type="button" class="name-link" (click)="editing.set(jobTitle)"><app-names [of]="jobTitle" /></button>
+              } @else {
+                <app-names [of]="jobTitle" />
+              }
             </td>
             <td>{{ t().positions[jobTitle.positionLevel] }}</td>
             <td>
-              {{ jobTitle.isActive ? t().common.active : t().common.inactive }}
+              <span class="pill" [class.good]="jobTitle.isActive">{{ jobTitle.isActive ? t().common.active : t().common.inactive }}</span>
             </td>
             @if (canEdit()) {
               <td class="actions">
@@ -76,5 +80,6 @@
 }
 
 @if (editing(); as row) {
-  <app-job-title-form [jobTitle]="row === 'new' ? null : row" (saved)="onSaved()" (closed)="editing.set(null)" />
+  <app-job-title-form [jobTitle]="row === 'new' ? null : row" (saved)="onSaved()"
+                      (statusChange)="row !== 'new' && setActive(row, !row.isActive)" (closed)="editing.set(null)" />
 }

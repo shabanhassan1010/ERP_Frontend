@@ -4,6 +4,7 @@ import { bold, inEnglish as n } from './marks';
 // A text with a name or a number in it is a function, so each language chooses its own order and plural.
 // Names that come from the server go through n(), see marks.ts.
 export const en = {
+  appName: 'ERP System',
   locale: 'en-US', // for dates
   comma: ', ',
   none: '—',
@@ -51,7 +52,7 @@ export const en = {
 
   menu: { label: 'Main menu', open: 'Open the menu', close: 'Close the menu', dashboard: 'Dashboard', profile: 'Profile', people: 'People', teams: 'Teams', 'work-domains': 'Work domains', users: 'Logins' },
 
-  // The browser tab. " - ERP" comes after it.
+  // The browser tab. The name of the system comes after it.
   titles: {
     signIn: 'Sign in',
     changePassword: 'Change password',
@@ -77,7 +78,7 @@ export const en = {
 
   errors: {
     noAnswer:
-      "The ERP server isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.",
+      "ERP System isn't answering. Wait a moment, then try again. If it keeps happening, tell your system administrator.",
     sessionEnded: 'Your session has ended. Sign in again.',
     noAccess: "You don't have access to this.",
     notFound: "We couldn't find this record. Someone may have removed it.",
@@ -129,7 +130,11 @@ export const en = {
   },
 
   signIn: {
-    title: 'Sign in to ERP',
+    title: 'Sign in',
+    headline: 'Your company, your people and their work, in one place',
+    about: 'ERP System keeps your companies, branches, departments, job titles and employees together. Each department has its teams, and everybody signs in to see their own part, in English or Arabic.',
+    stopPicture: 'Stop the moving picture',
+    playPicture: 'Play the moving picture',
     userNameOrEmail: 'User name or email',
     userNameMissing: 'Enter your user name or email.',
     password: 'Password',
@@ -249,6 +254,9 @@ export const en = {
 
   // The words that the forms share.
   form: {
+    basics: 'Basic information',
+    notSaved: 'Not saved yet',
+    backToList: 'Back',
     nameEn: 'English name',
     nameEnInvalid: (max: number) => `Enter a name in English, up to ${max} characters.`,
     nameAr: 'Arabic name',
@@ -388,6 +396,7 @@ export const en = {
 
   // The departments that offer a service, and who has a role in it.
   workDomains: {
+    setup: 'Setup',
     title: 'Work domains',
     add: 'Add department',
     edit: 'Edit settings',
@@ -483,6 +492,7 @@ export const en = {
   },
 
   employees: {
+    job: 'Job',
     title: 'Employees',
     add: 'Add employee',
     edit: 'Edit employee',
@@ -579,6 +589,7 @@ export const en = {
   },
 
   users: {
+    login: 'Login',
     title: 'Logins',
     create: 'Create login',
     creating: 'Creating…',

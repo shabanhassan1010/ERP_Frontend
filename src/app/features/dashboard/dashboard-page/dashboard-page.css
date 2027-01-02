@@ -2,11 +2,5 @@ app-folder,
 app-company-numbers { display: block; }
 
 .wrap > * + app-folder,
-.wrap > * + app-company-numbers { margin-top: 32px; }
+.wrap > * + app-company-numbers { margin-top: 20px; }
 .wrap > .page-head + * { margin-top: 0; }
-
-/* The words next to a tab. */
-.beside { padding-block: 8px; }
-
-/* On the desk these need paper too. */
-.state { padding: 28px; border: 0; border-radius: 10px; background: var(--sheet); }

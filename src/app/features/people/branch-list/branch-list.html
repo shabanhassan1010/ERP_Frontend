@@ -63,11 +63,15 @@
         @for (branch of items(); track branch.branchId) {
           <tr [class.off]="!branch.isActive">
             <td>
-              <app-names [of]="branch" />
+              @if (canEdit()) {
+                <button type="button" class="name-link" (click)="editing.set(branch)"><app-names [of]="branch" /></button>
+              } @else {
+                <app-names [of]="branch" />
+              }
             </td>
             <td><bdi>{{ branch.companyName }}</bdi></td>
             <td>
-              {{ branch.isActive ? t().common.active : t().common.inactive }}
+              <span class="pill" [class.good]="branch.isActive">{{ branch.isActive ? t().common.active : t().common.inactive }}</span>
             </td>
             @if (canEdit()) {
               <td class="actions">
@@ -92,5 +96,6 @@
 }
 
 @if (editing(); as row) {
-  <app-branch-form [branch]="row === 'new' ? null : row" (saved)="onSaved()" (closed)="editing.set(null)" />
+  <app-branch-form [branch]="row === 'new' ? null : row" (saved)="onSaved()"
+                   (statusChange)="row !== 'new' && setActive(row, !row.isActive)" (closed)="editing.set(null)" />
 }
