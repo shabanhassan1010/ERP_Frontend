@@ -8,17 +8,13 @@
   border: 0;
   border-radius: 4px;
   background: none;
-  color: #fff;
+  color: inherit;
   cursor: pointer;
 }
 
 .bell:hover,
 .bell[aria-expanded='true'] {
-  background: var(--green-dark);
-}
-
-.bell:focus-visible {
-  outline-color: var(--buff);
+  background: var(--display-hover, var(--green-dark));
 }
 
 .badge {
@@ -36,6 +32,7 @@
 
 /* Placed by the bar of the header, not by the bell: on a phone the bell can be anywhere in the row. */
 .panel {
+  --focus: var(--green-ink); /* the header of a phone is green, the panel never */
   position: absolute;
   top: 100%;
   inset-inline-end: var(--page-side);

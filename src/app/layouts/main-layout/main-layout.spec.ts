@@ -95,4 +95,93 @@ describe('The menu', () => {
 
     expect(menu().querySelector('button')).toBeNull();
   });
+
+  describe('closed to icons', () => {
+    const arrow = () => harness.routeNativeElement!.querySelector<HTMLElement>('.arrow')!;
+    const press = (element: HTMLElement) => {
+      element.click();
+      harness.detectChanges();
+    };
+
+    afterEach(() => localStorage.removeItem('menu'));
+
+    it('stays closed the next time, and opens again', async () => {
+      await open('/dashboard');
+      expect(arrow().getAttribute('aria-label')).toBe('Close the menu');
+
+      press(arrow());
+      expect(arrow().getAttribute('aria-label')).toBe('Open the menu');
+      expect(localStorage.getItem('menu')).toBe('closed');
+
+      press(arrow());
+      expect(localStorage.getItem('menu')).toBe('open');
+    });
+
+    it('marks People on a list, and shows the lists beside it only after a click', async () => {
+      localStorage.setItem('menu', 'closed');
+      await open('/people/employees');
+      expect(lists()).toEqual([]);
+      expect(people().classList).toContain('active');
+
+      click();
+      expect(lists().length).toBe(5);
+
+      press(arrow().ownerDocument.body);
+      expect(lists()).toEqual([]);
+    });
+
+    it('closes the lists when one of them is chosen, also the one that is open', async () => {
+      localStorage.setItem('menu', 'closed');
+      await open('/people/employees');
+      click();
+      press([...menu().querySelectorAll<HTMLElement>('.lists a')].at(-1)!); // Employees
+
+      expect(lists()).toEqual([]);
+    });
+
+    it('closes the lists on Escape and goes back to People', async () => {
+      localStorage.setItem('menu', 'closed');
+      await open('/dashboard');
+      click();
+      menu().querySelector('.lists a')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      harness.detectChanges();
+
+      expect(lists()).toEqual([]);
+      expect(document.activeElement).toBe(people());
+    });
+  });
+
+  describe('on a small screen', () => {
+    const button = () => harness.routeNativeElement!.querySelector<HTMLElement>('.menu-button')!;
+    const press = () => {
+      button().click();
+      harness.detectChanges();
+    };
+
+    beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('lies over the page until another page opens', async () => {
+      await open('/people/branches');
+      expect(menu()).toBeNull();
+
+      press();
+      expect(button().getAttribute('aria-expanded')).toBe('true');
+      expect(lists().length).toBe(5);
+
+      await harness.navigateByUrl('/dashboard');
+      harness.detectChanges();
+      expect(menu()).toBeNull();
+    });
+
+    it('closes on Escape', async () => {
+      await open('/dashboard');
+      press();
+      menu().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      harness.detectChanges();
+
+      expect(menu()).toBeNull();
+      expect(document.activeElement).toBe(button());
+    });
+  });
 });

@@ -50,7 +50,7 @@ export function dateText(date: string | null | undefined, format = 'd MMM y'): s
 }
 
 // The browser can forbid it, and then the choice lasts until the page closes.
-export function remember(key: 'language' | 'theme', value: string): void {
+export function remember(key: 'language' | 'theme' | 'menu', value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {}

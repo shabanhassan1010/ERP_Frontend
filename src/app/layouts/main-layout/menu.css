@@ -1,0 +1,265 @@
+/* The green cabinet at the side goes up to the top. The open page is a tab of the same paper as the page beside it. */
+.side {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 11; /* the lists beside the closed menu lie over the header */
+  display: flex;
+  flex-direction: column;
+  width: var(--menu-width);
+  background: var(--green);
+  color: #fff;
+  --focus: var(--buff);
+}
+
+.side .brand {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 56px;
+  padding-inline-start: 22px;
+}
+
+.menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding-block: 12px;
+  padding-inline-start: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / .3) transparent;
+}
+
+.menu a,
+.menu button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 0;
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu svg {
+  flex: none;
+}
+
+.menu :focus-visible {
+  outline-offset: -3px; /* the menu cuts off what is outside */
+}
+
+.menu a:hover,
+.menu button:hover,
+.menu button.shown {
+  background: var(--green-dark);
+}
+
+.open-close {
+  margin-inline-start: auto;
+}
+
+.menu button[aria-expanded='true'] .open-close {
+  transform: rotate(180deg);
+}
+
+/* The lists of People: under it, with their names in line with its name. */
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-block: 2px 4px;
+}
+
+.lists a {
+  min-height: 34px;
+  padding-block: 5px;
+  padding-inline-start: 46px;
+}
+
+/* The open tab. The two corners outside it are round too, so the paper runs into the green. */
+.menu a.active,
+.menu button.active {
+  z-index: 1;
+  background: var(--ground);
+  color: var(--green-ink);
+  font-weight: 650;
+  --focus: var(--green-ink);
+}
+
+.menu .active::before,
+.menu .active::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--far-side, 0) var(--far-end), transparent 11.5px, var(--ground) 12px);
+}
+
+.menu .active::before {
+  bottom: 100%;
+  --far-end: 0;
+}
+
+.menu .active::after {
+  top: 100%;
+  --far-end: 100%;
+}
+
+:host-context([dir='rtl']) .menu {
+  --far-side: 100%;
+}
+
+.user {
+  flex: none;
+  margin-inline: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgb(255 255 255 / .22);
+}
+
+.person {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-out {
+  min-height: 32px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: #cfe0d8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sign-out:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- closed: small names under the icons ---------- */
+:host.narrow .side .brand {
+  justify-content: center;
+  padding: 0;
+}
+
+:host.narrow .menu {
+  padding-inline-start: 6px;
+  scrollbar-width: none;
+}
+
+:host.narrow .menu > a,
+:host.narrow .group > button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 7px 2px;
+  font-size: 14px;
+  text-align: center;
+}
+
+:host.narrow .user {
+  margin-inline: 6px;
+  padding-inline: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* The lists are beside the button. Fixed, because the menu cuts off what is outside it. */
+:host.narrow .lists {
+  position: fixed;
+  top: max(8px, min(var(--button-top), 100dvh - 250px));
+  inset-inline-start: calc(var(--menu-width) + 6px);
+  min-width: 190px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--green);
+  box-shadow: 0 8px 26px var(--shadow);
+}
+
+/* The mouse crosses the gap without leaving. */
+:host.narrow .lists::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 8px;
+}
+
+:host.narrow .lists p {
+  padding: 3px 12px 6px;
+  font-weight: 650;
+}
+
+:host.narrow .lists a {
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 6px;
+}
+
+:host.narrow .lists .active::before,
+:host.narrow .lists .active::after {
+  content: none;
+}
+
+/* ---------- on a small screen it lies over the page ---------- */
+@media (max-width: 900px) {
+  .side {
+    top: 56px;
+    width: min(280px, 85vw);
+    box-shadow: 0 8px 30px var(--shadow);
+  }
+
+  .menu a,
+  .menu button {
+    min-height: 46px;
+  }
+
+  .lists a {
+    min-height: 44px;
+  }
+
+  /* The page is dark behind it, so there is no paper to join. */
+  .menu {
+    padding-inline-end: 10px;
+  }
+
+  .menu a,
+  .menu button {
+    border-radius: 6px;
+  }
+
+  .menu a.active,
+  .menu button.active {
+    background: var(--green-dark);
+    color: inherit;
+    --focus: var(--buff);
+  }
+
+  .menu .active::before,
+  .menu .active::after {
+    content: none;
+  }
+}

@@ -1,36 +1,81 @@
 <header class="top">
-  <div class="wrap bar">
-    <a class="brand" routerLink="/">ERP</a>
-    <nav class="menu" [attr.aria-label]="t().menu.label">
-      @for (item of menu(); track item.page) {
-        @if (item.lists; as lists) {
-          <button type="button" [class.active]="pageWithLists() === item.page && openPage() !== item.page"
-                  [attr.aria-expanded]="openPage() === item.page" (click)="toggle(item.page)">
-            {{ t().menu[item.page] }}
-            <svg viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
-            </svg>
-          </button>
-          @if (openPage() === item.page) {
-            <div class="lists" role="group" [attr.aria-label]="t().menu[item.page]">
-              @for (list of lists; track list.path) {
-                <a #link [routerLink]="list.path" routerLinkActive="active" ariaCurrentWhenActive="page"
-                   (isActiveChange)="showInRow($event, link)">{{ t().titles[list.title] }}</a>
-              }
-            </div>
-          }
-        } @else {
-          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().menu[item.page] }}</a>
-        }
-      }
-    </nav>
+  <div class="bar">
+    @if (isWide()) {
+      <button type="button" class="arrow" [attr.aria-label]="isClosed() ? t().menu.open : t().menu.close"
+              [title]="isClosed() ? t().menu.open : t().menu.close" (click)="changeMenu()">
+        <svg [class.turned]="arrowTurned()" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m14.5 6-6 6 6 6" />
+        </svg>
+      </button>
+    } @else {
+      <button #menuButton type="button" class="menu-button" [attr.aria-label]="t().menu.label" [attr.aria-expanded]="isOver()"
+              (click)="isOver.set(!isOver())">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" aria-hidden="true">
+          <path [attr.d]="isOver() ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'" />
+        </svg>
+      </button>
+      <a class="brand" routerLink="/">ERP</a>
+    }
+    <span class="spacer"></span>
     <app-display-options />
     <app-notification-bell />
-    <span class="person" dir="auto">{{ displayName() }}</span>
-    <button type="button" class="sign-out" (click)="signOut()">{{ t().common.signOut }}</button>
   </div>
 </header>
 
-<main>
+@if (isWide() || isOver()) {
+  <div class="side">
+    @if (isWide()) { <a class="brand" routerLink="/">ERP</a> }
+    <nav class="menu" [attr.aria-label]="t().menu.label" (click)="afterClick($event)" (scroll)="beside.set(null)">
+      @for (item of menu(); track item.page) {
+        @if (item.lists; as lists) {
+          <div class="group" (pointerenter)="pointAt($event, item.page)" (pointerleave)="pointAt($event, null)"
+               (focusout)="leave($event)">
+            <button type="button" [class.active]="pageWithLists() === item.page && (isNarrow() || shownPage() !== item.page)"
+                    [class.shown]="isNarrow() && shownPage() === item.page" [attr.aria-expanded]="shownPage() === item.page"
+                    (click)="toggle(item.page, $event)">
+              <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: item.icon }" />
+              <span>{{ t().menu[item.page] }}</span>
+              @if (!isNarrow()) {
+                <svg class="open-close" viewBox="0 0 12 8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
+                </svg>
+              }
+            </button>
+            @if (shownPage() === item.page) {
+              <div class="lists" role="group" [attr.aria-label]="t().menu[item.page]" [style.--button-top.px]="buttonTop()">
+                @if (isNarrow()) { <p aria-hidden="true">{{ t().menu[item.page] }}</p> }
+                @for (list of lists; track list.path) {
+                  <a [routerLink]="list.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t().titles[list.title] }}</a>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: item.icon }" />
+            <span>{{ t().menu[item.page] }}</span>
+          </a>
+        }
+      }
+    </nav>
+    <div class="user">
+      <span class="person" [title]="displayName()"><bdi>{{ displayName() }}</bdi></span>
+      <button type="button" class="sign-out" (click)="signOut()">{{ t().common.signOut }}</button>
+    </div>
+  </div>
+}
+
+@if (isOver()) { <div class="shade" (click)="isOver.set(false)"></div> }
+
+<main [inert]="isOver()">
   <router-outlet />
 </main>
+
+<ng-template #icon let-lines>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path [attr.d]="lines" />
+  </svg>
+</ng-template>
